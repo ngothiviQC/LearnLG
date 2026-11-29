@@ -28,9 +28,9 @@ const rmWrapStages = (h, lv) => {
     // Tab "Khởi động" = tổng quan lộ trình (mục tiêu, kế hoạch, bài hôm nay) + Giai đoạn 0 nếu có; các tab khác chỉ hiện khung của chúng
     const p = h.split('<!--stage-->'), tabs = [['00', 'Khởi động']], boxes = { '00': '' };
     p.slice(1).forEach(x => {
-        const sn = x.match(/class="rm-sn">(\d+)</), ov = !sn && /Tổng quan ngữ pháp/.test(x), kj = !sn && /data-rmstage="kanji"/.test(x), id = sn ? sn[1] : kj ? 'kanji' : ov ? 'ov' : 'later';
+        const sn = x.match(/class="rm-sn">(\d+)</), ov = !sn && /Tổng quan ngữ pháp/.test(x), kj = !sn && /data-rmstage="kanji"/.test(x), sdm = !sn && /data-rmstage="sodem"/.test(x), id = sn ? sn[1] : kj ? 'kanji' : sdm ? 'sodem' : ov ? 'ov' : 'later';
         if (id === '00') { boxes['00'] = x; return; }
-        tabs.push([id, kj ? 'Kanji N' + lv : ov ? 'Tổng quan ngữ pháp' : sn ? 'Giai đoạn ' + (+sn[1]) + ' · ' + (RM_STAGE_SHORT[sn[1]] || '') : 'Sau N' + lv]);
+        tabs.push([id, kj ? 'Kanji N' + lv : sdm ? 'Số đếm & Thời gian' : ov ? 'Tổng quan ngữ pháp' : sn ? 'Giai đoạn ' + (+sn[1]) + ' · ' + (RM_STAGE_SHORT[sn[1]] || '') : 'Sau N' + lv]);
         boxes[id] = x;
     });
     rmStageTabs[lv] = tabs;
@@ -202,6 +202,12 @@ function renderRoadmap() {
     if (typeof kjBody === 'function') {
         const ko = kjOkCount();
         h += '<!--stage--><div class="sec-h" data-rmstage="kanji"><h2>Kanji N5 <span class="jp" lang="ja">漢字</span></h2><span class="hint">' + KJ_ALL.length + ' chữ · đã thuộc ' + ko + '/' + KJ_ALL.length + '</span></div>' + kjBody();
+    }
+
+    // Số đếm & Thời gian (sodem.js): Phụ lục Minna I — tab riêng
+    if (typeof sdBody === 'function' && typeof SD_GROUPS !== 'undefined') {
+        const sa = sdItems(), so = sa.filter(x => sdOk(x.k)).length;
+        h += '<!--stage--><div class="sec-h" data-rmstage="sodem"><h2>Số đếm &amp; Thời gian <span class="jp" lang="ja">数・時間</span></h2><span class="hint">Phụ lục Minna I · ' + sa.length + ' cách đọc · đã thuộc ' + so + '/' + sa.length + '</span></div>' + sdBody();
     }
 
     // Tổng quan ngữ pháp N5 (roadmap-ov.js): trợ từ, chia động từ, 61 mẫu
@@ -516,6 +522,7 @@ const rmRe = () => { const y = window.scrollY; rmRender(); window.scrollTo(0, y)
 function rmBind() {
     const v = $('view');
     if (typeof kjBind === 'function') kjBind();
+    if (typeof sdBind === 'function') sdBind();
     v.querySelectorAll('[data-rmtog]').forEach(b => b.onclick = e => {
         e.preventDefault(); e.stopPropagation();
         const id = b.dataset.rmtog; if (rm.t[id]) delete rm.t[id]; else { rm.t[id] = true; rmMarkDay(); } rmSave(); rmRe();

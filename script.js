@@ -14,7 +14,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 // Dữ liệu lớn (1500 câu, ghi chú ngữ pháp, file nghe, Lộ trình, Kanji) không nạp sẵn trong index.html:
 // chỉ tải khi rời màn chào (Tiếp tục học, chọn xuất thân) hoặc khi mở link có #. Tải song song, chạy theo đúng thứ tự.
 const DATA_FILES = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'),
-    ['data/clips.js', 'data/clips-vi.js', 'data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js']);
+    ['data/clips.js', 'data/clips-vi.js', 'data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js']);
 const DATA_VER = (() => { try { const s = document.currentScript && document.currentScript.src; return s && s.includes('?') ? s.slice(s.indexOf('?')) : ''; } catch (e) { return ''; } })();
 const dataReady = () => typeof LESSONS !== 'undefined';
 let dataP = null;
@@ -260,12 +260,13 @@ function parseHash() {
     const h = location.hash.slice(1);
     if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
     if (h === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5
+    if (h === 'so-dem') { try { rm.stab5 = 'sodem'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Số đếm & Thời gian nằm trong Lộ trình N5
     if (h === 'kana') return 'ngu-phap';   // link cũ của mục Bảng Kana
     const tp = h.match(/^chu-de-(\d+)$/); if (tp && +tp[1] >= 1 && +tp[1] <= TOPICS.length) return h;
     const m = h.match(/^bai-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= LESSONS.length) return h;
     return 'luyen-cau';
 }
-function go(r) { if (r === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
+function go(r) { if (r === 'kanji' || r === 'so-dem') { try { rm.stab5 = r === 'kanji' ? 'kanji' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
     if (location.hash.slice(1) !== r) { try { location.hash = r; } catch (e) { } } route = r; render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.target === '_blank') return; e.preventDefault(); stopAudio(); go(a.getAttribute('href').slice(1)); });
 window.addEventListener('hashchange', () => withData(() => { const r = parseHash(); if (r !== route) { route = r; render(); } }));
