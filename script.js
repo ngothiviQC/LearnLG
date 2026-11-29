@@ -951,3 +951,22 @@ else withData(() => { route = parseHash(); render(); });
     // Kéo xong thì không tính là bấm chọn "Tôi là người Việt".
     card.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
+
+/* ----- Giao diện Sáng / Tối: nút ở góc phải đầu trang; mặc định Sáng, bấm để đổi Sáng ⇄ Tối. Lưu localStorage hvn.theme ----- */
+(function () {
+    const get = () => { try { return localStorage.getItem('hvn.theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } };
+    const apply = m => {
+        document.documentElement.setAttribute('data-theme', m);
+        const b = document.getElementById('themeBtn'); if (!b) return;
+        b.textContent = m === 'dark' ? '🌙 Tối' : '☀️ Sáng';
+        const t = m === 'dark' ? 'Giao diện tối. Bấm để chuyển sang sáng' : 'Giao diện sáng. Bấm để chuyển sang tối';
+        b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(m === 'dark'));
+    };
+    apply(get());
+    document.addEventListener('click', e => {
+        if (!e.target.closest('#themeBtn')) return;
+        const next = get() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('hvn.theme', next); } catch (er) { }
+        apply(next);
+    });
+})();
