@@ -79,8 +79,10 @@ function tvStationHtml(n) {
         (due.length ? '<span class="tv-due">🔁 ' + due.length + ' chủ đề (' + dueW + ' từ) đến hạn ôn</span><button type="button" class="btn sm pri" data-tv="review">Ôn ngay</button>' : '<span class="hint">Không có chủ đề nào đến hạn ôn hôm nay.</span>') +
         '<button type="button" class="btn sm r" data-tv="cover" aria-pressed="' + !!tv.cover + '">' + (tv.cover ? '👁 Hiện cách đọc' : '🙈 Che cách đọc') + '</button></div>' +
         '<p class="hint">Cách học: chọn một chủ đề → bấm <b>📝 Học &amp; tự gõ</b> (xem từ, nghe, rồi tự gõ cách đọc bằng romaji như <b>tabemasu</b> hoặc kana). Chủ đề đã học sẽ tự đến hạn ôn sau 1, 3, 7 ngày.</p>';
-    if (tvS) h += tvSessionHtml();
-    else h += tvLessonQuizCard(n, L);
+    // buổi học/quiz chỉ hiện ở đúng trạm đã bắt đầu nó; mở trạm khác thì kết quả cũ được đóng lại
+    if (tvS && tvS.n !== n && tvS.phase === 'end') tvS = null;
+    if (tvS && tvS.n === n) h += tvSessionHtml();
+    else h += (tvS ? '<p class="hint tv-other">Bạn đang có một buổi học dở ở Bài ' + tvS.n + ' — mở lại trạm đó để làm tiếp, hoặc bắt đầu quiz mới ở đây.</p>' : '') + tvLessonQuizCard(n, L);
     let refHead = false;
     L.groups.forEach((g, gi) => {
         if (g.ref && !refHead) { refHead = true; h += '<div class="tv-refh"><b>📖 Từ và thông tin tham khảo</b><span class="hint">Từ mở rộng theo chủ đề của bài — học thêm khi đã nắm từ chính.</span></div>'; }
@@ -112,7 +114,7 @@ function tvStartLesson(type, n) {
         const others = sdShuffle(tvLqPool(L, scope).filter(y => y.v !== x.v)).map(y => y.v).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
         return { k: x.k, c: null, opts: sdShuffle([x.v].concat(others)) };
     });
-    tvS = { lq: { n, type }, phase: 'quiz', li: 0, nw: [], due: [], qs, i: 0, res: [], ans: null, again: [], retry: false };
+    tvS = { n, lq: { n, type }, phase: 'quiz', li: 0, nw: [], due: [], qs, i: 0, res: [], ans: null, again: [], retry: false };
     rmOpen.v = true;
 }
 function tvNextHtml() {
@@ -171,7 +173,7 @@ function tvSessionHtml() {
 function tvStart(ids) {
     const nw = ids.filter(id => !tv.g[id]), qs = [];
     ids.forEach(id => tvChunk(id).keys.forEach(k => qs.push({ k, c: id })));
-    tvS = { phase: nw.length ? 'learn' : 'quiz', li: 0, nw, due: ids.filter(tvDue), qs: sdShuffle(qs), i: 0, res: [], ans: null, again: [], retry: false };
+    tvS = { n: rm.sel || tvChunk(ids[0]).L, phase: nw.length ? 'learn' : 'quiz', li: 0, nw, due: ids.filter(tvDue), qs: sdShuffle(qs), i: 0, res: [], ans: null, again: [], retry: false };
     rmOpen.v = true;
 }
 function tvFinish() {
