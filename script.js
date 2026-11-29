@@ -260,7 +260,7 @@ function parseHash() {
     const h = location.hash.slice(1);
     if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
     if (h === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5
-    if (h === 'tu-vung') { try { rm.stab5 = 'tuvung'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Từ vựng 25 bài nằm trong Lộ trình N5
+    if (h === 'tu-vung') { try { rm.stab5 = '01'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // tab Từ vựng cũ: từ vựng nay nằm trong từng trạm (Giai đoạn 1)
     if (h === 'so-dem') { try { rm.stab5 = 'sodem'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Số đếm & Thời gian nằm trong Lộ trình N5
     if (h === 'kana') return 'ngu-phap';   // link cũ của mục Bảng Kana
     const tp = h.match(/^chu-de-(\d+)$/); if (tp && +tp[1] >= 1 && +tp[1] <= TOPICS.length) return h;

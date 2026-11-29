@@ -204,11 +204,6 @@ function renderRoadmap() {
         h += '<!--stage--><div class="sec-h" data-rmstage="kanji"><h2>Kanji N5 <span class="jp" lang="ja">漢字</span></h2><span class="hint">' + KJ_ALL.length + ' chữ · đã thuộc ' + ko + '/' + KJ_ALL.length + '</span></div>' + kjBody();
     }
 
-    // Từ vựng 25 bài (tuvung.js): 909 từ Minna I + quiz tự gõ ôn ngắt quãng — tab riêng
-    if (typeof tvBody === 'function' && typeof TV_LESSONS !== 'undefined') {
-        h += '<!--stage--><div class="sec-h" data-rmstage="tuvung"><h2>Từ vựng 25 bài <span class="jp" lang="ja">語彙</span></h2><span class="hint">Minna no Nihongo I · ' + Object.keys(tvIndex()).length + ' từ</span></div>' + tvBody();
-    }
-
     // Số đếm & Thời gian (sodem.js): Phụ lục Minna I — tab riêng
     if (typeof sdBody === 'function' && typeof SD_GROUPS !== 'undefined') {
         const sa = sdItems(), so = sa.filter(x => sdOk(x.k)).length;
@@ -331,7 +326,10 @@ function rmLessonContent(n) {
         '<li><b class="jp" lang="ja">' + rubyHtml(p) + '</b><span class="rm-gx">' + esc(plainJa(e)) + '</span><span class="rm-ex">' + rmJa(ja) + ' — ' + esc(vi) + '</span></li>').join('') + '</ul>');
     const RM_PIC_ON = false;   // mục “Tranh từ vựng” đang ẩn theo yêu cầu; đổi thành true để hiện lại
     if (RM_PIC_ON && typeof rmPicSec === 'function') h += rmPicSec(n);   // tranh từ vựng (roadmap-pic.js)
-    h += rmSec('v', 'Từ vựng chính (' + L.vocab.length + ' từ)', '<ul class="rm-vocab">' + L.vocab.map(([ja, vi]) =>
+    // Từ vựng: N5 dùng bộ từ đầy đủ theo chủ đề + từ tham khảo + học & tự gõ (tuvung.js); N4 giữ danh sách cũ
+    const tvTitle = rmLv !== 4 && typeof tvStationTitle === 'function' ? tvStationTitle(n) : null;
+    if (tvTitle) h += rmSec('v', tvTitle, tvStationHtml(n));
+    else h += rmSec('v', 'Từ vựng chính (' + L.vocab.length + ' từ)', '<ul class="rm-vocab">' + L.vocab.map(([ja, vi]) =>
         '<li>' + rmSay(ja) + rmJa(ja) + '<span class="rm-vi">' + esc(vi) + '</span></li>').join('') + '</ul>');
     h += rmSec('k', 'Kanji (' + L.kanji.length + ' chữ)', rmStationKanji(L.kanji));
     if (rmLv === 4 || typeof RM_TALKVID !== 'object' || !RM_TALKVID[n]) h += rmSec('t', 'Hội thoại mẫu', '<ol class="rm-lines rm-talk">' + L.talk.map(([who, ja, vi]) =>

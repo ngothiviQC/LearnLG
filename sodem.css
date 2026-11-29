@@ -151,3 +151,23 @@
 .tv-ls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
 .tv-ls .chip { flex: none; }
 .tv-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* Từ vựng trong trạm */
+.tv-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--sunken); }
+.tv-due { font-weight: 700; color: var(--ai); }
+.tv-grp { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.tv-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tv-gh h4 { margin: 0; font-size: 15.5px; flex: 1 1 auto; }
+.tv-st { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--sunken); color: var(--muted); }
+.tv-st.on { background: var(--ai-soft); color: var(--ai); }
+.tv-st.due { background: var(--mid-soft); color: var(--mid); font-weight: 700; }
+.tv-st.ok { background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+.tv-refh { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line); }
+.tv-grp.ref .sd-tile { background: var(--sunken); }
+@media (max-width: 560px) {
+    .tv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .tv-grid .sd-tile { padding: 6px 26px 6px 8px; }
+    .tv-grid .sd-w { font-size: 16px; }
+}
+.tv-lq { gap: 10px; padding: 14px 16px; border-color: var(--ai); }
+.tv-lqh { margin: 0; font-size: 16px; flex: 1 1 auto; }
+.tv-lq .lbl { margin-left: 4px; }
