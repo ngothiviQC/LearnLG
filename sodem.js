@@ -6,6 +6,7 @@
    Lưu trên trình duyệt: hvn.sd = { b: { id: [hộp, ngày ôn cuối] }, tab, cover }. Phải nạp TRƯỚC script.js. */
 
 const SD_INT = [0, 1, 2, 4, 7, 15];
+const SD_GAMES_ON = false;   // mục Trò chơi (sodem-game.js) đang ẩn theo yêu cầu; đổi thành true để hiện lại
 let sd = (() => { try { return Object.assign({ b: {}, tab: 'quiz', cover: false }, JSON.parse(localStorage.getItem('hvn.sd') || '{}')); } catch (e) { return { b: {}, tab: 'quiz', cover: false }; } })();
 const sdSave = () => { try { localStorage.setItem('hvn.sd', JSON.stringify(sd)); } catch (e) { } };
 let sdQ = null;          // bài luyện đang làm: { qs: [{ k, m, opts, ans }], i, picks: [], shown }
@@ -113,11 +114,13 @@ function sdBody() {
         const its = sdItems(g.id), o = its.filter(x => sdOk(x.k)).length;
         return '<button type="button" class="chip" data-sdtab="' + g.id + '" aria-pressed="' + (sd.tab === g.id) + '"><span class="jp" lang="ja">' + g.jp + '</span> ' + esc(g.name) + ' <span class="num">' + o + '/' + its.length + '</span></button>';
     }).join('') + '<button type="button" class="chip" data-sdtab="bien" aria-pressed="' + (sd.tab === 'bien') + '">🔁 Quy tắc biến âm</button>' +
-        (typeof sdGameHtml === 'function' ? '<button type="button" class="chip sd-gchip" data-sdtab="game" aria-pressed="' + (sd.tab === 'game') + '">🎮 Trò chơi</button>' : '') + '</div>';
+        (SD_GAMES_ON && typeof sdGameHtml === 'function' ? '<button type="button" class="chip sd-gchip" data-sdtab="game" aria-pressed="' + (sd.tab === 'game') + '">🎮 Trò chơi</button>' : '') + '</div>';
     if (sdQ) h += sdQuizHtml();
     if (sd.tab === 'quiz' && typeof qzHtml === 'function') return h + qzHtml();
     if (sd.tab === 'bien') return h + sdBienHtml();
-    if (sd.tab === 'game' && typeof sdGameHtml === 'function') return h + sdGameHtml();
+    if (sd.tab === 'game' && SD_GAMES_ON && typeof sdGameHtml === 'function') return h + sdGameHtml();
+    if (sd.tab === 'game') sd.tab = 'quiz';
+    if (sd.tab === 'quiz' && typeof qzHtml === 'function') return h + qzHtml();
     const g = SD_GROUPS.find(G => G.id === sd.tab) || SD_GROUPS[0];
     h += '<section class="card sd-tool"><p class="sd-tip">💡 ' + sdJa(SD_TIPS[g.id] || '') + '</p><div class="row">' +
         '<button type="button" class="btn sm" data-sd="cover" aria-pressed="' + !!sd.cover + '">' + (sd.cover ? '👁 Hiện cách đọc' : '🙈 Che cách đọc') + '</button>' +

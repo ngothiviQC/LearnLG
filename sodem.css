@@ -145,3 +145,9 @@
     .qz-big { font-size: 18px; }
     .qz-form .btn { flex: 1; }
 }
+
+/* ----- Từ vựng 25 bài (tuvung.js) ----- */
+.tv-qv { font-size: 26px; font-weight: 800; text-align: center; line-height: 1.3; }
+.tv-ls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.tv-ls .chip { flex: none; }
+.tv-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
