@@ -10,7 +10,7 @@ const NOI_CHAT_ON = false;   // false = tạm ẩn chế độ chat với Claude
 const NOI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const NOI_MODELS = [['claude-haiku-5-5', 'Haiku 5.5 · nhanh, rẻ (nên dùng)'], ['claude-sonnet-5-5', 'Sonnet 5.5 · sửa lỗi kỹ hơn'], ['claude-opus-5-5', 'Opus 5.5 · mạnh nhất, đắt nhất']];
 const NOI_TOPICS = ['Trò chuyện tự do', 'Tự giới thiệu', 'Gọi món ở nhà hàng', 'Mua sắm', 'Hỏi đường', 'Nói về sở thích', 'Hẹn bạn đi chơi', 'Đi khám bệnh', 'Ở khách sạn', 'Phỏng vấn xin việc làm thêm'];
-let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
+let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true, voice: 'male' }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
 const noiSave = () => { try { localStorage.setItem('hvn.noi', JSON.stringify(noiCfg)); } catch (e) { } };
 
 if (!NOI_CHAT_ON) noiCfg.mode = 'scene';
@@ -19,7 +19,35 @@ let noiC = null;     // phiên chat với Claude: { log, msgs, busy, err }
 let noiRec = null;   // bộ nhận dạng giọng nói đang chạy
 let noiListening = false, noiSpeaking = false, noiDraft = '', noiMsg = '', noiTok = 0;   // noiTok: bỏ qua sự kiện kết thúc của câu đọc đã bị thay
 
+/* ---------- Danh sách tình huống: 6 tình huống thường gặp (data/noi-scenes.js) + 25 trạm Lộ trình N5 ----------
+   Mỗi trạm dựng từ bài hội thoại Kaiwa của trạm đó (RM_KAIWA_TEXT): AI nói lời của người thứ nhất, bạn nói lời của người thứ hai. */
+let noiAllCache = null;
+function noiAll() {
+    if (noiAllCache) return noiAllCache;
+    const base = typeof NOI_SCENES === 'object' ? NOI_SCENES : [], st = [];
+    if (typeof RM_KAIWA_TEXT === 'object') for (let n = 1; n <= 25; n++) {
+        const K = RM_KAIWA_TEXT[n]; if (!K) continue;
+        const sp = []; K.l.forEach(l => { if (!sp.includes(l[0])) sp.push(l[0]); });
+        const you = sp[1] || sp[0], turns = []; let ai = null;
+        K.l.forEach(([w, ja, vi]) => {
+            if (w !== you) { ai = [ja, vi]; return; }
+            if (ai && turns.length < 6) { const p = plainJa(ja); turns.push({ ai: ai[0], aiVi: ai[1], ans: [ja], vi, hint: 'Bắt đầu bằng: ' + p.slice(0, 6) + '…' }); }
+            ai = null;
+        });
+        if (turns.length < 3) continue;
+        st.push({ id: 'tram-' + n, grp: 'tram', ico: '📍', vi: 'Trạm ' + n + ' · ' + K.t.split(/[,&]/)[0].trim(), ja: '', ai: sp[0], you, intro: K.t + (K.g ? ' · Ngữ pháp: ' + K.g : ''), turns });
+    }
+    return noiAllCache = base.concat(st);
+}
+
 /* ---------- Giọng nói: đọc (TTS) & nghe (nhận dạng) ---------- */
+// Giọng nam trầm: ưu tiên giọng nam tiếng Nhật của máy (iOS: Otoya; Windows: Ichiro; Android/Chrome: giọng có "male"), hạ cao độ xuống thấp
+const NOI_MALE = /otoya|ichiro|takumi|hattori|keita|yuki|male|男/i, NOI_FEMALE = /kyoko|haruka|ayumi|sayaka|nanami|mizuki|female|女|o-ren|oren|siri/i;
+function noiVoice() {
+    let vs = []; try { vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)); } catch (e) { }
+    if (noiCfg.voice === 'male') { const m = vs.find(v => NOI_MALE.test(v.name) && !NOI_FEMALE.test(v.name)) || vs.find(v => !NOI_FEMALE.test(v.name)); if (m) return m; }
+    return vs[0] || null;
+}
 function noiStop() {
     try { if (noiRec) { noiRec.onresult = noiRec.onerror = noiRec.onend = null; noiRec.abort(); } } catch (e) { }
     noiRec = null; noiListening = false;
@@ -28,9 +56,9 @@ function noiStop() {
 function noiSay(text, done) {
     noiStop(); try { stopAudio(); } catch (e) { }
     if (!('speechSynthesis' in window)) { noiMsg = 'Trình duyệt này không đọc được thành tiếng — bạn đọc câu ở trên rồi trả lời nhé.'; done && done(); return; }
-    const u = new SpeechSynthesisUtterance(kanaJa(text)), v = voiceFor('ja');
+    const u = new SpeechSynthesisUtterance(kanaJa(text)), v = noiVoice();
     u.lang = v ? v.lang : 'ja-JP'; if (v) u.voice = v;
-    u.rate = pref.rate === 1 ? 0.95 : 0.75;
+    u.rate = pref.rate === 1 ? 0.95 : 0.75; u.pitch = noiCfg.voice === 'male' ? 0.55 : 1;
     if (!v) { let n = 0; try { n = speechSynthesis.getVoices().length; } catch (e) { } if (n) { noiMsg = 'Máy chưa có giọng đọc tiếng Nhật nên không phát được. Bạn đọc câu ở trên rồi trả lời nhé.'; done && done(); return; } }
     const my = noiTok, fin = () => { if (my !== noiTok) return; noiSpeaking = false; const d = done; done = null; noiRefresh(); d && d(); };
     u.onend = u.onerror = fin; noiSpeaking = true; speechSynthesis.speak(u); noiRefresh();
@@ -88,7 +116,7 @@ function noiHead() {   // dùng trong tab Lộ trình N5: tiêu đề đã có �
         (NOI_CHAT_ON ? '<div class="chips">' + [['scene', '🎭 Nhập vai theo tình huống'], ['chat', '💬 Trò chuyện tự do với Claude']].map(m => '<button type="button" class="chip" data-noi="mode:' + m[0] + '" aria-pressed="' + (noiCfg.mode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' : '') +
         (sc ? '' : '<p class="noi-warn">⚠️ Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bạn vẫn luyện được bằng cách gõ câu trả lời; để thu âm hãy mở bằng Chrome, Edge hoặc Safari.</p>') + '</section>';
 }
-const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('') + '</span>';
+const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('') + [['male', '🎙️ Nam trầm'], ['auto', 'Giọng máy']].map(v => '<button type="button" class="chip" data-noi="voice:' + v[0] + '" aria-pressed="' + (noiCfg.voice === v[0]) + '">' + v[1] + '</button>').join('') + '</span>';
 const noiActive = () => route === 'lo-trinh' && typeof rm === 'object' && rm.stab5 === 'noi';
 function noiBody() {
     if (typeof NOI_SCENES === 'undefined') return '<section class="card"><p>Đang tải dữ liệu…</p></section>';
@@ -105,15 +133,17 @@ function noiScrollEnd() { const b = document.querySelectorAll('.noi-b'); if (b.l
 
 /* ---------- Chế độ 1: nhập vai ---------- */
 function noiListHtml() {
-    const best = load('hvn.noi.best', {});
-    return '<section class="card"><h3 class="card-h">Chọn một tình huống</h3><p class="hint">Mỗi tình huống có 5 lượt hội thoại ngắn ở trình độ N5. Nghe AI nói, rồi bạn trả lời bằng giọng của mình.</p><div class="noi-grid">' +
-        NOI_SCENES.map((s, i) => '<button type="button" class="noi-sc" data-noi="open:' + i + '"><span class="noi-ico" aria-hidden="true">' + s.ico + '</span><b>' + esc(s.vi) + '</b><span class="jp" lang="ja">' + rubyHtml(s.ja) + '</span><span class="hint">' + esc(s.intro) + '</span>' +
-            (best[s.id] != null ? '<span class="noi-best">Điểm tốt nhất: ' + best[s.id] + '%</span>' : '') + '</button>').join('') + '</div></section>';
+    const best = load('hvn.noi.best', {}), all = noiAll();
+    const card = (s, i) => '<button type="button" class="noi-sc" data-noi="open:' + i + '"><span class="noi-ico" aria-hidden="true">' + s.ico + '</span><b>' + esc(s.vi) + '</b>' + (s.ja ? '<span class="jp" lang="ja">' + rubyHtml(s.ja) + '</span>' : '') + '<span class="hint">' + esc(s.intro) + '</span>' +
+        '<span class="hint">' + s.turns.length + ' lượt</span>' + (best[s.id] != null ? '<span class="noi-best">Điểm tốt nhất: ' + best[s.id] + '%</span>' : '') + '</button>';
+    const sec = (title, sub, f) => { const l = all.map((s, i) => [s, i]).filter(x => f(x[0])); return l.length ? '<section class="card"><h3 class="card-h">' + title + '</h3><p class="hint">' + sub + '</p><div class="noi-grid">' + l.map(x => card(x[0], x[1])).join('') + '</div></section>' : ''; };
+    return sec('Tình huống thường gặp', 'Hội thoại ngắn ở trình độ N5. Nghe AI nói, rồi bạn trả lời bằng giọng của mình.', s => !s.grp) +
+        sec('Theo 25 trạm Lộ trình N5', 'Mỗi trạm là bài hội thoại của đúng trạm đó: AI nói vai thứ nhất, bạn nói vai thứ hai. Học xong trạm nào thì luyện nói trạm đó.', s => s.grp === 'tram');
 }
 function noiSceneHtml() {
-    const S = NOI_SCENES[noiS.i], T = S.turns[noiS.turn], s = noiS;
+    const S = noiAll()[noiS.i], T = S.turns[noiS.turn], s = noiS;
     let h = '<section class="card"><div class="row"><button type="button" class="btn sm" data-noi="list">← Các tình huống</button><b>' + S.ico + ' ' + esc(S.vi) + '</b><span class="hint">Lượt ' + Math.min(s.turn + 1, S.turns.length) + '/' + S.turns.length + '</span><span class="r">' + noiRate() + '</span></div>' +
-        '<p class="hint">' + esc(S.intro) + ' Bạn là <b>' + esc(S.you) + '</b>, AI là <b>' + esc(S.ai.replace(/（.*?）/g, '')) + '</b>.</p><div class="noi-log" aria-live="polite">';
+        '<p class="hint">' + esc(S.intro) + ' Bạn là <b>' + esc(plainJa(S.you).replace(/（.*?）/g, '')) + '</b>, AI là <b>' + esc(S.ai.replace(/（.*?）/g, '')) + '</b>.</p><div class="noi-log" aria-live="polite">';
     s.log.forEach(m => {
         if (m.who === 'ai') h += '<div class="noi-b ai"><div class="noi-who">' + esc(S.ai.replace(/（.*?）/g, '')) + '</div>' + noiRuby(m.ja) + '<div class="noi-vi">' + esc(m.vi) + '</div></div>';
         else h += '<div class="noi-b me ' + m.verdict + '"><div class="noi-who">Bạn · ' + m.pct + '%</div><span class="jp" lang="ja">' + esc(m.said) + '</span></div>';
@@ -154,17 +184,17 @@ function noiDoneHtml(S) {
 }
 function noiOpen(i) { noiStop(); noiMsg = ''; noiDraft = ''; noiS = { i, turn: 0, phase: 'ai', log: [], scores: [], shown: false }; noiAsk(); }
 function noiAsk() {   // AI nói lượt hiện tại
-    const S = NOI_SCENES[noiS.i], T = S.turns[noiS.turn];
+    const S = noiAll()[noiS.i], T = S.turns[noiS.turn];
     noiS.log.push({ who: 'ai', ja: T.ai, vi: T.aiVi }); noiS.phase = 'ai'; noiS.shown = false; noiMsg = ''; renderNoi(); noiScrollEnd();
     noiSay(T.ai, () => { if (noiS && noiS.phase === 'ai') { noiS.phase = 'ready'; noiRefresh(); } });
 }
 function noiEval(alts) {
-    const S = NOI_SCENES[noiS.i], T = S.turns[noiS.turn], r = noiScore(alts.filter(Boolean).length ? alts : [''], T);
+    const S = noiAll()[noiS.i], T = S.turns[noiS.turn], r = noiScore(alts.filter(Boolean).length ? alts : [''], T);
     noiS.log.push({ who: 'me', said: r.said, ref: r.ref, ans: r.ans, pct: r.pct, verdict: r.verdict });
     noiS.phase = 'result'; noiS.cur = r.pct; noiDraft = ''; renderNoi(); noiScrollEnd();
 }
 function noiNextTurn() {
-    const S = NOI_SCENES[noiS.i]; noiS.scores[noiS.turn] = noiS.cur == null ? 0 : noiS.cur; noiS.cur = null; noiS.turn++;
+    const S = noiAll()[noiS.i]; noiS.scores[noiS.turn] = noiS.cur == null ? 0 : noiS.cur; noiS.cur = null; noiS.turn++;
     if (noiS.turn >= S.turns.length) { noiStop(); noiS.phase = 'done'; renderNoi(); window.scrollTo(0, 0); return; }
     noiAsk();
 }
@@ -260,12 +290,13 @@ function noiMic() {
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-noi]'); if (!b) return;
     const [a, v] = b.dataset.noi.split(':');
-    if (a === 'mode') { noiStop(); noiCfg.mode = v; noiSave(); noiMsg = ''; renderNoi(); }
+    if (a === 'voice') { noiCfg.voice = v; noiSave(); renderNoi(); }
+    else if (a === 'mode') { noiStop(); noiCfg.mode = v; noiSave(); noiMsg = ''; renderNoi(); }
     else if (a === 'open') noiOpen(+v);
     else if (a === 'list') { noiStop(); noiS = null; noiMsg = ''; renderNoi(); window.scrollTo(0, 0); }
     else if (a === 'again') noiOpen(noiS.i);
     else if (a === 'mic' || a === 'chatmic') noiMic();
-    else if (a === 'replay') { const T = NOI_SCENES[noiS.i].turns[noiS.turn]; noiSay(T.ai); }
+    else if (a === 'replay') { const T = noiAll()[noiS.i].turns[noiS.turn]; noiSay(T.ai); }
     else if (a === 'hint') { noiS.shown = !noiS.shown; renderNoi(); }
     else if (a === 'skip') { noiStop(); noiS.cur = 0; noiNextTurn(); }
     else if (a === 'retry') { noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); noiMic(); }
