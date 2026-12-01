@@ -541,6 +541,7 @@ function renderLessons() {
         '<a class="btn pri big" href="#bai-' + nextL[0] + '">' + esc(t('cont', dispNo(nextL[0]), lessonName(nextL))) + ' →</a>' +
         '<span class="hint">' + t('how')[pref.dir][pref.mode] + '</span></div>' +
         '<div class="tiles"><div class="tile"><b>' + ok + '</b><span>' + t('tOk') + total + '</span></div><div class="tile"><b>' + tried + '</b><span>' + t('tTried') + '</span></div><div class="tile"><b>' + LESSONS.filter(L => okCount(K(L)) >= 30).length + '</b><span>' + t('tFull') + '</span></div></div></section>';
+    if (!JA()) h += '<a class="noi-promo" href="#noi"><span class="noi-promo-ico" aria-hidden="true">🎤</span><span><b>Luyện nói với AI</b><span class="hint">Không có bạn để nói cùng? Nói chuyện với AI, thu âm và nhận phản hồi ngay.</span></span><span aria-hidden="true">→</span></a>';
     // Đã bỏ thẻ "Cách luyện" (chọn cách làm nằm trong trang bài) và ẩn thẻ Ngữ pháp N5 (vẫn mở được từ các trạm của Lộ trình N5).
     // Thẻ chủ đề dạng gọn: chữ biểu tượng + tên + số bài / tiến độ (mô tả hiện khi rê chuột)
     h += '<div class="sec-h"><h2>' + t('topicsH') + '</h2><span class="hint">' + t('topicsSub') + '</span></div><div class="topics-mini">' +
