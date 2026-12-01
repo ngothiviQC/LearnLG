@@ -6,12 +6,14 @@
       kèm dịch tiếng Việt, câu sửa lại và giải thích lỗi.
    Lưu trên trình duyệt: hvn.noi = { mode, key, model, lvl, topic, vi, auto }. Phải nạp TRƯỚC script.js. */
 
+const NOI_CHAT_ON = false;   // false = tạm ẩn chế độ chat với Claude (cần API key); đổi thành true để hiện lại
 const NOI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const NOI_MODELS = [['claude-haiku-5-5', 'Haiku 5.5 · nhanh, rẻ (nên dùng)'], ['claude-sonnet-5-5', 'Sonnet 5.5 · sửa lỗi kỹ hơn'], ['claude-opus-5-5', 'Opus 5.5 · mạnh nhất, đắt nhất']];
 const NOI_TOPICS = ['Trò chuyện tự do', 'Tự giới thiệu', 'Gọi món ở nhà hàng', 'Mua sắm', 'Hỏi đường', 'Nói về sở thích', 'Hẹn bạn đi chơi', 'Đi khám bệnh', 'Ở khách sạn', 'Phỏng vấn xin việc làm thêm'];
 let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
 const noiSave = () => { try { localStorage.setItem('hvn.noi', JSON.stringify(noiCfg)); } catch (e) { } };
 
+if (!NOI_CHAT_ON) noiCfg.mode = 'scene';
 let noiS = null;     // phiên nhập vai: { i, turn, phase, log, tries, scores, shown }  (null = đang ở danh sách)
 let noiC = null;     // phiên chat với Claude: { log, msgs, busy, err }
 let noiRec = null;   // bộ nhận dạng giọng nói đang chạy
@@ -83,7 +85,7 @@ function noiHead() {   // dùng trong tab Lộ trình N5: tiêu đề đã có �
     const sc = !!NOI_SR;
     return '<section class="card noi-top"><div>' +
         '<p class="hint">Không có bạn để nói cùng? Hãy nói chuyện với AI: nó nói trước, bạn thu âm trả lời, rồi nhận phản hồi ngay.</p></div>' +
-        '<div class="chips">' + [['scene', '🎭 Nhập vai theo tình huống'], ['chat', '💬 Trò chuyện tự do với Claude']].map(m => '<button type="button" class="chip" data-noi="mode:' + m[0] + '" aria-pressed="' + (noiCfg.mode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' +
+        (NOI_CHAT_ON ? '<div class="chips">' + [['scene', '🎭 Nhập vai theo tình huống'], ['chat', '💬 Trò chuyện tự do với Claude']].map(m => '<button type="button" class="chip" data-noi="mode:' + m[0] + '" aria-pressed="' + (noiCfg.mode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' : '') +
         (sc ? '' : '<p class="noi-warn">⚠️ Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bạn vẫn luyện được bằng cách gõ câu trả lời; để thu âm hãy mở bằng Chrome, Edge hoặc Safari.</p>') + '</section>';
 }
 const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('') + '</span>';
