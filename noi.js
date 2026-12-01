@@ -79,22 +79,26 @@ const noiVerdictTxt = { ok: ['🎉', 'Rất tốt!'], near: ['👍', 'Gần đú
 
 /* ---------- Giao diện chung ---------- */
 const noiRuby = s => '<span class="jp" lang="ja">' + rubyHtml(s) + '</span>';
-function noiHead() {
+function noiHead() {   // dùng trong tab Lộ trình N5: tiêu đề đã có ở đầu khung nên chỉ cần mô tả và nút chọn chế độ
     const sc = !!NOI_SR;
-    return '<section class="card noi-top"><div><h2>Luyện nói với AI <span class="jp" lang="ja">会話練習</span></h2>' +
+    return '<section class="card noi-top"><div>' +
         '<p class="hint">Không có bạn để nói cùng? Hãy nói chuyện với AI: nó nói trước, bạn thu âm trả lời, rồi nhận phản hồi ngay.</p></div>' +
         '<div class="chips">' + [['scene', '🎭 Nhập vai theo tình huống'], ['chat', '💬 Trò chuyện tự do với Claude']].map(m => '<button type="button" class="chip" data-noi="mode:' + m[0] + '" aria-pressed="' + (noiCfg.mode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' +
         (sc ? '' : '<p class="noi-warn">⚠️ Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bạn vẫn luyện được bằng cách gõ câu trả lời; để thu âm hãy mở bằng Chrome, Edge hoặc Safari.</p>') + '</section>';
 }
 const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('') + '</span>';
-function renderNoi() {
-    if (typeof NOI_SCENES === 'undefined') { $('view').innerHTML = '<section class="card"><p>Đang tải dữ liệu…</p></section>'; return; }
+const noiActive = () => route === 'lo-trinh' && typeof rm === 'object' && rm.stab5 === 'noi';
+function noiBody() {
+    if (typeof NOI_SCENES === 'undefined') return '<section class="card"><p>Đang tải dữ liệu…</p></section>';
+    return '<div class="noi">' + noiHead() + (noiCfg.mode === 'chat' ? noiChatHtml() : noiS ? noiSceneHtml() : noiListHtml()) + '</div>';
+}
+function renderNoi() {   // vẽ lại cả Lộ trình N5 (tab Luyện nói nằm trong đó), giữ nguyên bản nháp đang gõ
     const d = $('noiTxt'); if (d) noiDraft = d.value;
-    $('view').innerHTML = '<div class="noi">' + noiHead() + (noiCfg.mode === 'chat' ? noiChatHtml() : noiS ? noiSceneHtml() : noiListHtml()) + '</div>';
+    if (typeof renderRoadmap === 'function') renderRoadmap();
     const t2 = $('noiTxt'); if (t2) t2.value = noiDraft;
 }
 // Vẽ lại không làm mất bản nháp đang gõ
-function noiRefresh() { if (route === 'noi' && $('view')) renderNoi(); }
+function noiRefresh() { if (noiActive()) renderNoi(); }
 function noiScrollEnd() { const b = document.querySelectorAll('.noi-b'); if (b.length) b[b.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 
 /* ---------- Chế độ 1: nhập vai ---------- */

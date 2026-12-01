@@ -258,16 +258,17 @@ const diffVi = (mine, ans) => diffTokens(words(mine), words(ans), (x, y) => wkey
 let route = 'luyen-cau';
 function parseHash() {
     const h = location.hash.slice(1);
-    if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || h === 'noi' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
+    if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
     if (h === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5
     if (h === 'tu-vung') { try { rm.stab5 = '01'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // tab Từ vựng cũ: từ vựng nay nằm trong từng trạm (Giai đoạn 1)
+    if (h === 'noi') { try { rm.stab5 = 'noi'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Luyện nói AI nằm trong Lộ trình N5
     if (h === 'so-dem') { try { rm.stab5 = 'sodem'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Số đếm & Thời gian nằm trong Lộ trình N5
     if (h === 'kana') return 'ngu-phap';   // link cũ của mục Bảng Kana
     const tp = h.match(/^chu-de-(\d+)$/); if (tp && +tp[1] >= 1 && +tp[1] <= TOPICS.length) return h;
     const m = h.match(/^bai-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= LESSONS.length) return h;
     return 'luyen-cau';
 }
-function go(r) { if (r === 'kanji' || r === 'so-dem') { try { rm.stab5 = r === 'kanji' ? 'kanji' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
+function go(r) { if (r === 'kanji' || r === 'so-dem' || r === 'noi') { try { rm.stab5 = r === 'kanji' ? 'kanji' : r === 'noi' ? 'noi' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
     if (location.hash.slice(1) !== r) { try { location.hash = r; } catch (e) { } } route = r; render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.target === '_blank') return; e.preventDefault(); stopAudio(); go(a.getAttribute('href').slice(1)); });
 window.addEventListener('hashchange', () => withData(() => { const r = parseHash(); if (r !== route) { route = r; render(); } }));
@@ -302,8 +303,8 @@ $('goResume').onclick = () => withData(() => { helloOn = false; render(); window
 const SOLO = document.documentElement.classList.contains('mk-solo');   // trang làm bài thi thử mở ở tab riêng
 let navStack = [];                                  // các trang đã xem trong phiên này (cuối = trang hiện tại)
 let lastIn = load('hvn.last', {});                  // trang gần nhất trong từng mục: { course, n5, n4 }
-const sectionOf = r => r === 'noi' ? 'noi' : r === 'lo-trinh-n4' ? 'n4' : (r === 'lo-trinh' || /^thi-thu-/.test(r)) ? 'n5' : 'course';
-const sectionRoot = { course: 'luyen-cau', n5: 'lo-trinh', n4: 'lo-trinh-n4', noi: 'noi' };
+const sectionOf = r => r === 'lo-trinh-n4' ? 'n4' : (r === 'lo-trinh' || /^thi-thu-/.test(r)) ? 'n5' : 'course';
+const sectionRoot = { course: 'luyen-cau', n5: 'lo-trinh', n4: 'lo-trinh-n4' };
 function routeInfo(r) {
     const ja = JA(), course = { kicker: t('kicker'), h1: t('h1'), label: t('course'), parent: null };
     if (r === 'luyen-cau') return course;
@@ -313,7 +314,6 @@ function routeInfo(r) {
     if (ja) return course;
     if (r === 'lo-trinh') return { kicker: 'Luyện thi JLPT', h1: 'Lộ trình chinh phục N5', label: 'Lộ trình N5', parent: null };
     if (r === 'lo-trinh-n4') return { kicker: 'Luyện thi JLPT', h1: 'Lộ trình chinh phục N4', label: 'Lộ trình N4', parent: null };
-    if (r === 'noi') return { kicker: 'Luyện giao tiếp', h1: 'Luyện nói với AI', label: 'Luyện nói AI', parent: null };
     m = typeof MK_RE !== 'undefined' ? r.match(MK_RE) : null; if (m) return { kicker: 'Luyện thi JLPT · Lộ trình N5', h1: 'Thi thử JLPT N5 · Đề ' + m[1], label: 'Thi thử · Đề ' + m[1], parent: 'lo-trinh' };
     return course;
 }
@@ -355,7 +355,7 @@ function renderNav() {
     const tm = route.match(/^chu-de-(\d+)$/), bm = route.match(/^bai-(\d+)$/), curTopic = tm ? +tm[1] : bm ? topicOf(+bm[1]) : 0;
     if (curTopic) {   // đang trong mục Luyện câu: các tab bên cạnh là những chủ đề khác
         h = tab('luyen-cau', (JA() ? '文章練習' : 'Luyện câu') + ' · ' + done + '/' + LESSONS.length * 30, false, JA() ? '文章練習' : 'Luyện câu song ngữ') + TOPICS.map((T, i) => tab('chu-de-' + (i + 1), T.mark + ' ' + esc(topicName(T)), i + 1 === curTopic, JA() ? T.dja : T.dvi)).join('');
-    } else if (!JA()) h += tab(go1('n5'), 'Lộ trình N5 · ' + rmDoneCount() + '/25', sec === 'n5', 'Lộ trình chinh phục N5') + tab(go1('n4'), 'Lộ trình N4 · ' + rm4DoneCount() + '/25', sec === 'n4', 'Lộ trình chinh phục N4') + tab(go1('noi'), '🎤 Luyện nói AI', sec === 'noi', 'Nói chuyện với AI, thu âm và nhận phản hồi');
+    } else if (!JA()) h += tab(go1('n5'), 'Lộ trình N5 · ' + rmDoneCount() + '/25', sec === 'n5', 'Lộ trình chinh phục N5') + tab(go1('n4'), 'Lộ trình N4 · ' + rm4DoneCount() + '/25', sec === 'n4', 'Lộ trình chinh phục N4');
     $('sub').innerHTML = h;
     // trên điện thoại thanh tab cuộn ngang: đưa tab đang chọn vào tầm nhìn (chỉ cuộn thanh tab, không cuộn trang)
     const cur = $('sub').querySelector('[aria-current="page"]');
@@ -367,7 +367,7 @@ function crumbs() { return ''; }   // đường dẫn đã có ở đầu trang 
 const lessonCrumbs = no => { const k = topicOf(no); return crumbs([['chu-de-' + k, topicName(TOPICS[k - 1])], ['bai-' + no, t('lesson', dispNo(no))]]); };
 function render() {
     trackRoute(route); renderHeader(); renderNav();
-    if (route !== 'noi' && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
+    if (!noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
     document.body.classList.toggle('nofuri', !pref.furi);
     const hello = !pref.ui || helloOn;
     showHello(hello); $('goResume').hidden = !pref.ui;
@@ -377,7 +377,6 @@ function render() {
     if (route === 'ngu-phap') return JA() ? renderLessons() : renderGrammar();
     const mk = typeof MK_RE !== 'undefined' ? route.match(MK_RE) : null;
     if (mk) return JA() ? renderLessons() : renderMockExam(+mk[1], mk[2]);   // roadmap-mock.js: trang làm bài thi thử (mở ở tab mới)
-    if (route === 'noi') return JA() ? renderLessons() : renderNoi();   // noi.js
     if (route === 'lo-trinh') return JA() ? renderLessons() : renderRoadmap();   // roadmap.js
     if (route === 'lo-trinh-n4') return JA() ? renderLessons() : renderRoadmapN4();   // roadmap-n4.js
     if (route === 'kanji') return JA() ? renderLessons() : renderKanji();          // kanji.js
