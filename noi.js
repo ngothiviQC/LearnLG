@@ -84,7 +84,31 @@ function noiPlayClip(c, done, fallback) {
         if (a.src !== u) { a.src = u; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
     }).catch(fail);
 }
+/* ---------- Thu âm thật, tự chấm: không phụ thuộc nhận dạng giọng nói (iPad hay không bật được) ---------- */
+let noiMR = null, noiRecording = false;
+async function noiRecStart() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { noiMsg = 'Trình duyệt này chưa hỗ trợ thu âm. Bạn bấm "Bỏ qua" hoặc gõ câu trả lời ở ô bên dưới.'; noiRefresh(); return; }
+    noiStop(); try { stopAudio(); } catch (e) { }
+    if (noiS && noiS.phase === 'ai') noiS.phase = 'ready';   // đang nghe AI nói mà bấm thu âm: coi như đã tới lượt bạn
+    try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mt = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+        const mr = new MediaRecorder(st, mt ? { mimeType: mt } : {}), ch = []; noiMR = mr;
+        mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+        mr.onstop = () => {
+            st.getTracks().forEach(t => t.stop()); noiRecording = false; if (noiMR === mr) noiMR = null;
+            if (noiS && ch.length && noiS.phase === 'ready') { if (noiS.mine) URL.revokeObjectURL(noiS.mine); noiS.mine = URL.createObjectURL(new Blob(ch, { type: mr.mimeType || mt || 'audio/mp4' })); noiS.phase = 'self'; }
+            noiRefresh();
+        };
+        mr.start(); noiRecording = true; noiMsg = ''; noiRefresh();
+    } catch (e) {
+        noiMsg = e && e.name === 'NotAllowedError' ? 'Chưa được cấp quyền micro. Trên iPad: Cài đặt → Safari → Micrô → chọn Hỏi hoặc Cho phép, rồi tải lại trang.' : 'Không bật được micro (' + ((e && e.name) || 'lỗi') + ').';
+        noiRefresh();
+    }
+}
+function noiRecStop() { try { if (noiMR && noiMR.state !== 'inactive') noiMR.stop(); } catch (e) { } }
 function noiStop() {
+    if (noiMR) { const m = noiMR; noiMR = null; noiRecording = false; m.onstop = () => { try { m.stream.getTracks().forEach(t => t.stop()); } catch (e) { } }; try { if (m.state !== 'inactive') m.stop(); } catch (e) { } }
     try { if (noiRec) { noiRec.onresult = noiRec.onerror = noiRec.onend = null; noiRec.abort(); } } catch (e) { }
     noiRec = null; noiListening = false;
     clearInterval(noiTimer); try { noiAu.onended = null; noiAu.pause(); } catch (e) { }
@@ -118,9 +142,9 @@ function noiListen(onFinal, onInterim) {
     };
     r.onerror = e => {
         const m = { 'not-allowed': 'Chưa được cấp quyền micro. Bấm vào biểu tượng ổ khóa cạnh địa chỉ trang để cho phép micro, rồi thử lại.', 'service-not-allowed': 'Trình duyệt không cho dùng nhận dạng giọng nói ở trang này.', 'no-speech': 'Không nghe thấy tiếng nào — bấm 🎤 và nói lại nhé.', 'audio-capture': 'Không tìm thấy micro.', 'network': 'Nhận dạng giọng nói cần có mạng (Chrome gửi âm thanh lên máy chủ của Google để nhận dạng).' }[e.error];
-        if (e.error !== 'aborted') noiMsg = m || ('Lỗi micro: ' + e.error);
+        if (e.error !== 'aborted') noiMsg = (m || ('Lỗi nhận dạng giọng nói: ' + e.error)) + (e.error === 'service-not-allowed' ? ' Trên iPad hãy bật Cài đặt → Siri → "Nghe Siri" hoặc bật Đọc chính tả ở Cài đặt → Cài đặt chung → Bàn phím.' : '') + ' Bạn có thể bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
     };
-    r.onend = () => { noiRec = null; noiListening = false; if (got) { noiMsg = ''; onFinal(alts); } else noiRefresh(); };
+    r.onend = () => { noiRec = null; noiListening = false; if (got) { noiMsg = ''; onFinal(alts); } else { if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.'; noiRefresh(); } };
     try { r.start(); noiListening = true; noiMsg = ''; } catch (e) { noiMsg = 'Không bật được micro, thử lại sau vài giây.'; }
     noiRefresh();
 }
@@ -205,7 +229,11 @@ function noiSceneHtml() {
     h += '</div>';
     if (s.phase === 'done') return h + noiDoneHtml(S) + '</section>';
     const last = s.log[s.log.length - 1], r = last && last.who === 'me' && s.phase === 'result' ? last : null;
-    if (r) {
+    if (r && r.self) {
+        h += '<div class="noi-fb ' + r.verdict + '"><b>' + (r.pct >= 100 ? '🎉 Bạn tự chấm: nói đúng' : '👍 Bạn tự chấm: gần đúng') + '</b><p class="noi-line"><span class="lbl">Bạn nói</span> <audio controls src="' + r.mine + '"></audio></p>' +
+            '<p class="noi-line"><span class="lbl">Câu mẫu</span> ' + noiRuby(r.ans) + ' <button type="button" class="btn sm" data-noi="sayans:main">🔊 Nghe đáp án</button></p><p class="noi-vi">' + esc(T.vi) + '</p>' +
+            '<label class="noi-ck"><input type="checkbox" data-noi-set="autoAns"' + (noiCfg.autoAns ? ' checked' : '') + '> Tự đọc đáp án sau khi chấm</label></div>';
+    } else if (r) {
         const vt = noiVerdictTxt[r.verdict];
         h += '<div class="noi-fb ' + r.verdict + '"><b>' + vt[0] + ' ' + vt[1] + ' · ' + r.pct + '%</b>' +
             '<p class="noi-line"><span class="lbl">Bạn nói</span> <span class="jp mine" lang="ja">' + noiDiff(r.said, r.ref) + '</span></p>' +
@@ -213,19 +241,29 @@ function noiSceneHtml() {
             (T.ans.length > 1 ? '<details class="noi-more"><summary>Các cách nói khác</summary>' + T.ans.filter(a => a !== r.ans).map(a => '<div>' + noiRuby(a) + ' <button type="button" class="noi-spk" data-noi="sayans:' + T.ans.indexOf(a) + '" aria-label="Nghe">🔊</button></div>').join('') + '</details>' : '') +
             '<label class="noi-ck"><input type="checkbox" data-noi-set="autoAns"' + (noiCfg.autoAns ? ' checked' : '') + '> Tự đọc đáp án sau khi chấm</label><p class="hint">Chữ <del>đỏ</del> là phần bạn nói thừa/sai, chữ <ins>xanh</ins> là phần còn thiếu.</p></div>';
     }
+    if (s.phase === 'self') {
+        h += '<div class="noi-fb"><b>🎧 Nghe lại giọng của bạn rồi tự chấm</b><p class="noi-line"><span class="lbl">Bạn nói</span> <audio controls src="' + s.mine + '"></audio></p>' +
+            '<p class="noi-line"><span class="lbl">Câu mẫu</span> ' + noiRuby(T.ans[0]) + ' <button type="button" class="btn sm" data-noi="sayans:0">🔊 Nghe đáp án</button></p><p class="noi-vi">' + esc(T.vi) + '</p></div>';
+    }
     h += '<div class="noi-ctl">';
-    if (s.phase === 'result') {
+    if (s.phase === 'self') {
+        h += '<button type="button" class="btn pri" data-noi="selfgrade:100">✅ Tôi nói đúng</button><button type="button" class="btn" data-noi="selfgrade:70">👍 Gần đúng</button><button type="button" class="btn" data-noi="selfredo">🔁 Thu lại</button>';
+    } else if (s.phase === 'result') {
         h += '<button type="button" class="btn pri" data-noi="next">' + (s.turn + 1 >= S.turns.length ? 'Xem kết quả →' : 'Câu tiếp theo →') + '</button>' +
             '<button type="button" class="btn" data-noi="retry">🎤 Nói lại</button>' + (r && r.verdict !== 'ok' ? '<button type="button" class="btn sm" data-noi="accept" title="Dùng khi bạn nói đúng nhưng máy nghe sai">Tôi nói đúng, tính là đạt</button>' : '');
     } else {
-        h += '<button type="button" class="noi-mic' + (noiListening ? ' on' : '') + '" data-noi="mic">' + (noiListening ? '⏹ Đang nghe… bấm để dừng' : s.phase === 'ai' ? '🎤 Bấm để nói (AI đang nói…)' : '🎤 Bấm để nói') + '</button>' +
-            '<button type="button" class="btn sm" data-noi="replay"' + (noiSpeaking ? ' disabled' : '') + '>🔊 Nghe lại</button><button type="button" class="btn sm" data-noi="hint">💡 Gợi ý</button><button type="button" class="btn sm" data-noi="skip">Bỏ qua</button>';
+        if (noiRecording) h += '<button type="button" class="noi-mic on" data-noi="recstop">⏹ Đang thu âm… bấm để dừng</button>';
+        else {
+            if (NOI_SR) h += '<button type="button" class="noi-mic' + (noiListening ? ' on' : '') + '" data-noi="mic">' + (noiListening ? '⏹ Đang nghe… bấm để dừng' : s.phase === 'ai' ? '🎤 Bấm để nói (AI đang nói…)' : '🎤 Bấm để nói') + '</button>';
+            h += '<button type="button" class="' + (NOI_SR ? 'btn' : 'noi-mic') + '" data-noi="rec"' + (noiListening ? ' disabled' : '') + '>🎙️ Thu âm &amp; tự chấm</button>' +
+                '<button type="button" class="btn sm" data-noi="replay"' + (noiSpeaking ? ' disabled' : '') + '>🔊 Nghe lại</button><button type="button" class="btn sm" data-noi="hint">💡 Gợi ý</button><button type="button" class="btn sm" data-noi="skip">Bỏ qua</button>';
+        }
     }
     h += '</div>';
     if (noiListening) h += '<p class="hint" id="noiInterim">…</p>';
     if (s.shown && s.phase !== 'result') h += '<p class="noi-hint">💡 ' + esc(T.hint) + '<br><span class="hint">' + esc(T.vi) + '</span></p>';
     if (noiMsg) h += '<p class="noi-warn">' + esc(noiMsg) + '</p>';
-    if (s.phase !== 'result') h += noiTypeForm('Hoặc gõ câu trả lời (tiếng Nhật)…');
+    if (s.phase !== 'result' && s.phase !== 'self') h += noiTypeForm('Hoặc gõ câu trả lời (tiếng Nhật)…');
     return h + '</section>';
 }
 const noiTypeForm = ph => '<form class="noi-form" data-noi-form="1"><input id="noiTxt" type="text" lang="ja" autocomplete="off" placeholder="' + esc(ph) + '"><button type="submit" class="btn">Gửi</button></form>';
@@ -358,7 +396,16 @@ document.addEventListener('click', e => {
     else if (a === 'sayans') { const T = noiAll()[noiS.i].turns[noiS.turn], last = noiS.log[noiS.log.length - 1]; const t = v === 'main' ? (last && last.ans) : T.ans[+v]; if (t) noiSay(t, null, null, noiClip(noiAll()[noiS.i], T, 'ans', v === 'main' ? T.ans.indexOf(last && last.ans) : +v)); }
     else if (a === 'hint') { noiS.shown = !noiS.shown; renderNoi(); }
     else if (a === 'skip') { noiStop(); noiS.cur = 0; noiNextTurn(); }
-    else if (a === 'retry') { noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); noiMic(); }
+    else if (a === 'rec') noiRecStart();
+    else if (a === 'recstop') noiRecStop();
+    else if (a === 'selfredo') { noiS.phase = 'ready'; noiMsg = ''; renderNoi(); }
+    else if (a === 'selfgrade') {
+        const T = noiAll()[noiS.i].turns[noiS.turn], pct = +v;
+        noiS.log.push({ who: 'me', said: '🎙️ Bản thu âm của bạn', ref: '', ans: T.ans[0], pct, verdict: pct >= 100 ? 'ok' : 'near', self: true, mine: noiS.mine });
+        noiS.phase = 'result'; noiS.cur = pct; renderNoi(); noiScrollEnd();
+        if (noiCfg.autoAns) noiSay(T.ans[0], null, null, noiClip(noiAll()[noiS.i], T, 'ans', 0));
+    }
+    else if (a === 'retry') { const lm = noiS.log[noiS.log.length - 1]; noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); if (!(lm && lm.self)) noiMic(); }
     else if (a === 'next') noiNextTurn();
     else if (a === 'accept') { const last = noiS.log[noiS.log.length - 1]; if (last && last.who === 'me') { last.verdict = 'ok'; last.pct = 100; noiS.cur = 100; } renderNoi(); }
     else if (a === 'chatstart') noiChatStart();
