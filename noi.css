@@ -55,3 +55,7 @@
 .noi-promo > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .noi-promo b { font-size: 17px; }
 .noi-promo-ico { font-size: 30px; line-height: 1; }
+.noi-vl { display: flex; flex-direction: column; gap: 6px; }
+.noi-v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.noi-v.on { border-color: var(--ai); background: var(--ai-soft); }
+.noi-v > div { flex: 1; min-width: 150px; display: flex; flex-direction: column; }
