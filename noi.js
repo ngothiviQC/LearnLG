@@ -52,6 +52,14 @@ function noiVoice() {
 }
 const noiAu = new Audio(); noiAu.preload = 'none';
 let noiTimer = 0; const noiBlobs = {};
+// iPad/iPhone chỉ cho phát âm thanh khi lệnh phát nằm ngay trong lần chạm của người dùng. Phát đoạn im lặng ở lần chạm đầu để "mở khóa" thẻ audio và giọng đọc,
+// sau đó các lần phát tự động (AI nói, đọc đáp án) mới có tiếng.
+let noiUnlocked = false;
+function noiUnlock() {
+    if (noiUnlocked) return; noiUnlocked = true;
+    try { noiAu.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; const p = noiAu.play(); p && p.catch && p.catch(() => { noiUnlocked = false; }); } catch (e) { noiUnlocked = false; }
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
+}
 // Đoạn thu âm (giọng nam/nữ của Video tình huống) của câu AI hoặc câu mẫu; null nếu tình huống này không có file thu
 function noiClip(S, T, who, j) {
     if (S.rec) return { file: 'audio/noi/' + S.id + '-' + S.turns.indexOf(T) + (who === 'ai' ? 'a' : 'b' + (j > 0 ? j : 0)) + '.mp3', st: 0, en: null };   // 6 tình huống thường gặp: mỗi câu một file (audio/noi), giọng nữ/nam xen kẽ
@@ -61,7 +69,7 @@ function noiClip(S, T, who, j) {
 function noiPlayClip(c, done, fallback) {
     const my = noiTok;
     const end = () => { if (my !== noiTok) return; clearInterval(noiTimer); noiSpeaking = false; const d = done; done = null; noiRefresh(); d && d(); };
-    const fail = () => { if (my !== noiTok) return; clearInterval(noiTimer); fallback(); };
+    const fail = () => { if (my !== noiTok) return; clearInterval(noiTimer); noiMsg = 'Không phát được file thu âm (iPad có thể đang chặn âm thanh hoặc mạng chậm). Bấm 🔊 Nghe lại; nếu vẫn im lặng, kiểm tra âm lượng và gạt tắt chế độ im lặng.'; fallback(); };
     // tải nguyên file một lần rồi phát từ bộ nhớ để tua đúng câu trên mọi trình duyệt (giống phần Video tình huống)
     if (!noiBlobs[c.file]) noiBlobs[c.file] = fetch(c.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete noiBlobs[c.file]; throw e; });
     noiSpeaking = true; noiRefresh();
@@ -336,6 +344,7 @@ function noiMic() {
 }
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-noi]'); if (!b) return;
+    noiUnlock();
     const [a, v] = b.dataset.noi.split(':');
     if (a === 'vtest') { const vo = noiJaVoices()[+v]; if (vo) noiSay(NOI_TEST, null, vo); }
     else if (a === 'vuse') { const vo = noiJaVoices()[+v]; if (vo) { noiCfg.voiceName = vo.name; noiSave(); renderNoi(); noiSay('この声でいいですか。', null, vo); } }
