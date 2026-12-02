@@ -35,8 +35,9 @@ function loadData() {
 function withData(fn) {
     if (dataReady()) return fn();
     document.documentElement.style.cursor = 'progress';
-    loadData().then(() => { document.documentElement.style.cursor = ''; fn(); })
-        .catch(() => { document.documentElement.style.cursor = ''; alert('Chưa tải được dữ liệu bài học. Kiểm tra mạng rồi thử lại.'); });
+    // Tách hai loại lỗi: chỉ lỗi tải file mới báo "kiểm tra mạng"; lỗi ném ra khi vẽ trang (fn) thì ghi ra console để biết lỗi gốc.
+    loadData().then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
+        () => { document.documentElement.style.cursor = ''; alert('Chưa tải được dữ liệu bài học. Kiểm tra mạng rồi thử lại.'); });
 }
 
 let pref = Object.assign({ furi: true, wmode: 'seq', rate: 1, script: 'hira' }, load('hvn.pref', {}));
