@@ -29,13 +29,14 @@ function noiAll() {
         const K = RM_KAIWA_TEXT[n]; if (!K) continue;
         const sp = []; K.l.forEach(l => { if (!sp.includes(l[0])) sp.push(l[0]); });
         const you = sp[1] || sp[0], turns = []; let ai = null;
-        K.l.forEach(([w, ja, vi]) => {
-            if (w !== you) { ai = [ja, vi]; return; }
-            if (ai && turns.length < 6) { const p = plainJa(ja); turns.push({ ai: ai[0], aiVi: ai[1], ans: [ja], vi, hint: 'Bắt đầu bằng: ' + p.slice(0, 6) + '…' }); }
+        K.l.forEach(([w, ja, vi], li) => {
+            if (w !== you) { ai = [ja, vi, li]; return; }
+            if (ai && turns.length < 6) { const p = plainJa(ja); turns.push({ ai: ai[0], aiVi: ai[1], ans: [ja], vi, hint: 'Bắt đầu bằng: ' + p.slice(0, 6) + '…', aiIdx: ai[2], ansIdx: li }); }
             ai = null;
         });
         if (turns.length < 3) continue;
-        st.push({ id: 'tram-' + n, grp: 'tram', ico: '📍', vi: 'Trạm ' + n + ' · ' + K.t.split(/[,&]/)[0].trim(), ja: '', ai: sp[0], you, intro: K.t + (K.g ? ' · Ngữ pháp: ' + K.g : ''), turns });
+        const tv = typeof RM_TALKVID === 'object' && RM_TALKVID[n] && RM_TALKVID[n].t.length === K.l.length ? n : 0;   // có file thu âm nam/nữ (audio/talk) khớp từng câu
+        st.push({ id: 'tram-' + n, grp: 'tram', tv, ico: '📍', vi: 'Trạm ' + n + ' · ' + K.t.split(/[,&]/)[0].trim(), ja: '', ai: sp[0], you, intro: K.t + (K.g ? ' · Ngữ pháp: ' + K.g : ''), turns });
     }
     return noiAllCache = base.concat(st);
 }
@@ -49,13 +50,43 @@ function noiVoice() {
     if (noiCfg.voice === 'male') { const m = vs.find(v => NOI_MALE.test(v.name) && !NOI_FEMALE.test(v.name)) || vs.find(v => !NOI_FEMALE.test(v.name)); if (m) return m; }
     return vs[0] || null;
 }
+const noiAu = new Audio(); noiAu.preload = 'none';
+let noiTimer = 0; const noiBlobs = {};
+// Đoạn thu âm (giọng nam/nữ của Video tình huống) của câu AI hoặc câu mẫu; null nếu tình huống này không có file thu
+function noiClip(S, T, who) {
+    const idx = who === 'ai' ? T.aiIdx : T.ansIdx, v = S.tv && typeof RM_TALKVID === 'object' ? RM_TALKVID[S.tv] : null, seg = v && idx != null ? v.t[idx] : null;
+    return seg ? { file: v.audio, st: seg[0], en: seg[1] } : null;
+}
+function noiPlayClip(c, done, fallback) {
+    const my = noiTok;
+    const end = () => { if (my !== noiTok) return; clearInterval(noiTimer); noiSpeaking = false; const d = done; done = null; noiRefresh(); d && d(); };
+    const fail = () => { if (my !== noiTok) return; clearInterval(noiTimer); fallback(); };
+    // tải nguyên file một lần rồi phát từ bộ nhớ để tua đúng câu trên mọi trình duyệt (giống phần Video tình huống)
+    if (!noiBlobs[c.file]) noiBlobs[c.file] = fetch(c.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete noiBlobs[c.file]; throw e; });
+    noiSpeaking = true; noiRefresh();
+    noiBlobs[c.file].then(u => {
+        if (my !== noiTok) return;
+        const a = noiAu, go = () => {
+            if (my !== noiTok) return;
+            try { a.currentTime = Math.max(0, c.st - 0.12); } catch (e) { }
+            a.playbackRate = pref.rate; a.onended = end;
+            a.play().then(() => { clearInterval(noiTimer); noiTimer = setInterval(() => { if (my !== noiTok) return clearInterval(noiTimer); if (a.currentTime >= c.en + 0.25) { a.pause(); end(); } }, 40); }).catch(fail);
+        };
+        if (a.src !== u) { a.src = u; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
+    }).catch(fail);
+}
 function noiStop() {
     try { if (noiRec) { noiRec.onresult = noiRec.onerror = noiRec.onend = null; noiRec.abort(); } } catch (e) { }
     noiRec = null; noiListening = false;
+    clearInterval(noiTimer); try { noiAu.onended = null; noiAu.pause(); } catch (e) { }
     noiTok++; try { speechSynthesis.cancel(); } catch (e) { } noiSpeaking = false;
 }
-function noiSay(text, done, vo) {
+function noiSay(text, done, vo, clip) {
     noiStop(); try { stopAudio(); } catch (e) { }
+    if (clip) return noiPlayClip(clip, done, () => noiTTS(text, done, vo));
+    noiTTS(text, done, vo);
+}
+function noiTTS(text, done, vo) {
     if (!('speechSynthesis' in window)) { noiMsg = 'Trình duyệt này không đọc được thành tiếng — bạn đọc câu ở trên rồi trả lời nhé.'; done && done(); return; }
     const u = new SpeechSynthesisUtterance(kanaJa(text)), v = vo || noiVoice();
     u.lang = v ? v.lang : 'ja-JP'; if (v) u.voice = v;
@@ -116,7 +147,7 @@ const NOI_TEST = 'こんにちは。はじめまして。今日（きょう）�
 function noiVoicePanel() {
     const vs = noiJaVoices(), cur = noiVoice();
     return '<details class="noi-set" id="noiVoices"' + (noiVoiceOpen ? ' open' : '') + '><summary>🎙️ Chọn giọng đọc' + (cur ? ' · đang dùng: ' + esc(cur.name) : '') + '</summary>' +
-        (vs.length ? '<p class="hint">Đây là các giọng tiếng Nhật có trên máy bạn. Bấm <b>Nghe thử</b> để so sánh, rồi bấm <b>Dùng giọng này</b>.</p><div class="noi-vl">' +
+        (vs.length ? '<p class="hint">Các tình huống <b>theo trạm</b> dùng giọng nam/nữ thu sẵn giống Video tình huống; phần chọn giọng dưới đây chỉ áp dụng cho các tình huống thường gặp. Đây là các giọng tiếng Nhật có trên máy bạn. Bấm <b>Nghe thử</b> để so sánh, rồi bấm <b>Dùng giọng này</b>.</p><div class="noi-vl">' +
             vs.map((v, i) => '<div class="noi-v' + (cur && cur.name === v.name ? ' on' : '') + '"><div><b>' + esc(v.name) + '</b><span class="hint">' + esc(v.lang) + (v.localService ? ' · có sẵn trên máy' : ' · cần mạng') + (NOI_MALE.test(v.name) && !NOI_FEMALE.test(v.name) ? ' · giọng nam' : '') + '</span></div>' +
                 '<button type="button" class="btn sm" data-noi="vtest:' + i + '">▶ Nghe thử</button><button type="button" class="btn sm" data-noi="vuse:' + i + '">' + (cur && cur.name === v.name ? '✓ Đang dùng' : 'Dùng giọng này') + '</button></div>').join('') + '</div>' :
             '<p class="hint">Chưa thấy giọng tiếng Nhật nào (danh sách có thể cần vài giây để tải). Trên iPad: Cài đặt → Trợ năng → Nội dung đã đọc → Giọng nói → Tiếng Nhật, rồi tải một giọng (ví dụ Otoya hoặc Kyoko).</p>') +
@@ -200,13 +231,13 @@ function noiOpen(i) { noiStop(); noiMsg = ''; noiDraft = ''; noiS = { i, turn: 0
 function noiAsk() {   // AI nói lượt hiện tại
     const S = noiAll()[noiS.i], T = S.turns[noiS.turn];
     noiS.log.push({ who: 'ai', ja: T.ai, vi: T.aiVi }); noiS.phase = 'ai'; noiS.shown = false; noiMsg = ''; renderNoi(); noiScrollEnd();
-    noiSay(T.ai, () => { if (noiS && noiS.phase === 'ai') { noiS.phase = 'ready'; noiRefresh(); } });
+    noiSay(T.ai, () => { if (noiS && noiS.phase === 'ai') { noiS.phase = 'ready'; noiRefresh(); } }, null, noiClip(S, T, 'ai'));
 }
 function noiEval(alts) {
     const S = noiAll()[noiS.i], T = S.turns[noiS.turn], r = noiScore(alts.filter(Boolean).length ? alts : [''], T);
     noiS.log.push({ who: 'me', said: r.said, ref: r.ref, ans: r.ans, pct: r.pct, verdict: r.verdict });
     noiS.phase = 'result'; noiS.cur = r.pct; noiDraft = ''; renderNoi(); noiScrollEnd();
-    if (noiCfg.autoAns) noiSay(r.ans);
+    if (noiCfg.autoAns) noiSay(r.ans, null, null, noiClip(S, T, 'ans'));
 }
 function noiNextTurn() {
     const S = noiAll()[noiS.i]; noiS.scores[noiS.turn] = noiS.cur == null ? 0 : noiS.cur; noiS.cur = null; noiS.turn++;
@@ -313,8 +344,8 @@ document.addEventListener('click', e => {
     else if (a === 'list') { noiStop(); noiS = null; noiMsg = ''; renderNoi(); window.scrollTo(0, 0); }
     else if (a === 'again') noiOpen(noiS.i);
     else if (a === 'mic' || a === 'chatmic') noiMic();
-    else if (a === 'replay') { const T = noiAll()[noiS.i].turns[noiS.turn]; noiSay(T.ai); }
-    else if (a === 'sayans') { const T = noiAll()[noiS.i].turns[noiS.turn], last = noiS.log[noiS.log.length - 1]; const t = v === 'main' ? (last && last.ans) : T.ans[+v]; if (t) noiSay(t); }
+    else if (a === 'replay') { const S = noiAll()[noiS.i], T = S.turns[noiS.turn]; noiSay(T.ai, null, null, noiClip(S, T, 'ai')); }
+    else if (a === 'sayans') { const T = noiAll()[noiS.i].turns[noiS.turn], last = noiS.log[noiS.log.length - 1]; const t = v === 'main' ? (last && last.ans) : T.ans[+v]; if (t) noiSay(t, null, null, v === 'main' || +v === 0 ? noiClip(noiAll()[noiS.i], T, 'ans') : null); }
     else if (a === 'hint') { noiS.shown = !noiS.shown; renderNoi(); }
     else if (a === 'skip') { noiStop(); noiS.cur = 0; noiNextTurn(); }
     else if (a === 'retry') { noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); noiMic(); }
