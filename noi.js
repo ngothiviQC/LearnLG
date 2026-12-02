@@ -134,7 +134,9 @@ function noiListen(onFinal, onInterim) {
     noiStop();
     const r = new NOI_SR(); noiRec = r;
     r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
-    let alts = [], got = false;
+    let alts = [], got = false, wd = 0;
+    // iPad đôi khi không gọi onend sau lỗi → nút kẹt ở "đang nghe" và lần sau không thu được: tự thoát sau 12 giây
+    wd = setTimeout(() => { if (noiRec === r) { try { r.onresult = r.onerror = r.onend = null; r.abort(); } catch (e) { } noiRec = null; noiListening = false; if (!got && !noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm".'; noiRefresh(); } }, 12000);
     r.onresult = e => {
         const res = e.results[e.results.length - 1];
         if (!res.isFinal) { onInterim && onInterim(res[0].transcript); return; }
@@ -143,8 +145,9 @@ function noiListen(onFinal, onInterim) {
     r.onerror = e => {
         const m = { 'not-allowed': 'Chưa được cấp quyền micro. Bấm vào biểu tượng ổ khóa cạnh địa chỉ trang để cho phép micro, rồi thử lại.', 'service-not-allowed': 'Trình duyệt không cho dùng nhận dạng giọng nói ở trang này.', 'no-speech': 'Không nghe thấy tiếng nào — bấm 🎤 và nói lại nhé.', 'audio-capture': 'Không tìm thấy micro.', 'network': 'Nhận dạng giọng nói cần có mạng (Chrome gửi âm thanh lên máy chủ của Google để nhận dạng).' }[e.error];
         if (e.error !== 'aborted') noiMsg = (m || ('Lỗi nhận dạng giọng nói: ' + e.error)) + (e.error === 'service-not-allowed' ? ' Trên iPad hãy bật Cài đặt → Siri → "Nghe Siri" hoặc bật Đọc chính tả ở Cài đặt → Cài đặt chung → Bàn phím.' : '') + ' Bạn có thể bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
+        if (e.error !== 'aborted') { clearTimeout(wd); noiRec = null; noiListening = false; noiRefresh(); }   // không chờ onend: có máy không gọi
     };
-    r.onend = () => { noiRec = null; noiListening = false; if (got) { noiMsg = ''; onFinal(alts); } else { if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.'; noiRefresh(); } };
+    r.onend = () => { clearTimeout(wd); noiRec = null; noiListening = false; if (got) { noiMsg = ''; onFinal(alts); } else { if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.'; noiRefresh(); } };
     try { r.start(); noiListening = true; noiMsg = ''; } catch (e) { noiMsg = 'Không bật được micro, thử lại sau vài giây.'; }
     noiRefresh();
 }
@@ -375,7 +378,7 @@ function noiSubmit(text) {
     if (noiS && (noiS.phase === 'ready' || noiS.phase === 'ai')) { noiStop(); noiEval([text]); }
 }
 function noiMic() {
-    if (noiListening) { try { noiRec && noiRec.stop(); } catch (e) { } return; }
+    if (noiListening) { const r0 = noiRec; try { r0 && r0.stop(); } catch (e) { } setTimeout(() => { if (noiRec === r0 && noiListening) { try { r0.onresult = r0.onerror = r0.onend = null; r0.abort(); } catch (e) { } noiRec = null; noiListening = false; noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm".'; noiRefresh(); } }, 1500); return; }
     const chat = noiCfg.mode === 'chat';
     if (!chat) { if (!noiS) return; if (noiS.phase === 'ai') { noiStop(); noiS.phase = 'ready'; } }
     noiListen(alts => { if (chat) noiChatSend(alts[0]); else noiEval(alts); }, txt => { const el = $('noiInterim'); if (el) el.textContent = '… ' + txt; });
@@ -405,7 +408,7 @@ document.addEventListener('click', e => {
         noiS.phase = 'result'; noiS.cur = pct; renderNoi(); noiScrollEnd();
         if (noiCfg.autoAns) noiSay(T.ans[0], null, null, noiClip(noiAll()[noiS.i], T, 'ans', 0));
     }
-    else if (a === 'retry') { const lm = noiS.log[noiS.log.length - 1]; noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); if (!(lm && lm.self)) noiMic(); }
+    else if (a === 'retry') { const lm = noiS.log[noiS.log.length - 1]; noiStop(); noiS.phase = 'ready'; noiS.cur = null; noiMsg = (lm && lm.self) ? '' : 'Bấm 🎤 để nói lại.'; renderNoi(); }
     else if (a === 'next') noiNextTurn();
     else if (a === 'accept') { const last = noiS.log[noiS.log.length - 1]; if (last && last.who === 'me') { last.verdict = 'ok'; last.pct = 100; noiS.cur = 100; } renderNoi(); }
     else if (a === 'chatstart') noiChatStart();
