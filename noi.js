@@ -10,7 +10,7 @@ const NOI_CHAT_ON = false;   // false = tạm ẩn chế độ chat với Claude
 const NOI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const NOI_MODELS = [['claude-haiku-5-5', 'Haiku 5.5 · nhanh, rẻ (nên dùng)'], ['claude-sonnet-5-5', 'Sonnet 5.5 · sửa lỗi kỹ hơn'], ['claude-opus-5-5', 'Opus 5.5 · mạnh nhất, đắt nhất']];
 const NOI_TOPICS = ['Trò chuyện tự do', 'Tự giới thiệu', 'Gọi món ở nhà hàng', 'Mua sắm', 'Hỏi đường', 'Nói về sở thích', 'Hẹn bạn đi chơi', 'Đi khám bệnh', 'Ở khách sạn', 'Phỏng vấn xin việc làm thêm'];
-let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true, voice: 'male' }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
+let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true, voice: 'male', voiceName: '', pitch: 1 }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
 const noiSave = () => { try { localStorage.setItem('hvn.noi', JSON.stringify(noiCfg)); } catch (e) { } };
 
 if (!NOI_CHAT_ON) noiCfg.mode = 'scene';
@@ -45,6 +45,7 @@ function noiAll() {
 const NOI_MALE = /otoya|ichiro|takumi|hattori|keita|yuki|male|男/i, NOI_FEMALE = /kyoko|haruka|ayumi|sayaka|nanami|mizuki|female|女|o-ren|oren|siri/i;
 function noiVoice() {
     let vs = []; try { vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)); } catch (e) { }
+    if (noiCfg.voiceName) { const c = vs.find(v => v.name === noiCfg.voiceName); if (c) return c; }
     if (noiCfg.voice === 'male') { const m = vs.find(v => NOI_MALE.test(v.name) && !NOI_FEMALE.test(v.name)) || vs.find(v => !NOI_FEMALE.test(v.name)); if (m) return m; }
     return vs[0] || null;
 }
@@ -53,12 +54,12 @@ function noiStop() {
     noiRec = null; noiListening = false;
     noiTok++; try { speechSynthesis.cancel(); } catch (e) { } noiSpeaking = false;
 }
-function noiSay(text, done) {
+function noiSay(text, done, vo) {
     noiStop(); try { stopAudio(); } catch (e) { }
     if (!('speechSynthesis' in window)) { noiMsg = 'Trình duyệt này không đọc được thành tiếng — bạn đọc câu ở trên rồi trả lời nhé.'; done && done(); return; }
-    const u = new SpeechSynthesisUtterance(kanaJa(text)), v = noiVoice();
+    const u = new SpeechSynthesisUtterance(kanaJa(text)), v = vo || noiVoice();
     u.lang = v ? v.lang : 'ja-JP'; if (v) u.voice = v;
-    u.rate = pref.rate === 1 ? 0.95 : 0.75; u.pitch = noiCfg.voice === 'male' ? 0.55 : 1;
+    u.rate = pref.rate === 1 ? 0.95 : 0.75; u.pitch = noiCfg.pitch;
     if (!v) { let n = 0; try { n = speechSynthesis.getVoices().length; } catch (e) { } if (n) { noiMsg = 'Máy chưa có giọng đọc tiếng Nhật nên không phát được. Bạn đọc câu ở trên rồi trả lời nhé.'; done && done(); return; } }
     const my = noiTok, fin = () => { if (my !== noiTok) return; noiSpeaking = false; const d = done; done = null; noiRefresh(); d && d(); };
     u.onend = u.onerror = fin; noiSpeaking = true; speechSynthesis.speak(u); noiRefresh();
@@ -109,14 +110,27 @@ const noiVerdictTxt = { ok: ['🎉', 'Rất tốt!'], near: ['👍', 'Gần đú
 
 /* ---------- Giao diện chung ---------- */
 const noiRuby = s => '<span class="jp" lang="ja">' + rubyHtml(s) + '</span>';
+const noiJaVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)); } catch (e) { return []; } };
+let noiVoiceOpen = false;
+const NOI_TEST = 'こんにちは。はじめまして。今日（きょう）はいい天気（てんき）ですね。';
+function noiVoicePanel() {
+    const vs = noiJaVoices(), cur = noiVoice();
+    return '<details class="noi-set" id="noiVoices"' + (noiVoiceOpen ? ' open' : '') + '><summary>🎙️ Chọn giọng đọc' + (cur ? ' · đang dùng: ' + esc(cur.name) : '') + '</summary>' +
+        (vs.length ? '<p class="hint">Đây là các giọng tiếng Nhật có trên máy bạn. Bấm <b>Nghe thử</b> để so sánh, rồi bấm <b>Dùng giọng này</b>.</p><div class="noi-vl">' +
+            vs.map((v, i) => '<div class="noi-v' + (cur && cur.name === v.name ? ' on' : '') + '"><div><b>' + esc(v.name) + '</b><span class="hint">' + esc(v.lang) + (v.localService ? ' · có sẵn trên máy' : ' · cần mạng') + (NOI_MALE.test(v.name) && !NOI_FEMALE.test(v.name) ? ' · giọng nam' : '') + '</span></div>' +
+                '<button type="button" class="btn sm" data-noi="vtest:' + i + '">▶ Nghe thử</button><button type="button" class="btn sm" data-noi="vuse:' + i + '">' + (cur && cur.name === v.name ? '✓ Đang dùng' : 'Dùng giọng này') + '</button></div>').join('') + '</div>' :
+            '<p class="hint">Chưa thấy giọng tiếng Nhật nào (danh sách có thể cần vài giây để tải). Trên iPad: Cài đặt → Trợ năng → Nội dung đã đọc → Giọng nói → Tiếng Nhật, rồi tải một giọng (ví dụ Otoya hoặc Kyoko).</p>') +
+        '<div class="row"><span class="hint">Độ trầm</span><span class="chips">' + [[0.7, 'Trầm'], [0.85, 'Hơi trầm'], [1, 'Gốc']].map(p => '<button type="button" class="chip" data-noi="pitch:' + p[0] + '" aria-pressed="' + (noiCfg.pitch === p[0]) + '">' + p[1] + '</button>').join('') + '</span>' + noiRate() + '</div></details>';
+}
 function noiHead() {   // dùng trong tab Lộ trình N5: tiêu đề đã có ở đầu khung nên chỉ cần mô tả và nút chọn chế độ
     const sc = !!NOI_SR;
     return '<section class="card noi-top"><div>' +
         '<p class="hint">Không có bạn để nói cùng? Hãy nói chuyện với AI: nó nói trước, bạn thu âm trả lời, rồi nhận phản hồi ngay.</p></div>' +
         (NOI_CHAT_ON ? '<div class="chips">' + [['scene', '🎭 Nhập vai theo tình huống'], ['chat', '💬 Trò chuyện tự do với Claude']].map(m => '<button type="button" class="chip" data-noi="mode:' + m[0] + '" aria-pressed="' + (noiCfg.mode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' : '') +
+        noiVoicePanel() +
         (sc ? '' : '<p class="noi-warn">⚠️ Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bạn vẫn luyện được bằng cách gõ câu trả lời; để thu âm hãy mở bằng Chrome, Edge hoặc Safari.</p>') + '</section>';
 }
-const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('') + [['male', '🎙️ Nam trầm'], ['auto', 'Giọng máy']].map(v => '<button type="button" class="chip" data-noi="voice:' + v[0] + '" aria-pressed="' + (noiCfg.voice === v[0]) + '">' + v[1] + '</button>').join('') + '</span>';
+const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('')+ '</span>';
 const noiActive = () => route === 'lo-trinh' && typeof rm === 'object' && rm.stab5 === 'noi';
 function noiBody() {
     if (typeof NOI_SCENES === 'undefined') return '<section class="card"><p>Đang tải dữ liệu…</p></section>';
@@ -290,7 +304,9 @@ function noiMic() {
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-noi]'); if (!b) return;
     const [a, v] = b.dataset.noi.split(':');
-    if (a === 'voice') { noiCfg.voice = v; noiSave(); renderNoi(); }
+    if (a === 'vtest') { const vo = noiJaVoices()[+v]; if (vo) noiSay(NOI_TEST, null, vo); }
+    else if (a === 'vuse') { const vo = noiJaVoices()[+v]; if (vo) { noiCfg.voiceName = vo.name; noiSave(); renderNoi(); noiSay('この声でいいですか。', null, vo); } }
+    else if (a === 'pitch') { noiCfg.pitch = +v; noiSave(); renderNoi(); }
     else if (a === 'mode') { noiStop(); noiCfg.mode = v; noiSave(); noiMsg = ''; renderNoi(); }
     else if (a === 'open') noiOpen(+v);
     else if (a === 'list') { noiStop(); noiS = null; noiMsg = ''; renderNoi(); window.scrollTo(0, 0); }
@@ -318,3 +334,6 @@ document.addEventListener('submit', e => {
     const f = e.target.closest('[data-noi-form]'); if (!f) return;
     e.preventDefault(); const i = f.querySelector('input'); noiSubmit(i.value); i.value = '';
 });
+
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'noiVoices') noiVoiceOpen = e.target.open; }, true);
+try { speechSynthesis.addEventListener('voiceschanged', () => { if (typeof noiActive === 'function' && noiActive() && noiVoiceOpen) renderNoi(); }); } catch (e) { }
