@@ -114,6 +114,7 @@ async function noiRecStart() {
 }
 function noiRecStop() { try { if (noiMR && noiMR.state !== 'inactive') noiMR.stop(); } catch (e) { } }
 function noiStop() {
+    noiSRT.forEach(t => clearTimeout(t)); noiSRT = [];
     if (noiMR) { const m = noiMR; noiMR = null; noiRecording = false; m.onstop = () => { try { m.stream.getTracks().forEach(t => t.stop()); } catch (e) { } }; try { if (m.state !== 'inactive') m.stop(); } catch (e) { } }
     try { if (noiRec) { noiRec.onresult = noiRec.onerror = noiRec.onend = null; noiRec.abort(); } } catch (e) { }
     noiRec = null; noiListening = false;
@@ -134,28 +135,45 @@ function noiTTS(text, done, vo) {
     const my = noiTok, fin = () => { if (my !== noiTok) return; noiSpeaking = false; const d = done; done = null; noiRefresh(); d && d(); };
     u.onend = u.onerror = fin; noiSpeaking = true; speechSynthesis.speak(u); noiRefresh();
 }
-// Nghe 1 câu: onFinal(danh sách các cách nhận dạng, tốt nhất trước) khi xong; onInterim(text) khi đang nói
+// Nghe 1 câu: onFinal(danh sách các cách nhận dạng, tốt nhất trước) khi xong; onInterim(text) khi đang nói.
+// Safari trên iPad tự dừng ngay ở chỗ ngắt giọng đầu tiên và lần bật thứ hai hay kết thúc mà không có chữ nào, nên:
+// nghe liên tục, ghép mọi đoạn, tự dừng sau 2 giây im lặng; nhả phiên âm thanh đang phát; nếu phiên kết thúc tức thì mà không có kết quả thì bật lại một lần.
+let noiSRT = [];
 function noiListen(onFinal, onInterim) {
     if (!NOI_SR) { noiMsg = 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome / Edge / Safari, hoặc gõ câu trả lời vào ô bên dưới.'; noiRefresh(); return; }
     noiStop();
-    const r = new NOI_SR(); noiRec = r;
-    r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
-    let alts = [], got = false, wd = 0;
-    // iPad đôi khi không gọi onend sau lỗi → nút kẹt ở "đang nghe" và lần sau không thu được: tự thoát sau 12 giây
-    wd = setTimeout(() => { if (noiRec === r) { try { r.onresult = r.onerror = r.onend = null; r.abort(); } catch (e) { } noiRec = null; noiListening = false; if (!got && !noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm".'; noiRefresh(); } }, 12000);
-    r.onresult = e => {
-        const res = e.results[e.results.length - 1];
-        if (!res.isFinal) { onInterim && onInterim(res[0].transcript); return; }
-        alts = []; for (let k = 0; k < res.length; k++) alts.push(res[k].transcript); got = true;
+    try { noiAu.pause(); noiAu.removeAttribute('src'); noiAu.load(); } catch (e) { }   // nhả phiên phát âm thanh để micro dùng được
+    const t0 = Date.now(); let tries = 0, lastErr = '';
+    const errTxt = { 'not-allowed': 'Chưa được cấp quyền micro. Trên iPad: Cài đặt → Safari → Micrô → Hỏi/Cho phép, rồi tải lại trang.', 'service-not-allowed': 'Trình duyệt không cho dùng nhận dạng giọng nói. Trên iPad hãy bật Cài đặt → Siri (Nghe Siri) hoặc Đọc chính tả ở Cài đặt → Cài đặt chung → Bàn phím.', 'no-speech': 'Không nghe thấy tiếng nào.', 'audio-capture': 'Không tìm thấy micro.', 'network': 'Nhận dạng giọng nói cần có mạng.' };
+    const begin = () => {
+        const r = new NOI_SR(); noiRec = r;
+        r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 5;
+        let cur = '', single = [], errored = false, sil = 0, wd = 0;
+        const finish = () => { clearTimeout(sil); try { r.stop(); } catch (e) { } };
+        const bump = () => { clearTimeout(sil); sil = setTimeout(finish, 2000); noiSRT.push(sil); };
+        r.onresult = e => {
+            const parts = []; for (let i = 0; i < e.results.length; i++) parts.push(e.results[i][0].transcript);
+            cur = parts.join(''); single = [];
+            if (e.results.length === 1) for (let k = 0; k < e.results[0].length; k++) single.push(e.results[0][k].transcript);
+            onInterim && onInterim(cur); bump();
+        };
+        r.onerror = e => {
+            if (e.error === 'aborted') return;
+            lastErr = e.error; errored = e.error !== 'no-speech';
+            noiMsg = (errTxt[e.error] || ('Lỗi nhận dạng giọng nói: ' + e.error)) + ' Bạn có thể bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
+        };
+        r.onend = () => {
+            clearTimeout(sil); clearTimeout(wd); if (noiRec !== r) return; noiRec = null; noiListening = false;
+            if (cur) { const alts = [cur].concat(single.filter(x => x !== cur)); noiMsg = ''; onFinal(alts); return; }
+            if (!errored && tries < 1 && Date.now() - t0 < 5000) { tries++; setTimeout(() => { if (!noiRec && !noiListening) { try { begin(); noiListening = true; noiRefresh(); } catch (e) { noiRefresh(); } } }, 350); return; }
+            if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói (' + (lastErr || 'phiên kết thúc không có chữ') + ', ' + Math.round((Date.now() - t0) / 100) / 10 + 's). Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
+            noiRefresh();
+        };
+        wd = setTimeout(() => { if (noiRec === r) finish(); }, 25000); noiSRT.push(wd);
+        try { r.start(); } catch (e) { noiRec = null; noiListening = false; noiMsg = 'Không bật được micro, thử lại sau vài giây.'; noiRefresh(); }
     };
-    r.onerror = e => {
-        const m = { 'not-allowed': 'Chưa được cấp quyền micro. Bấm vào biểu tượng ổ khóa cạnh địa chỉ trang để cho phép micro, rồi thử lại.', 'service-not-allowed': 'Trình duyệt không cho dùng nhận dạng giọng nói ở trang này.', 'no-speech': 'Không nghe thấy tiếng nào — bấm 🎤 và nói lại nhé.', 'audio-capture': 'Không tìm thấy micro.', 'network': 'Nhận dạng giọng nói cần có mạng (Chrome gửi âm thanh lên máy chủ của Google để nhận dạng).' }[e.error];
-        if (e.error !== 'aborted') noiMsg = (m || ('Lỗi nhận dạng giọng nói: ' + e.error)) + (e.error === 'service-not-allowed' ? ' Trên iPad hãy bật Cài đặt → Siri → "Nghe Siri" hoặc bật Đọc chính tả ở Cài đặt → Cài đặt chung → Bàn phím.' : '') + ' Bạn có thể bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
-        if (e.error !== 'aborted') { clearTimeout(wd); noiRec = null; noiListening = false; noiRefresh(); }   // không chờ onend: có máy không gọi
-    };
-    r.onend = () => { clearTimeout(wd); noiRec = null; noiListening = false; if (got) { noiMsg = ''; onFinal(alts); } else { if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.'; noiRefresh(); } };
-    try { r.start(); noiListening = true; noiMsg = ''; } catch (e) { noiMsg = 'Không bật được micro, thử lại sau vài giây.'; }
-    noiRefresh();
+    noiMsg = ''; noiListening = true; noiRefresh();
+    setTimeout(() => { if (noiListening && !noiRec) begin(); }, 300);   // chờ iPad chuyển phiên âm thanh sang thu
 }
 
 /* ---------- Chấm câu (chế độ nhập vai) ---------- */
@@ -284,7 +302,7 @@ function noiSceneHtml() {
         }
     }
     h += '</div>';
-    if (noiListening) h += '<p class="hint" id="noiInterim">…</p>';
+    if (noiListening) h += '<p class="hint" id="noiInterim">Hãy nói câu trả lời… (nói xong thì đợi 2 giây, hoặc bấm ⏹)</p>';
     if (s.shown && s.phase !== 'result') h += '<p class="noi-hint">💡 ' + esc(T.hint) + '<br><span class="hint">' + esc(T.vi) + '</span></p>';
     if (noiMsg) h += '<p class="noi-warn">' + esc(noiMsg) + '</p>';
     if (s.phase !== 'result' && s.phase !== 'self') h += noiTypeForm('Hoặc gõ câu trả lời (tiếng Nhật)…');
@@ -352,7 +370,7 @@ function noiChatHtml() {
     if (c.err) h += '<p class="noi-warn">' + esc(c.err) + (c.retry ? ' <button type="button" class="btn sm" data-noi="chatretry">Thử lại</button>' : '') + '</p>';
     if (noiMsg) h += '<p class="noi-warn">' + esc(noiMsg) + '</p>';
     h += '<div class="noi-ctl"><button type="button" class="noi-mic' + (noiListening ? ' on' : '') + '" data-noi="chatmic"' + (c.busy ? ' disabled' : '') + '>' + (noiListening ? '⏹ Đang nghe… bấm để dừng' : '🎤 Bấm để nói') + '</button></div>';
-    if (noiListening) h += '<p class="hint" id="noiInterim">…</p>';
+    if (noiListening) h += '<p class="hint" id="noiInterim">Hãy nói câu trả lời… (nói xong thì đợi 2 giây, hoặc bấm ⏹)</p>';
     return h + noiTypeForm('Hoặc gõ tiếng Nhật (hay tiếng Việt nếu cần hỏi)…') + '</section>';
 }
 function noiParse(txt) {
@@ -399,6 +417,7 @@ function noiSubmit(text) {
     if (noiS && (noiS.phase === 'ready' || noiS.phase === 'ai')) { noiStop(); noiEval([text]); }
 }
 function noiMic() {
+    if (noiListening && !noiRec) { noiStop(); noiListening = false; noiRefresh(); return; }   // bấm dừng trong lúc đang chờ bật micro
     if (noiListening) { const r0 = noiRec; try { r0 && r0.stop(); } catch (e) { } setTimeout(() => { if (noiRec === r0 && noiListening) { try { r0.onresult = r0.onerror = r0.onend = null; r0.abort(); } catch (e) { } noiRec = null; noiListening = false; noiMsg = 'Chưa nhận được giọng nói. Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm".'; noiRefresh(); } }, 1500); return; }
     const chat = noiCfg.mode === 'chat';
     if (!chat) { if (!noiS) return; if (noiS.phase === 'ai') { noiStop(); noiS.phase = 'ready'; } }
