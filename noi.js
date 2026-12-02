@@ -10,7 +10,7 @@ const NOI_CHAT_ON = false;   // false = tạm ẩn chế độ chat với Claude
 const NOI_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const NOI_MODELS = [['claude-haiku-5-5', 'Haiku 5.5 · nhanh, rẻ (nên dùng)'], ['claude-sonnet-5-5', 'Sonnet 5.5 · sửa lỗi kỹ hơn'], ['claude-opus-5-5', 'Opus 5.5 · mạnh nhất, đắt nhất']];
 const NOI_TOPICS = ['Trò chuyện tự do', 'Tự giới thiệu', 'Gọi món ở nhà hàng', 'Mua sắm', 'Hỏi đường', 'Nói về sở thích', 'Hẹn bạn đi chơi', 'Đi khám bệnh', 'Ở khách sạn', 'Phỏng vấn xin việc làm thêm'];
-let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true, voice: 'male', voiceName: '', pitch: 1 }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
+let noiCfg = (() => { try { return Object.assign({ mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true, autoAns: true, voice: 'male', voiceName: '', pitch: 1 }, JSON.parse(localStorage.getItem('hvn.noi') || '{}')); } catch (e) { return { mode: 'scene', key: '', model: 'claude-haiku-5-5', lvl: 'N5', topic: 0, vi: true, auto: true }; } })();
 const noiSave = () => { try { localStorage.setItem('hvn.noi', JSON.stringify(noiCfg)); } catch (e) { } };
 
 if (!NOI_CHAT_ON) noiCfg.mode = 'scene';
@@ -169,9 +169,9 @@ function noiSceneHtml() {
         const vt = noiVerdictTxt[r.verdict];
         h += '<div class="noi-fb ' + r.verdict + '"><b>' + vt[0] + ' ' + vt[1] + ' · ' + r.pct + '%</b>' +
             '<p class="noi-line"><span class="lbl">Bạn nói</span> <span class="jp mine" lang="ja">' + noiDiff(r.said, r.ref) + '</span></p>' +
-            '<p class="noi-line"><span class="lbl">Câu mẫu</span> ' + noiRuby(r.ans) + '</p><p class="noi-vi">' + esc(T.vi) + '</p>' +
-            (T.ans.length > 1 ? '<details class="noi-more"><summary>Các cách nói khác</summary>' + T.ans.filter(a => a !== r.ans).map(a => '<div>' + noiRuby(a) + '</div>').join('') + '</details>' : '') +
-            '<p class="hint">Chữ <del>đỏ</del> là phần bạn nói thừa/sai, chữ <ins>xanh</ins> là phần còn thiếu.</p></div>';
+            '<p class="noi-line"><span class="lbl">Câu mẫu</span> ' + noiRuby(r.ans) + ' <button type="button" class="btn sm" data-noi="sayans:main">🔊 Nghe đáp án</button></p><p class="noi-vi">' + esc(T.vi) + '</p>' +
+            (T.ans.length > 1 ? '<details class="noi-more"><summary>Các cách nói khác</summary>' + T.ans.filter(a => a !== r.ans).map(a => '<div>' + noiRuby(a) + ' <button type="button" class="noi-spk" data-noi="sayans:' + T.ans.indexOf(a) + '" aria-label="Nghe">🔊</button></div>').join('') + '</details>' : '') +
+            '<label class="noi-ck"><input type="checkbox" data-noi-set="autoAns"' + (noiCfg.autoAns ? ' checked' : '') + '> Tự đọc đáp án sau khi chấm</label><p class="hint">Chữ <del>đỏ</del> là phần bạn nói thừa/sai, chữ <ins>xanh</ins> là phần còn thiếu.</p></div>';
     }
     h += '<div class="noi-ctl">';
     if (s.phase === 'result') {
@@ -206,6 +206,7 @@ function noiEval(alts) {
     const S = noiAll()[noiS.i], T = S.turns[noiS.turn], r = noiScore(alts.filter(Boolean).length ? alts : [''], T);
     noiS.log.push({ who: 'me', said: r.said, ref: r.ref, ans: r.ans, pct: r.pct, verdict: r.verdict });
     noiS.phase = 'result'; noiS.cur = r.pct; noiDraft = ''; renderNoi(); noiScrollEnd();
+    if (noiCfg.autoAns) noiSay(r.ans);
 }
 function noiNextTurn() {
     const S = noiAll()[noiS.i]; noiS.scores[noiS.turn] = noiS.cur == null ? 0 : noiS.cur; noiS.cur = null; noiS.turn++;
@@ -313,6 +314,7 @@ document.addEventListener('click', e => {
     else if (a === 'again') noiOpen(noiS.i);
     else if (a === 'mic' || a === 'chatmic') noiMic();
     else if (a === 'replay') { const T = noiAll()[noiS.i].turns[noiS.turn]; noiSay(T.ai); }
+    else if (a === 'sayans') { const T = noiAll()[noiS.i].turns[noiS.turn], last = noiS.log[noiS.log.length - 1]; const t = v === 'main' ? (last && last.ans) : T.ans[+v]; if (t) noiSay(t); }
     else if (a === 'hint') { noiS.shown = !noiS.shown; renderNoi(); }
     else if (a === 'skip') { noiStop(); noiS.cur = 0; noiNextTurn(); }
     else if (a === 'retry') { noiS.phase = 'ready'; noiS.cur = null; noiMsg = ''; renderNoi(); noiMic(); }
@@ -327,7 +329,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
     const el = e.target.closest('[data-noi-set]'); if (!el) return;
     const k = el.dataset.noiSet;
-    if (k === 'vi' || k === 'auto') noiCfg[k] = el.checked; else if (k === 'topic') noiCfg.topic = +el.value; else noiCfg[k] = el.value;
+    if (k === 'vi' || k === 'auto' || k === 'autoAns') noiCfg[k] = el.checked; else if (k === 'topic') noiCfg.topic = +el.value; else noiCfg[k] = el.value;
     noiSave(); renderNoi();
 });
 document.addEventListener('submit', e => {
