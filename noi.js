@@ -167,11 +167,38 @@ function noiSim(a, b) {   // 2·LCS / (|a|+|b|), 0..1
     return 2 * prev[b.length] / (a.length + b.length);
 }
 // Với mỗi cách nhận dạng × mỗi đáp án (dạng có kanji và dạng kana) lấy điểm cao nhất
+/* Nhận dạng giọng nói trả về chữ Hán (私…) còn câu mẫu có thể viết kana (わたし…): đổi chữ Hán sang cách đọc trước khi so, để không bị trừ điểm oan.
+   Từ điển kanji → cách đọc lấy từ chính dữ liệu của trang (mọi chỗ ghi dạng 漢字（かんじ）), chọn cách đọc gặp nhiều nhất. */
+let noiDict = null;
+function noiKanaDict() {
+    if (noiDict) return noiDict;
+    const cnt = {}, seed = { '私': 'わたし', '今日': 'きょう', '明日': 'あした', '昨日': 'きのう', '何': 'なん', '日本': 'にほん', '日本語': 'にほんご', '学生': 'がくせい', '会社員': 'かいしゃいん', '先生': 'せんせい', '友達': 'ともだち', '名前': 'なまえ', '大好': 'だいす', '好': 'す', '時': 'じ', '分': 'ふん', '人': 'じん' };
+    Object.keys(seed).forEach(k => { cnt[k] = { [seed[k]]: 0.5 }; });
+    const src = [typeof LESSONS !== 'undefined' && LESSONS, typeof RM_KAIWA_TEXT !== 'undefined' && RM_KAIWA_TEXT, typeof NOI_SCENES !== 'undefined' && NOI_SCENES, typeof GRAMMAR !== 'undefined' && GRAMMAR, typeof RM_LESSONS !== 'undefined' && RM_LESSONS, typeof TV_LESSONS !== 'undefined' && TV_LESSONS, typeof SD_GROUPS !== 'undefined' && SD_GROUPS].filter(Boolean);
+    let txt = ''; try { txt = src.map(x => JSON.stringify(x)).join(' '); } catch (e) { }
+    const re = /([一-鿿々〆ヶ]+)([぀-ゟ]*)（([぀-ヿー・]+)）/g; let m;
+    while ((m = re.exec(txt))) {
+        const k = m[1], tail = m[2], r = m[3];
+        const rd = !tail ? r : (r.endsWith(tail) && r.length > tail.length ? r.slice(0, -tail.length) : null); if (!rd) continue;
+        (cnt[k] = cnt[k] || {})[rd] = ((cnt[k] || {})[rd] || 0) + 1;
+    }
+    noiDict = {}; Object.keys(cnt).forEach(k => { noiDict[k] = Object.entries(cnt[k]).sort((a, b) => b[1] - a[1])[0][0]; });
+    return noiDict;
+}
+function noiKana(text) {
+    const D = noiKanaDict();
+    return String(text).replace(/[一-鿿々〆ヶ]+/g, run => {
+        let out = '', i = 0;
+        while (i < run.length) { let hit = null; for (let n = Math.min(6, run.length - i); n >= 1; n--) { const k = run.substr(i, n); if (D[k]) { hit = [k, D[k]]; break; } } if (hit) { out += hit[1]; i += hit[0].length; } else { out += run[i]; i++; } }
+        return out;
+    });
+}
 function noiScore(alts, turn) {
     let best = { s: 0, said: alts[0] || '', ref: plainJa(turn.ans[0]), ans: turn.ans[0] };
-    alts.forEach(said => turn.ans.forEach(an => [plainJa(an), kanaJa(an)].forEach(ref => {
-        const s = noiSim(noiNorm(said), noiNorm(ref)); if (s > best.s) best = { s, said, ref, ans: an };
-    })));
+    best.raw = best.said;
+    alts.forEach(raw => [raw, noiKana(raw)].forEach(said => turn.ans.forEach(an => [plainJa(an), kanaJa(an)].forEach(ref => {
+        const s = noiSim(noiNorm(said), noiNorm(ref)); if (s > best.s) best = { s, said, raw, ref, ans: an };
+    }))));
     const n = noiNorm(best.said).length;
     let verdict = best.s >= .85 ? 'ok' : best.s >= .6 ? 'near' : 'no';
     if (turn.free && verdict === 'no' && n >= 4 && best.s >= .3) verdict = 'near';   // câu tuỳ mỗi người: chỉ cần nói thành câu
@@ -233,7 +260,7 @@ function noiSceneHtml() {
     } else if (r) {
         const vt = noiVerdictTxt[r.verdict];
         h += '<div class="noi-fb ' + r.verdict + '"><b>' + vt[0] + ' ' + vt[1] + ' · ' + r.pct + '%</b>' +
-            '<p class="noi-line"><span class="lbl">Bạn nói</span> <span class="jp mine" lang="ja">' + noiDiff(r.said, r.ref) + '</span></p>' +
+            '<p class="noi-line"><span class="lbl">Bạn nói</span> <span class="jp mine" lang="ja">' + noiDiff(r.cmp || r.said, r.ref) + '</span></p>' +
             '<p class="noi-line"><span class="lbl">Câu mẫu</span> ' + noiRuby(r.ans) + ' <button type="button" class="btn sm" data-noi="sayans:main">🔊 Nghe đáp án</button></p><p class="noi-vi">' + esc(T.vi) + '</p>' +
             (T.ans.length > 1 ? '<details class="noi-more"><summary>Các cách nói khác</summary>' + T.ans.filter(a => a !== r.ans).map(a => '<div>' + noiRuby(a) + ' <button type="button" class="noi-spk" data-noi="sayans:' + T.ans.indexOf(a) + '" aria-label="Nghe">🔊</button></div>').join('') + '</details>' : '') +
             '<label class="noi-ck"><input type="checkbox" data-noi-set="autoAns"' + (noiCfg.autoAns ? ' checked' : '') + '> Tự đọc đáp án sau khi chấm</label><p class="hint">Chữ <del>đỏ</del> là phần bạn nói thừa/sai, chữ <ins>xanh</ins> là phần còn thiếu.</p></div>';
@@ -279,7 +306,7 @@ function noiAsk() {   // AI nói lượt hiện tại
 }
 function noiEval(alts) {
     const S = noiAll()[noiS.i], T = S.turns[noiS.turn], r = noiScore(alts.filter(Boolean).length ? alts : [''], T);
-    noiS.log.push({ who: 'me', said: r.said, ref: r.ref, ans: r.ans, pct: r.pct, verdict: r.verdict });
+    noiS.log.push({ who: 'me', said: r.raw || r.said, cmp: r.said, ref: r.ref, ans: r.ans, pct: r.pct, verdict: r.verdict });
     noiS.phase = 'result'; noiS.cur = r.pct; noiDraft = ''; renderNoi(); noiScrollEnd();
     if (noiCfg.autoAns) noiSay(r.ans, null, null, noiClip(S, T, 'ans', T.ans.indexOf(r.ans)));
 }
