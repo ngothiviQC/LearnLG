@@ -150,7 +150,8 @@ function noiListen(onFinal, onInterim) {
         r.lang = 'ja-JP'; r.interimResults = true; r.continuous = noiSRCont; r.maxAlternatives = 5;
         let cur = '', single = [], errored = false, sil = 0, wd = 0;
         // iPad đôi khi không gọi onend sau stop(): sau 1,5 giây tự kết thúc để không kẹt ở "đang nghe"
-        const finish = () => { clearTimeout(sil); try { r.stop(); } catch (e) { } const hd = setTimeout(() => { if (noiRec === r) { try { r.onend && r.onend(); } catch (e) { } } }, 1500); noiSRT.push(hd); };
+        // Nếu onend không tới: hủy hẳn phiên cũ (abort) trước khi coi như kết thúc, nếu không phiên cũ vẫn giữ micro và lần "Bấm để nói" sau không nhận được tiếng
+        const finish = () => { clearTimeout(sil); try { r.stop(); } catch (e) { } const hd = setTimeout(() => { if (noiRec === r) { const f = r.onend; try { r.onresult = r.onerror = null; r.onend = null; r.abort(); } catch (e) { } try { f && f(); } catch (e) { } } }, 1500); noiSRT.push(hd); };
         const bump = () => { clearTimeout(sil); sil = setTimeout(finish, 2000); noiSRT.push(sil); };
         r.onresult = e => {
             const parts = []; for (let i = 0; i < e.results.length; i++) parts.push(e.results[i][0].transcript);
@@ -165,6 +166,7 @@ function noiListen(onFinal, onInterim) {
         };
         r.onend = () => {
             clearTimeout(sil); clearTimeout(wd); if (noiRec !== r) return; noiRec = null; noiListening = false;
+            try { r.onresult = r.onerror = null; r.abort(); } catch (e) { }   // nhả hẳn micro trước lần nghe tiếp theo
             if (cur) { const alts = [cur].concat(single.filter(x => x !== cur)); noiMsg = ''; onFinal(alts); return; }
             noiSRCont = !noiSRCont;   // không ra chữ: lần sau thử chế độ còn lại
             if (!errored && tries < 1 && Date.now() - t0 < 3000) { tries++; setTimeout(() => { if (!noiRec && !noiListening) { try { begin(); noiListening = true; noiRefresh(); } catch (e) { noiRefresh(); } } }, 350); return; }
@@ -175,7 +177,7 @@ function noiListen(onFinal, onInterim) {
         try { r.start(); } catch (e) { noiRec = null; noiListening = false; noiMsg = 'Không bật được micro, thử lại sau vài giây.'; noiRefresh(); }
     };
     noiMsg = ''; noiListening = true; noiRefresh();
-    setTimeout(() => { if (noiListening && !noiRec) begin(); }, 300);   // chờ iPad chuyển phiên âm thanh sang thu
+    setTimeout(() => { if (noiListening && !noiRec) begin(); }, 500);   // chờ micro/phiên âm thanh của lần trước được nhả hẳn
 }
 
 /* ---------- Chấm câu (chế độ nhập vai) ---------- */
