@@ -138,7 +138,7 @@ function noiTTS(text, done, vo) {
 // Nghe 1 câu: onFinal(danh sách các cách nhận dạng, tốt nhất trước) khi xong; onInterim(text) khi đang nói.
 // Safari trên iPad tự dừng ngay ở chỗ ngắt giọng đầu tiên và lần bật thứ hai hay kết thúc mà không có chữ nào, nên:
 // nghe liên tục, ghép mọi đoạn, tự dừng sau 2 giây im lặng; nhả phiên âm thanh đang phát; nếu phiên kết thúc tức thì mà không có kết quả thì bật lại một lần.
-let noiSRT = [];
+let noiSRT = [], noiSRCont = true;   // noiSRCont: dùng chế độ nghe liên tục (đổi sang một lần nếu máy không chạy)
 function noiListen(onFinal, onInterim) {
     if (!NOI_SR) { noiMsg = 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome / Edge / Safari, hoặc gõ câu trả lời vào ô bên dưới.'; noiRefresh(); return; }
     noiStop();
@@ -147,9 +147,10 @@ function noiListen(onFinal, onInterim) {
     const errTxt = { 'not-allowed': 'Chưa được cấp quyền micro. Trên iPad: Cài đặt → Safari → Micrô → Hỏi/Cho phép, rồi tải lại trang.', 'service-not-allowed': 'Trình duyệt không cho dùng nhận dạng giọng nói. Trên iPad hãy bật Cài đặt → Siri (Nghe Siri) hoặc Đọc chính tả ở Cài đặt → Cài đặt chung → Bàn phím.', 'no-speech': 'Không nghe thấy tiếng nào.', 'audio-capture': 'Không tìm thấy micro.', 'network': 'Nhận dạng giọng nói cần có mạng.' };
     const begin = () => {
         const r = new NOI_SR(); noiRec = r;
-        r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 5;
+        r.lang = 'ja-JP'; r.interimResults = true; r.continuous = noiSRCont; r.maxAlternatives = 5;
         let cur = '', single = [], errored = false, sil = 0, wd = 0;
-        const finish = () => { clearTimeout(sil); try { r.stop(); } catch (e) { } };
+        // iPad đôi khi không gọi onend sau stop(): sau 1,5 giây tự kết thúc để không kẹt ở "đang nghe"
+        const finish = () => { clearTimeout(sil); try { r.stop(); } catch (e) { } const hd = setTimeout(() => { if (noiRec === r) { try { r.onend && r.onend(); } catch (e) { } } }, 1500); noiSRT.push(hd); };
         const bump = () => { clearTimeout(sil); sil = setTimeout(finish, 2000); noiSRT.push(sil); };
         r.onresult = e => {
             const parts = []; for (let i = 0; i < e.results.length; i++) parts.push(e.results[i][0].transcript);
@@ -165,11 +166,12 @@ function noiListen(onFinal, onInterim) {
         r.onend = () => {
             clearTimeout(sil); clearTimeout(wd); if (noiRec !== r) return; noiRec = null; noiListening = false;
             if (cur) { const alts = [cur].concat(single.filter(x => x !== cur)); noiMsg = ''; onFinal(alts); return; }
-            if (!errored && tries < 1 && Date.now() - t0 < 5000) { tries++; setTimeout(() => { if (!noiRec && !noiListening) { try { begin(); noiListening = true; noiRefresh(); } catch (e) { noiRefresh(); } } }, 350); return; }
+            noiSRCont = !noiSRCont;   // không ra chữ: lần sau thử chế độ còn lại
+            if (!errored && tries < 1 && Date.now() - t0 < 3000) { tries++; setTimeout(() => { if (!noiRec && !noiListening) { try { begin(); noiListening = true; noiRefresh(); } catch (e) { noiRefresh(); } } }, 350); return; }
             if (!noiMsg) noiMsg = 'Chưa nhận được giọng nói (' + (lastErr || 'phiên kết thúc không có chữ') + ', ' + Math.round((Date.now() - t0) / 100) / 10 + 's). Bạn thử lại, hoặc bấm "🎙️ Thu âm & tự chấm" để luyện không cần nhận dạng.';
             noiRefresh();
         };
-        wd = setTimeout(() => { if (noiRec === r) finish(); }, 25000); noiSRT.push(wd);
+        wd = setTimeout(() => { if (noiRec === r) finish(); }, noiSRCont ? 8000 : 6000); noiSRT.push(wd);   // quá lâu không ra chữ thì dừng
         try { r.start(); } catch (e) { noiRec = null; noiListening = false; noiMsg = 'Không bật được micro, thử lại sau vài giây.'; noiRefresh(); }
     };
     noiMsg = ''; noiListening = true; noiRefresh();
@@ -297,7 +299,7 @@ function noiSceneHtml() {
         if (noiRecording) h += '<button type="button" class="noi-mic on" data-noi="recstop">⏹ Đang thu âm… bấm để dừng</button>';
         else {
             if (NOI_SR) h += '<button type="button" class="noi-mic' + (noiListening ? ' on' : '') + '" data-noi="mic">' + (noiListening ? '⏹ Đang nghe… bấm để dừng' : s.phase === 'ai' ? '🎤 Bấm để nói (AI đang nói…)' : '🎤 Bấm để nói') + '</button>';
-            h += '<button type="button" class="' + (NOI_SR ? 'btn' : 'noi-mic') + '" data-noi="rec"' + (noiListening ? ' disabled' : '') + '>🎙️ Thu âm &amp; tự chấm</button>' +
+            h += '<button type="button" class="' + (NOI_SR ? 'btn' : 'noi-mic') + '" data-noi="rec">🎙️ Thu âm &amp; tự chấm</button>' +
                 '<button type="button" class="btn sm" data-noi="replay"' + (noiSpeaking ? ' disabled' : '') + '>🔊 Nghe lại</button><button type="button" class="btn sm" data-noi="hint">💡 Gợi ý</button><button type="button" class="btn sm" data-noi="skip">Bỏ qua</button>';
         }
     }
