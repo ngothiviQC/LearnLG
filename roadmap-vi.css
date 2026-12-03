@@ -1,0 +1,54 @@
+/* ベトナム語ロードマップ（roadmap-vi.js）— roadmap.css の .rm-* を土台にした追加分 */
+.vr-vi { font-family: var(--f-body); font-weight: 600; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.vr-vi.big { font-size: 18px; display: block; }
+.vr-tja { display: block; font-family: var(--f-jp); font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.rm-ph h3 { line-height: 1.35; }
+
+/* 駅の並び（5駅・6駅どちらでも等間隔） */
+.vr-path { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.vr-path::before { left: calc(50% / var(--n, 5)); right: calc(50% / var(--n, 5)); }
+.rm-leg:has(.vr-path) { grid-template-columns: 52px minmax(0, 1fr); }
+
+/* 語彙・文法・フレーズ */
+.vr-vocab li { grid-template-columns: 30px minmax(0, 1fr); }
+.vr-vocab li .vr-vi { font-size: 16px; line-height: 1.5; }
+.vr-gram { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.vr-gram li { display: flex; flex-direction: column; gap: 3px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.vr-gram li:last-child { border-bottom: 0; padding-bottom: 0; }
+.vr-gram li > b { color: var(--ai); font-size: 15px; }
+.vr-gram .rm-gx { font-size: 14px; line-height: 1.6; }
+.vr-gram .rm-ex { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; }
+.vr-lines li { align-items: center; }
+
+/* アルファベット */
+.vr-alpha { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.vr-letter { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.vr-letter:hover { border-color: var(--ai); background: var(--ai-soft); }
+.vr-l { font-family: var(--f-display); font-size: 20px; font-weight: 900; color: var(--ai); }
+.vr-w { font-weight: 700; font-size: 15px; }
+.vr-m { font-size: 12px; color: var(--muted); }
+
+/* 声調 */
+.vr-tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.vr-tone { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.vr-th { display: flex; align-items: center; gap: 10px; }
+.vr-tw { font-size: 22px; font-weight: 900; font-family: var(--f-display); }
+.vr-tm { font-size: 13px; color: var(--muted); }
+.vr-td { font-size: 13.5px; line-height: 1.6; }
+
+/* 発音のコツ・表 */
+.vr-sound { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; }
+.vr-sound li b { display: block; color: var(--ai); }
+.vr-tips td, .vr-tips th { vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; }
+.vr-tips th { border-top: 0; }
+.vr-week { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.rm-sn { white-space: nowrap; }
+
+@media (max-width: 560px) {
+    .vr-path { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+    .vr-path .rm-dot { width: 36px; height: 36px; font-size: 13px; }
+    .vr-path::before { top: 17px; }
+    .vr-path .rm-cap { font-size: 10.5px; }
+    .rm-leg:has(.vr-path) { grid-template-columns: minmax(0, 1fr); }
+    .vr-alpha { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+}
