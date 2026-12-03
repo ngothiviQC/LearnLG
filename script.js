@@ -11,32 +11,41 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
 /* ===================== Tải dữ liệu bài học khi cần ===================== */
-// Dữ liệu lớn (1500 câu, ghi chú ngữ pháp, file nghe, Lộ trình, Kanji) không nạp sẵn trong index.html:
-// chỉ tải khi rời màn chào (Tiếp tục học, chọn xuất thân) hoặc khi mở link có #. Tải song song, chạy theo đúng thứ tự.
-const DATA_FILES = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'),
-    ['data/clips.js', 'data/clips-vi.js', 'data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js']);
+// Dữ liệu lớn không nạp sẵn trong index.html: chỉ tải khi rời màn chào (Tiếp tục học, chọn xuất thân) hoặc khi mở link có #.
+// Chia hai nhóm để mỗi trang chỉ tải phần mình cần (tải song song, chạy theo đúng thứ tự trong nhóm):
+//  - Nhóm cơ bản: Luyện câu, Ngữ pháp, mọi trang của người Nhật (Lộ trình tiếng Việt không cần file data nào).
+//  - Nhóm Lộ trình: Lộ trình N5/N4, Kanji, Thi thử, Số đếm, Từ vựng, Luyện nói — chỉ tải khi mở một trong các trang đó.
+const DATA_CORE = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'), ['data/clips.js', 'data/clips-vi.js']);
+const DATA_RM = ['data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js'];
 const DATA_VER = (() => { try { const s = document.currentScript && document.currentScript.src; return s && s.includes('?') ? s.slice(s.indexOf('?')) : ''; } catch (e) { return ''; } })();
 const dataReady = () => typeof LESSONS !== 'undefined';
-let dataP = null;
-function loadData() {
-    if (dataReady()) return Promise.resolve();
-    if (!dataP) dataP = new Promise((res, rej) => {
-        let left = DATA_FILES.length;
-        DATA_FILES.forEach(f => {
+const rmDataReady = () => typeof NOI_SCENES !== 'undefined';   // file cuối của nhóm Lộ trình
+// Trang (theo #hash, kể cả link cũ như #kanji, #noi) có cần nhóm Lộ trình không. Người Nhật không dùng các trang này.
+const needsRm = r => pref.ui !== 'ja' && (/^(lo-trinh|lo-trinh-n4|kanji|tu-vung|noi|so-dem)$/.test(r) || /^thi-thu-/.test(r));
+const dataP = {};
+function loadGroup(key, files, ready) {
+    if (ready()) return Promise.resolve();
+    if (!dataP[key]) dataP[key] = new Promise((res, rej) => {
+        let left = files.length;
+        files.forEach(f => {
             const el = document.createElement('script'); el.src = f + DATA_VER; el.async = false;   // async=false: giữ thứ tự chạy
             el.onload = () => { if (--left === 0) res(); };
-            el.onerror = () => { dataP = null; rej(new Error(f)); };
+            el.onerror = () => { dataP[key] = null; rej(new Error(f)); };
             document.head.appendChild(el);
         });
     });
-    return dataP;
+    return dataP[key];
 }
-// Chạy fn sau khi có dữ liệu; trong lúc tải đổi con trỏ chuột sang dạng chờ
-function withData(fn) {
-    if (dataReady()) return fn();
+function loadData(rm) {
+    const core = loadGroup('core', DATA_CORE, dataReady);
+    return rm ? Promise.all([core, loadGroup('rm', DATA_RM, rmDataReady)]) : core;
+}
+// Chạy fn sau khi có dữ liệu (rm = cần cả nhóm Lộ trình); trong lúc tải đổi con trỏ chuột sang dạng chờ
+function withData(fn, rm) {
+    if (dataReady() && (!rm || rmDataReady())) return fn();
     document.documentElement.style.cursor = 'progress';
     // Tách hai loại lỗi: chỉ lỗi tải file mới báo "kiểm tra mạng"; lỗi ném ra khi vẽ trang (fn) thì ghi ra console để biết lỗi gốc.
-    loadData().then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
+    loadData(rm).then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
         () => { document.documentElement.style.cursor = ''; alert('Chưa tải được dữ liệu bài học. Kiểm tra mạng rồi thử lại.'); });
 }
 
@@ -371,6 +380,11 @@ const topicName = T => JA() ? T.ja : T.vi;
 function crumbs() { return ''; }   // đường dẫn đã có ở đầu trang (nút Quay lại, tiêu đề, tab) nên không vẽ thêm thanh thứ hai
 const lessonCrumbs = no => { const k = topicOf(no); return crumbs([['chu-de-' + k, topicName(TOPICS[k - 1])], ['bai-' + no, t('lesson', dispNo(no))]]); };
 function render() {
+    // Trang Lộ trình mà nhóm dữ liệu Lộ trình chưa tải: tải xong mới vẽ (mọi lối vào đều qua đây: tab, link, nút Quay lại…)
+    if (pref.ui && !helloOn && needsRm(route) && !rmDataReady()) {
+        const v = $('view'); if (v && dataReady()) v.innerHTML = '<section class="card"><p class="hint">Đang tải Lộ trình…</p></section>';
+        return withData(render, true);
+    }
     trackRoute(route); renderHeader(); renderNav();
     if (!noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
     document.body.classList.toggle('nofuri', !pref.furi);
@@ -970,7 +984,7 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
 if (!location.hash || location.hash === '#' || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
-else withData(() => { route = parseHash(); render(); });
+else withData(() => { route = parseHash(); render(); }, needsRm(location.hash.slice(1)));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
 // Lối vào riêng: kéo hình cô gái Việt (màn hình chọn xuất thân) sang trái hoặc sang phải hơn 140px để mở QA Mastery Roadmap ngay trong trang.
 // Không có gợi ý trên màn hình. Trên claude.ai chỉ chủ trang (isOwner) mở được; trên GitHub Pages (không có claude.ai) ai kéo cũng mở được,
