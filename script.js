@@ -185,10 +185,10 @@ function stopAudio() { clearInterval(audTimer); AUD.pause(); try { speechSynthes
 
 /* File nghe đáp án: tiếng Nhật = audio/bN.mp3 (bản ghi người dùng gửi, mốc trong data/clips.js);
    tiếng Việt = audio/vN.mp3 (tạo bằng giọng "Microsoft An", mốc trong data/clips-vi.js) */
-// Audio nằm ở repo riêng LearnLG-audio (GitHub Pages, cho phép CORS và tải từng phần), không đi cùng web trên Firebase.
+// Audio nằm ở repo riêng LearnLG_audio (GitHub Pages, cho phép CORS và tải từng phần), không đi cùng web trên Firebase.
 // audioUrl('audio/b1.mp3') → đường dẫn đầy đủ. Thử với bản audio khác: thêm ?audio=<đường dẫn gốc> vào link (nhớ trong phiên).
 const AUDIO_BASE = (() => {
-    const def = 'https://ngothiviqc.github.io/LearnLG-audio/';
+    const def = 'https://ngothiviqc.github.io/LearnLG_audio/';
     try { const q = new URLSearchParams(location.search).get('audio'); if (q) sessionStorage.setItem('hvn.audio', q); return sessionStorage.getItem('hvn.audio') || def; } catch (e) { return def; }
 })();
 const audioUrl = p => /^(https?:|blob:|data:)/.test(p) ? p : AUDIO_BASE.replace(/\/?$/, '/') + p.replace(/^\.?\//, '');
