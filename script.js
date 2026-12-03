@@ -11,32 +11,50 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
 /* ===================== Tải dữ liệu bài học khi cần ===================== */
-// Dữ liệu lớn (1500 câu, ghi chú ngữ pháp, file nghe, Lộ trình, Kanji) không nạp sẵn trong index.html:
-// chỉ tải khi rời màn chào (Tiếp tục học, chọn xuất thân) hoặc khi mở link có #. Tải song song, chạy theo đúng thứ tự.
-const DATA_FILES = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'),
-    ['data/clips.js', 'data/clips-vi.js', 'data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js']);
+// Dữ liệu lớn không nạp sẵn trong index.html: chỉ tải khi rời màn chào (Tiếp tục học, chọn xuất thân) hoặc khi mở link có #.
+// Chia hai nhóm để mỗi trang chỉ tải phần mình cần (tải song song, chạy theo đúng thứ tự trong nhóm):
+//  - Nhóm cơ bản: Luyện câu, Ngữ pháp, mọi trang của người Nhật (Lộ trình tiếng Việt không cần file data nào).
+//  - Nhóm Lộ trình: Lộ trình N5/N4, Kanji, Thi thử, Số đếm, Từ vựng, Luyện nói — chỉ tải khi mở một trong các trang đó.
+const DATA_CORE = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'), ['data/clips.js', 'data/clips-vi.js']);
+// Code các mục trong Lộ trình (không dùng ở Luyện câu / trang chủ khóa học): tải cùng nhóm Lộ trình, trước dữ liệu.
+// roadmap.js và roadmap-n4.js vẫn nạp sẵn trong index.html vì thanh tab và thẻ ở trang chủ khóa học dùng tiến độ của chúng.
+const CODE_RM = ['roadmap-pic.js', 'roadmap-mock.js', 'roadmap-mockart.js', 'roadmap-ov.js', 'kanji.js', 'sodem.js', 'sodem-game.js', 'sodem-quiz.js', 'tuvung.js', 'noi.js'];
+const MK_RE = /^thi-thu-(\d+)-(all)$/;   // link trang thi thử (roadmap-mock.js); chỉ làm cả đề (A rồi B), không làm từng phần
+const DATA_RM = CODE_RM.concat(['data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js']);
 const DATA_VER = (() => { try { const s = document.currentScript && document.currentScript.src; return s && s.includes('?') ? s.slice(s.indexOf('?')) : ''; } catch (e) { return ''; } })();
 const dataReady = () => typeof LESSONS !== 'undefined';
-let dataP = null;
-function loadData() {
-    if (dataReady()) return Promise.resolve();
-    if (!dataP) dataP = new Promise((res, rej) => {
-        let left = DATA_FILES.length;
-        DATA_FILES.forEach(f => {
+const rmDataReady = () => typeof NOI_SCENES !== 'undefined';   // file cuối của nhóm Lộ trình
+// Lộ trình tiếng Việt (roadmap-vi.js) chỉ người Nhật dùng: tải cùng nhóm cơ bản khi xuất thân là người Nhật
+const viReady = () => typeof renderRoadmapVi === 'function';
+const allReady = rm => dataReady() && (!rm || rmDataReady()) && (pref.ui !== 'ja' || viReady());
+// Trang (theo #hash, kể cả link cũ như #kanji, #noi) có cần nhóm Lộ trình không. Người Nhật không dùng các trang này.
+const needsRm = r => pref.ui !== 'ja' && (/^(lo-trinh|lo-trinh-n4|kanji|tu-vung|noi|so-dem)$/.test(r) || /^thi-thu-/.test(r));
+const dataP = {};
+function loadGroup(key, files, ready) {
+    if (ready()) return Promise.resolve();
+    if (!dataP[key]) dataP[key] = new Promise((res, rej) => {
+        let left = files.length;
+        files.forEach(f => {
             const el = document.createElement('script'); el.src = f + DATA_VER; el.async = false;   // async=false: giữ thứ tự chạy
             el.onload = () => { if (--left === 0) res(); };
-            el.onerror = () => { dataP = null; rej(new Error(f)); };
+            el.onerror = () => { dataP[key] = null; rej(new Error(f)); };
             document.head.appendChild(el);
         });
     });
-    return dataP;
+    return dataP[key];
 }
-// Chạy fn sau khi có dữ liệu; trong lúc tải đổi con trỏ chuột sang dạng chờ
-function withData(fn) {
-    if (dataReady()) return fn();
+function loadData(rm) {
+    const ps = [loadGroup('core', DATA_CORE, dataReady)];
+    if (rm) ps.push(loadGroup('rm', DATA_RM, rmDataReady));
+    if (pref.ui === 'ja') ps.push(loadGroup('vi', ['roadmap-vi.js'], viReady));
+    return Promise.all(ps);
+}
+// Chạy fn sau khi có dữ liệu (rm = cần cả nhóm Lộ trình); trong lúc tải đổi con trỏ chuột sang dạng chờ
+function withData(fn, rm) {
+    if (allReady(rm)) return fn();
     document.documentElement.style.cursor = 'progress';
     // Tách hai loại lỗi: chỉ lỗi tải file mới báo "kiểm tra mạng"; lỗi ném ra khi vẽ trang (fn) thì ghi ra console để biết lỗi gốc.
-    loadData().then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
+    loadData(rm).then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
         () => { document.documentElement.style.cursor = ''; alert('Chưa tải được dữ liệu bài học. Kiểm tra mạng rồi thử lại.'); });
 }
 
@@ -167,6 +185,13 @@ function stopAudio() { clearInterval(audTimer); AUD.pause(); try { speechSynthes
 
 /* File nghe đáp án: tiếng Nhật = audio/bN.mp3 (bản ghi người dùng gửi, mốc trong data/clips.js);
    tiếng Việt = audio/vN.mp3 (tạo bằng giọng "Microsoft An", mốc trong data/clips-vi.js) */
+// Audio nằm ở repo riêng LearnLG_audio (GitHub Pages, cho phép CORS và tải từng phần), không đi cùng web trên Firebase.
+// audioUrl('audio/b1.mp3') → đường dẫn đầy đủ. Thử với bản audio khác: thêm ?audio=<đường dẫn gốc> vào link (nhớ trong phiên).
+const AUDIO_BASE = (() => {
+    const def = 'https://ngothiviqc.github.io/LearnLG_audio/';
+    try { const q = new URLSearchParams(location.search).get('audio'); if (q) sessionStorage.setItem('hvn.audio', q); return sessionStorage.getItem('hvn.audio') || def; } catch (e) { return def; }
+})();
+const audioUrl = p => /^(https?:|blob:|data:)/.test(p) ? p : AUDIO_BASE.replace(/\/?$/, '/') + p.replace(/^\.?\//, '');
 const AUD = new Audio(); AUD.preload = 'none';
 let audTimer = 0;
 const BLOB = {};
@@ -176,7 +201,7 @@ const clipFor = (lang, no, i) => { const C = REC[lang].clips()[no]; return C && 
 // Tải nguyên file một lần rồi phát từ bộ nhớ, để tua tới đúng câu ở mọi trình duyệt
 function loadRec(lang, no) {
     const k = REC[lang].file + no;
-    if (!BLOB[k]) BLOB[k] = fetch('audio/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    if (!BLOB[k]) BLOB[k] = fetch(audioUrl('audio/' + k + '.mp3')).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
         .then(b => URL.createObjectURL(b)).catch(e => { delete BLOB[k]; throw e; });
     return BLOB[k];
 }
@@ -371,8 +396,13 @@ const topicName = T => JA() ? T.ja : T.vi;
 function crumbs() { return ''; }   // đường dẫn đã có ở đầu trang (nút Quay lại, tiêu đề, tab) nên không vẽ thêm thanh thứ hai
 const lessonCrumbs = no => { const k = topicOf(no); return crumbs([['chu-de-' + k, topicName(TOPICS[k - 1])], ['bai-' + no, t('lesson', dispNo(no))]]); };
 function render() {
+    // Trang cần nhóm chưa tải (Lộ trình; hoặc roadmap-vi.js với người Nhật): tải xong mới vẽ (mọi lối vào đều qua đây: tab, link, nút Quay lại…)
+    if (pref.ui && !helloOn && !allReady(needsRm(route))) {
+        const v = $('view'); if (v && dataReady()) v.innerHTML = '<section class="card"><p class="hint">' + (pref.ui === 'ja' ? '読み込み中…' : 'Đang tải…') + '</p></section>';
+        return withData(render, true);
+    }
     trackRoute(route); renderHeader(); renderNav();
-    if (!noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
+    if (typeof noiActive === 'function' && !noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
     document.body.classList.toggle('nofuri', !pref.furi);
     const hello = !pref.ui || helloOn;
     showHello(hello); $('goResume').hidden = !pref.ui;
@@ -702,13 +732,13 @@ function makePetals(opts) {
         };
     }
     function seed() {
-        const n = Math.round(Math.min(opts.max, Math.max(8, W * H * opts.density)));
+        const n = Math.round(Math.min(opts.max, Math.max(opts.minCount || 8, W * H * opts.density)));
         list = Array.from({ length: n }, () => make(true, false));
         if (front) for (let i = 0; i < (W < 720 ? Math.ceil(opts.frontCount / 2) : opts.frontCount); i++) list.push(make(true, true));
     }
     function fit() {
         if (!rect) measure();
-        const r = rect, d = Math.min(2, window.devicePixelRatio || 1);
+        const r = rect, d = Math.min(opts.maxDpr || 2, window.devicePixelRatio || 1);
         if (!r.width || !r.height) return false;
         const changed = Math.round(r.width) !== W || Math.round(r.height) !== H || d !== D;
         if (changed) {
@@ -776,17 +806,92 @@ function makePetals(opts) {
     return { show };
 }
 
-const helloPetals = makePetals({
-    back: $('petalsBack'), front: $('petalsFront'),
-    area: () => $('hello').getBoundingClientRect(), el: $('hello'),
-    density: 1 / 26000, max: 46, frontCount: 4,
-});
-// Trang học: canvas cố định theo khung nhìn, thưa và nhạt, không có lớp trước chữ.
-const pagePetals = makePetals({
-    back: $('petalsPage'),
-    area: () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }),
-    density: 1 / 70000, max: 18, alpha: .7,
-});
+/* ===================== Nhận biết máy yếu trước khi bật hiệu ứng ===================== */
+// Chưa có kết quả thì KHÔNG chạy hiệu ứng nào (cánh hoa, tà áo, nền trôi, làm mờ sau thẻ).
+// Mức 'full': đủ hiệu ứng. Mức 'lite' (máy yếu): không có tà áo, nền đứng yên, không làm mờ sau thẻ, chỉ vài cánh hoa.
+// Cách đo: 1) gợi ý của trình duyệt (tiết kiệm dữ liệu, RAM ≤ 4 GB, CPU ≤ 4 nhân) → 'lite' ngay;
+//          2) bài thử nhỏ (~30–150 ms): vẽ 60 cánh lên canvas vẽ bằng CPU + một vòng tính toán, lấy trung vị 5 lần;
+//             chậm hơn BENCH_MS → 'lite'. (Chỉ đo nhịp khung hình lúc trang đứng yên thì máy yếu vẫn đạt 60 khung/giây, không phân biệt được.)
+//          3) cuối cùng đo nhịp khung hình ~0,6 giây: khung chậm → 'lite'.
+// Kết quả lưu trong sessionStorage (chỉ đo một lần mỗi phiên). Thử tay: thêm ?fx=full hoặc ?fx=lite vào link.
+const FX = (() => {
+    const KEY = 'hvn.fx', q = (location.search.match(/[?&]fx=(full|lite)\b/) || [])[1];
+    const done = tier => { document.documentElement.classList.add('fx-' + tier); try { sessionStorage.setItem(KEY, tier); } catch (e) { } return tier; };
+    const hint = () => {
+        const n = navigator, c = n.connection;
+        if (c && c.saveData) return 'tiết kiệm dữ liệu';
+        if (n.deviceMemory && n.deviceMemory <= 4) return 'RAM ' + n.deviceMemory + ' GB';
+        if (n.hardwareConcurrency && n.hardwareConcurrency <= 4) return n.hardwareConcurrency + ' nhân CPU';
+        return '';
+    };
+    const BENCH_MS = 12;   // máy Mac M-series ~4–7 ms; giả lập CPU chậm 4–6 lần ~13–30 ms
+    const bench = () => {
+        const src = document.createElement('canvas'); src.width = src.height = 256;
+        const sc = src.getContext('2d'), g = sc.createLinearGradient(0, 0, 256, 256);
+        g.addColorStop(0, '#c94f26'); g.addColorStop(1, '#f0a95e'); sc.fillStyle = g; sc.fillRect(0, 0, 256, 256);
+        const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
+        const c = cv.getContext('2d', { willReadFrequently: true });   // canvas vẽ bằng CPU: đo đúng sức máy, không bị GPU che
+        const runs = [];
+        for (let k = 0; k < 5; k++) {
+            const t = performance.now();
+            for (let i = 0; i < 60; i++) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .8; c.translate(i * 7 % 480, i * 3 % 300); c.rotate(i); c.drawImage(src, -40, -40, 80, 100); }
+            c.getImageData(0, 0, 1, 1);   // buộc vẽ xong thật
+            let x = 0; for (let i = 0; i < 2e5; i++) x += Math.sin(i) * Math.sqrt(i);
+            runs.push(performance.now() - t + (x > 1e99 ? 1 : 0));
+        }
+        return runs.sort((a, b) => a - b)[2];
+    };
+    const probe = () => new Promise(res => {
+        const ts = []; let t0 = 0;
+        const tick = now => {
+            if (!t0) t0 = now;
+            ts.push(now);
+            if (now - t0 < 600) return requestAnimationFrame(tick);
+            const d = ts.slice(3).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b);   // bỏ vài khung đầu
+            if (d.length < 5) return res({ slow: true, why: 'quá ít khung hình' });
+            const med = d[d.length >> 1], jank = d.filter(x => x > 34).length / d.length;
+            res({ slow: med > 20 || jank > .25, why: 'khung ' + med.toFixed(1) + ' ms, giật ' + Math.round(jank * 100) + '%' });
+        };
+        requestAnimationFrame(tick);
+    });
+    let tier = null;
+    const ready = (async () => {
+        if (q) { console.info('[hiệu ứng] chọn tay:', q); return tier = done(q); }
+        try { const c = sessionStorage.getItem(KEY); if (c === 'full' || c === 'lite') return tier = done(c); } catch (e) { }
+        const h = hint();
+        if (h) { console.info('[hiệu ứng] lite —', h); return tier = done('lite'); }
+        if (document.hidden) await new Promise(r => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }));
+        let ms = 99; try { ms = bench(); } catch (e) { }
+        if (ms > BENCH_MS) { console.info('[hiệu ứng] lite — bài thử ' + ms.toFixed(1) + ' ms'); return tier = done('lite'); }
+        const r = await probe();
+        r.why = 'bài thử ' + ms.toFixed(1) + ' ms, ' + r.why;
+        console.info('[hiệu ứng]', r.slow ? 'lite' : 'full', '—', r.why);
+        return tier = done(r.slow ? 'lite' : 'full');
+    })();
+    return { ready, get tier() { return tier; } };
+})();
+
+// Tạo hiệu ứng theo mức máy, sau khi FX.ready xong. Trước đó chỉ ghi nhớ trạng thái muốn hiện (fxShow).
+let helloPetals = null, pagePetals = null, fxWant = null;
+function fxShow(hello) {   // hello: true = màn chào, false = trang học, null = tắt hết (vd đang mở QA)
+    fxWant = hello;
+    if (!FX.tier) return;
+    const lite = FX.tier === 'lite';
+    if (!helloPetals) {
+        helloPetals = makePetals(lite
+            ? { back: $('petalsBack'), area: () => $('hello').getBoundingClientRect(), el: $('hello'), density: 1 / 90000, max: 10, frontCount: 0, minCount: 4, maxDpr: 1 }
+            : { back: $('petalsBack'), front: $('petalsFront'), area: () => $('hello').getBoundingClientRect(), el: $('hello'), density: 1 / 26000, max: 46, frontCount: 4 });
+        // Trang học: canvas cố định theo khung nhìn, thưa và nhạt, không có lớp trước chữ.
+        pagePetals = makePetals({
+            back: $('petalsPage'),
+            area: () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }),
+            density: 1 / 70000, max: lite ? 5 : 18, minCount: lite ? 3 : 8, alpha: .7, maxDpr: lite ? 1 : 2,
+        });
+    }
+    helloPetals.show(hello === true); pagePetals.show(hello === false);
+    if (!lite) Dress.show(hello === true);
+}
+FX.ready.then(() => { if (fxWant !== null) fxShow(fxWant); });
 
 /* ===================== Tà áo dài bay trong gió ===================== */
 // Ảnh là ảnh tĩnh, nên vẽ lại riêng vùng tà áo phía trước lên một canvas trùng khít ảnh:
@@ -807,7 +912,8 @@ const Dress = (() => {
     // Số đo khung (kích thước canvas, mật độ điểm ảnh, object-position của ảnh): chỉ đo lại khi bắt đầu, đổi cỡ, ảnh tải xong
     let meas = null;
     function measure() {
-        meas = { r: cv.getBoundingClientRect(), d: Math.min(2, window.devicePixelRatio || 1),
+        // Độ nét 1x kể cả màn Retina: mép vùng tà áo đã làm mờ nên 2x không thấy khác, mà số điểm ảnh phải vẽ gấp 4.
+        meas = { r: cv.getBoundingClientRect(), d: 1,
             pos: (getComputedStyle(img).objectPosition || '50% 50%').split(' ').map(v => parseFloat(v) / 100) };
     }
     function layout() {
@@ -858,7 +964,9 @@ const Dress = (() => {
             [[ANCHOR_X, '#ff0'], [TIP_X, '#f0f']].forEach(([x, col]) => { c.strokeStyle = col; c.beginPath(); c.moveTo(OX + x * S, 0); c.lineTo(OX + x * S, H); c.stroke(); });
         }
     }
-    function frame(now) { if (!running) return; paint(now / 1000); raf = requestAnimationFrame(frame); }
+    // Vẽ ~30 khung/giây: tà áo bay chậm nên mắt không thấy khác 60 khung, mà công vẽ giảm một nửa.
+    let lastPaint = 0;
+    function frame(now) { if (!running) return; if (now - lastPaint >= 30) { lastPaint = now; paint(now / 1000); } raf = requestAnimationFrame(frame); }
     function start() {
         if (running) return;
         if (!img.complete) { img.addEventListener('load', () => { if (wanted) start(); }, { once: true }); return; }
@@ -881,7 +989,7 @@ function showHello(on) {
     const was = !$('hello').hidden;
     $('hello').hidden = !on; document.querySelector('.page').hidden = on; $('petalsPage').hidden = on;
     if (on && !was) { $('step1').hidden = false; $('step2').hidden = true; }
-    helloPetals.show(on); pagePetals.show(!on); Dress.show(on);
+    fxShow(on);
 }
 $('goAsk').onclick = () => { $('step1').hidden = true; $('step2').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); };
 $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = false; $('goAsk').focus({ preventScroll: true }); };
@@ -892,7 +1000,7 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
 if (!location.hash || location.hash === '#' || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
-else withData(() => { route = parseHash(); render(); });
+else withData(() => { route = parseHash(); render(); }, needsRm(location.hash.slice(1)));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
 // Lối vào riêng: kéo hình cô gái Việt (màn hình chọn xuất thân) sang trái hoặc sang phải hơn 140px để mở QA Mastery Roadmap ngay trong trang.
 // Không có gợi ý trên màn hình. Trên claude.ai chỉ chủ trang (isOwner) mở được; trên GitHub Pages (không có claude.ai) ai kéo cũng mở được,
@@ -907,8 +1015,8 @@ else withData(() => { route = parseHash(); render(); });
     })();
     let layer = null, loaded = false, want = false, wait = null;
     // Hiệu ứng màn chào (cánh hoa, tà áo) bị lớp QA che mất nhưng vẫn vẽ liên tục làm QA ì: dừng khi mở QA, chạy lại khi đóng.
-    const pauseFx = () => { helloPetals.show(false); pagePetals.show(false); Dress.show(false); };
-    const resumeFx = () => { const h = !$('hello').hidden; helloPetals.show(h); pagePetals.show(!h); Dress.show(h); };
+    const pauseFx = () => fxShow(null);
+    const resumeFx = () => fxShow(!$('hello').hidden);
     const reveal = () => { if (wait) { wait.remove(); wait = null; } layer.style.visibility = ''; document.documentElement.style.overflow = 'hidden'; };
     const closeQA = () => {
         want = false; if (wait) { wait.remove(); wait = null; }

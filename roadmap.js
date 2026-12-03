@@ -295,7 +295,7 @@ function rmTvInit(box) {
     btn.onclick = () => {
         if (!au) {
             if (rmTvAu && rmTvAu !== au) { try { rmTvAu.pause(); } catch (e) { } }
-            au = new Audio(T.audio); rmTvAu = au;
+            au = new Audio(audioUrl(T.audio)); rmTvAu = au;
             au.onended = () => { stop(); show(-1); jp.textContent = 'Hết. Bấm ▶ để xem lại.'; vi.textContent = ''; cur = -2; fill.style.width = '0%'; tm.textContent = '0:00'; au.currentTime = 0; };
             au.onerror = () => { stop(); jp.textContent = 'Không phát được âm thanh; kiểm tra mạng rồi thử lại.'; };
         }
@@ -507,7 +507,7 @@ function rmPlay(text, btn) {
 function rmPlaySeg(file, st, en, btn, fallback) {
     rmStop(); try { stopAudio(); } catch (e) { }
     rmAudBtn = btn; btn.classList.add('on');
-    if (!rmBlob[file]) rmBlob[file] = fetch(file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    if (!rmBlob[file]) rmBlob[file] = fetch(audioUrl(file)).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
         .then(b => URL.createObjectURL(b)).catch(e => { delete rmBlob[file]; throw e; });
     rmBlob[file].then(url => {
         if (rmAudBtn !== btn) return;

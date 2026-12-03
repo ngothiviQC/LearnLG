@@ -2,7 +2,7 @@
    Dữ liệu: data/n5-mock.js (N5_MOCK, N5_MOCK_TYPES). Thẻ “Bộ đề thi thử N5” ở Giai đoạn 2 chỉ liệt kê đề; mỗi lần bấm LÀM BÀI sẽ MỞ TRANG MỚI
    (tab mới, đường dẫn #thi-thu-<số đề>-<all|a|b>) và trang đó vẽ bài thi toàn màn hình (renderMockExam, gọi từ script.js).
    Kết quả lưu ở hvn.rm.mock = { số đề (0-based): [{ d, m: chế độ, c: số câu đúng, n: tổng câu, s: điểm ước tính /120 }] }. Phải nạp SAU roadmap.js. */
-const MK_RE = /^thi-thu-(\d+)-(all)$/;   // chỉ làm cả đề (A rồi B), không làm từng phần
+// MK_RE (nhận dạng link #thi-thu-…) nằm trong script.js: cần ngay từ đầu, trước khi file này được tải
 const MK_MODE = { all: 'Làm cả đề' };
 let rmMk = null;
 let rmMkTick = 0;
@@ -56,7 +56,7 @@ function rmMkPlay(p, qi, script, onEnd, onFail) {
     const id = rmMkSpk, fallback = () => { if (id !== rmMkSpk) return; if (!rmMkSpeak(script, onEnd)) onFail(); };
     rmMkAu.onended = () => { if (id === rmMkSpk) onEnd(); };
     rmMkAu.onerror = fallback;
-    rmMkAu.src = 'audio/mock/t' + (rmMk.t + 1) + '-' + String(qi).padStart(2, '0') + '.mp3';
+    rmMkAu.src = audioUrl('audio/mock/t' + (rmMk.t + 1) + '-' + String(qi).padStart(2, '0') + '.mp3');
     const pr = rmMkAu.play(); if (pr && pr.catch) pr.catch(fallback);
 }
 function rmMkStop() { rmMkSpk++; try { rmMkAu.onended = null; rmMkAu.onerror = null; rmMkAu.pause(); } catch (e) { } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } document.querySelectorAll('.mk-play.on').forEach(b => b.classList.remove('on')); }

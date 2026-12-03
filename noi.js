@@ -62,7 +62,7 @@ function noiClip(S, T, who, j) {
 }
 const noiBlobUrl = {};
 function noiBlob(file) {
-    if (!noiBlobs[file]) noiBlobs[file] = fetch(file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => (noiBlobUrl[file] = URL.createObjectURL(b))).catch(e => { delete noiBlobs[file]; throw e; });
+    if (!noiBlobs[file]) noiBlobs[file] = fetch(audioUrl(file)).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => (noiBlobUrl[file] = URL.createObjectURL(b))).catch(e => { delete noiBlobs[file]; throw e; });
     return noiBlobs[file];
 }
 // Tải sẵn file thu để lần phát sau nằm ngay trong lần chạm của người dùng (iPad chặn phát nếu phải chờ tải)
