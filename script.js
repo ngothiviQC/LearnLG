@@ -185,6 +185,13 @@ function stopAudio() { clearInterval(audTimer); AUD.pause(); try { speechSynthes
 
 /* File nghe đáp án: tiếng Nhật = audio/bN.mp3 (bản ghi người dùng gửi, mốc trong data/clips.js);
    tiếng Việt = audio/vN.mp3 (tạo bằng giọng "Microsoft An", mốc trong data/clips-vi.js) */
+// Audio nằm ở repo riêng LearnLG-audio (GitHub Pages, cho phép CORS và tải từng phần), không đi cùng web trên Firebase.
+// audioUrl('audio/b1.mp3') → đường dẫn đầy đủ. Thử với bản audio khác: thêm ?audio=<đường dẫn gốc> vào link (nhớ trong phiên).
+const AUDIO_BASE = (() => {
+    const def = 'https://ngothiviqc.github.io/LearnLG-audio/';
+    try { const q = new URLSearchParams(location.search).get('audio'); if (q) sessionStorage.setItem('hvn.audio', q); return sessionStorage.getItem('hvn.audio') || def; } catch (e) { return def; }
+})();
+const audioUrl = p => /^(https?:|blob:|data:)/.test(p) ? p : AUDIO_BASE.replace(/\/?$/, '/') + p.replace(/^\.?\//, '');
 const AUD = new Audio(); AUD.preload = 'none';
 let audTimer = 0;
 const BLOB = {};
@@ -194,7 +201,7 @@ const clipFor = (lang, no, i) => { const C = REC[lang].clips()[no]; return C && 
 // Tải nguyên file một lần rồi phát từ bộ nhớ, để tua tới đúng câu ở mọi trình duyệt
 function loadRec(lang, no) {
     const k = REC[lang].file + no;
-    if (!BLOB[k]) BLOB[k] = fetch('audio/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    if (!BLOB[k]) BLOB[k] = fetch(audioUrl('audio/' + k + '.mp3')).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
         .then(b => URL.createObjectURL(b)).catch(e => { delete BLOB[k]; throw e; });
     return BLOB[k];
 }

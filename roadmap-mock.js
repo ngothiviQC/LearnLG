@@ -56,7 +56,7 @@ function rmMkPlay(p, qi, script, onEnd, onFail) {
     const id = rmMkSpk, fallback = () => { if (id !== rmMkSpk) return; if (!rmMkSpeak(script, onEnd)) onFail(); };
     rmMkAu.onended = () => { if (id === rmMkSpk) onEnd(); };
     rmMkAu.onerror = fallback;
-    rmMkAu.src = 'audio/mock/t' + (rmMk.t + 1) + '-' + String(qi).padStart(2, '0') + '.mp3';
+    rmMkAu.src = audioUrl('audio/mock/t' + (rmMk.t + 1) + '-' + String(qi).padStart(2, '0') + '.mp3');
     const pr = rmMkAu.play(); if (pr && pr.catch) pr.catch(fallback);
 }
 function rmMkStop() { rmMkSpk++; try { rmMkAu.onended = null; rmMkAu.onerror = null; rmMkAu.pause(); } catch (e) { } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } document.querySelectorAll('.mk-play.on').forEach(b => b.classList.remove('on')); }
