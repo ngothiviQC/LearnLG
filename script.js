@@ -702,13 +702,13 @@ function makePetals(opts) {
         };
     }
     function seed() {
-        const n = Math.round(Math.min(opts.max, Math.max(8, W * H * opts.density)));
+        const n = Math.round(Math.min(opts.max, Math.max(opts.minCount || 8, W * H * opts.density)));
         list = Array.from({ length: n }, () => make(true, false));
         if (front) for (let i = 0; i < (W < 720 ? Math.ceil(opts.frontCount / 2) : opts.frontCount); i++) list.push(make(true, true));
     }
     function fit() {
         if (!rect) measure();
-        const r = rect, d = Math.min(2, window.devicePixelRatio || 1);
+        const r = rect, d = Math.min(opts.maxDpr || 2, window.devicePixelRatio || 1);
         if (!r.width || !r.height) return false;
         const changed = Math.round(r.width) !== W || Math.round(r.height) !== H || d !== D;
         if (changed) {
@@ -776,17 +776,92 @@ function makePetals(opts) {
     return { show };
 }
 
-const helloPetals = makePetals({
-    back: $('petalsBack'), front: $('petalsFront'),
-    area: () => $('hello').getBoundingClientRect(), el: $('hello'),
-    density: 1 / 26000, max: 46, frontCount: 4,
-});
-// Trang học: canvas cố định theo khung nhìn, thưa và nhạt, không có lớp trước chữ.
-const pagePetals = makePetals({
-    back: $('petalsPage'),
-    area: () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }),
-    density: 1 / 70000, max: 18, alpha: .7,
-});
+/* ===================== Nhận biết máy yếu trước khi bật hiệu ứng ===================== */
+// Chưa có kết quả thì KHÔNG chạy hiệu ứng nào (cánh hoa, tà áo, nền trôi, làm mờ sau thẻ).
+// Mức 'full': đủ hiệu ứng. Mức 'lite' (máy yếu): không có tà áo, nền đứng yên, không làm mờ sau thẻ, chỉ vài cánh hoa.
+// Cách đo: 1) gợi ý của trình duyệt (tiết kiệm dữ liệu, RAM ≤ 4 GB, CPU ≤ 4 nhân) → 'lite' ngay;
+//          2) bài thử nhỏ (~30–150 ms): vẽ 60 cánh lên canvas vẽ bằng CPU + một vòng tính toán, lấy trung vị 5 lần;
+//             chậm hơn BENCH_MS → 'lite'. (Chỉ đo nhịp khung hình lúc trang đứng yên thì máy yếu vẫn đạt 60 khung/giây, không phân biệt được.)
+//          3) cuối cùng đo nhịp khung hình ~0,6 giây: khung chậm → 'lite'.
+// Kết quả lưu trong sessionStorage (chỉ đo một lần mỗi phiên). Thử tay: thêm ?fx=full hoặc ?fx=lite vào link.
+const FX = (() => {
+    const KEY = 'hvn.fx', q = (location.search.match(/[?&]fx=(full|lite)\b/) || [])[1];
+    const done = tier => { document.documentElement.classList.add('fx-' + tier); try { sessionStorage.setItem(KEY, tier); } catch (e) { } return tier; };
+    const hint = () => {
+        const n = navigator, c = n.connection;
+        if (c && c.saveData) return 'tiết kiệm dữ liệu';
+        if (n.deviceMemory && n.deviceMemory <= 4) return 'RAM ' + n.deviceMemory + ' GB';
+        if (n.hardwareConcurrency && n.hardwareConcurrency <= 4) return n.hardwareConcurrency + ' nhân CPU';
+        return '';
+    };
+    const BENCH_MS = 12;   // máy Mac M-series ~4–7 ms; giả lập CPU chậm 4–6 lần ~13–30 ms
+    const bench = () => {
+        const src = document.createElement('canvas'); src.width = src.height = 256;
+        const sc = src.getContext('2d'), g = sc.createLinearGradient(0, 0, 256, 256);
+        g.addColorStop(0, '#c94f26'); g.addColorStop(1, '#f0a95e'); sc.fillStyle = g; sc.fillRect(0, 0, 256, 256);
+        const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
+        const c = cv.getContext('2d', { willReadFrequently: true });   // canvas vẽ bằng CPU: đo đúng sức máy, không bị GPU che
+        const runs = [];
+        for (let k = 0; k < 5; k++) {
+            const t = performance.now();
+            for (let i = 0; i < 60; i++) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .8; c.translate(i * 7 % 480, i * 3 % 300); c.rotate(i); c.drawImage(src, -40, -40, 80, 100); }
+            c.getImageData(0, 0, 1, 1);   // buộc vẽ xong thật
+            let x = 0; for (let i = 0; i < 2e5; i++) x += Math.sin(i) * Math.sqrt(i);
+            runs.push(performance.now() - t + (x > 1e99 ? 1 : 0));
+        }
+        return runs.sort((a, b) => a - b)[2];
+    };
+    const probe = () => new Promise(res => {
+        const ts = []; let t0 = 0;
+        const tick = now => {
+            if (!t0) t0 = now;
+            ts.push(now);
+            if (now - t0 < 600) return requestAnimationFrame(tick);
+            const d = ts.slice(3).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b);   // bỏ vài khung đầu
+            if (d.length < 5) return res({ slow: true, why: 'quá ít khung hình' });
+            const med = d[d.length >> 1], jank = d.filter(x => x > 34).length / d.length;
+            res({ slow: med > 20 || jank > .25, why: 'khung ' + med.toFixed(1) + ' ms, giật ' + Math.round(jank * 100) + '%' });
+        };
+        requestAnimationFrame(tick);
+    });
+    let tier = null;
+    const ready = (async () => {
+        if (q) { console.info('[hiệu ứng] chọn tay:', q); return tier = done(q); }
+        try { const c = sessionStorage.getItem(KEY); if (c === 'full' || c === 'lite') return tier = done(c); } catch (e) { }
+        const h = hint();
+        if (h) { console.info('[hiệu ứng] lite —', h); return tier = done('lite'); }
+        if (document.hidden) await new Promise(r => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }));
+        let ms = 99; try { ms = bench(); } catch (e) { }
+        if (ms > BENCH_MS) { console.info('[hiệu ứng] lite — bài thử ' + ms.toFixed(1) + ' ms'); return tier = done('lite'); }
+        const r = await probe();
+        r.why = 'bài thử ' + ms.toFixed(1) + ' ms, ' + r.why;
+        console.info('[hiệu ứng]', r.slow ? 'lite' : 'full', '—', r.why);
+        return tier = done(r.slow ? 'lite' : 'full');
+    })();
+    return { ready, get tier() { return tier; } };
+})();
+
+// Tạo hiệu ứng theo mức máy, sau khi FX.ready xong. Trước đó chỉ ghi nhớ trạng thái muốn hiện (fxShow).
+let helloPetals = null, pagePetals = null, fxWant = null;
+function fxShow(hello) {   // hello: true = màn chào, false = trang học, null = tắt hết (vd đang mở QA)
+    fxWant = hello;
+    if (!FX.tier) return;
+    const lite = FX.tier === 'lite';
+    if (!helloPetals) {
+        helloPetals = makePetals(lite
+            ? { back: $('petalsBack'), area: () => $('hello').getBoundingClientRect(), el: $('hello'), density: 1 / 90000, max: 10, frontCount: 0, minCount: 4, maxDpr: 1 }
+            : { back: $('petalsBack'), front: $('petalsFront'), area: () => $('hello').getBoundingClientRect(), el: $('hello'), density: 1 / 26000, max: 46, frontCount: 4 });
+        // Trang học: canvas cố định theo khung nhìn, thưa và nhạt, không có lớp trước chữ.
+        pagePetals = makePetals({
+            back: $('petalsPage'),
+            area: () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }),
+            density: 1 / 70000, max: lite ? 5 : 18, minCount: lite ? 3 : 8, alpha: .7, maxDpr: lite ? 1 : 2,
+        });
+    }
+    helloPetals.show(hello === true); pagePetals.show(hello === false);
+    if (!lite) Dress.show(hello === true);
+}
+FX.ready.then(() => { if (fxWant !== null) fxShow(fxWant); });
 
 /* ===================== Tà áo dài bay trong gió ===================== */
 // Ảnh là ảnh tĩnh, nên vẽ lại riêng vùng tà áo phía trước lên một canvas trùng khít ảnh:
@@ -807,7 +882,8 @@ const Dress = (() => {
     // Số đo khung (kích thước canvas, mật độ điểm ảnh, object-position của ảnh): chỉ đo lại khi bắt đầu, đổi cỡ, ảnh tải xong
     let meas = null;
     function measure() {
-        meas = { r: cv.getBoundingClientRect(), d: Math.min(2, window.devicePixelRatio || 1),
+        // Độ nét 1x kể cả màn Retina: mép vùng tà áo đã làm mờ nên 2x không thấy khác, mà số điểm ảnh phải vẽ gấp 4.
+        meas = { r: cv.getBoundingClientRect(), d: 1,
             pos: (getComputedStyle(img).objectPosition || '50% 50%').split(' ').map(v => parseFloat(v) / 100) };
     }
     function layout() {
@@ -858,7 +934,9 @@ const Dress = (() => {
             [[ANCHOR_X, '#ff0'], [TIP_X, '#f0f']].forEach(([x, col]) => { c.strokeStyle = col; c.beginPath(); c.moveTo(OX + x * S, 0); c.lineTo(OX + x * S, H); c.stroke(); });
         }
     }
-    function frame(now) { if (!running) return; paint(now / 1000); raf = requestAnimationFrame(frame); }
+    // Vẽ ~30 khung/giây: tà áo bay chậm nên mắt không thấy khác 60 khung, mà công vẽ giảm một nửa.
+    let lastPaint = 0;
+    function frame(now) { if (!running) return; if (now - lastPaint >= 30) { lastPaint = now; paint(now / 1000); } raf = requestAnimationFrame(frame); }
     function start() {
         if (running) return;
         if (!img.complete) { img.addEventListener('load', () => { if (wanted) start(); }, { once: true }); return; }
@@ -881,7 +959,7 @@ function showHello(on) {
     const was = !$('hello').hidden;
     $('hello').hidden = !on; document.querySelector('.page').hidden = on; $('petalsPage').hidden = on;
     if (on && !was) { $('step1').hidden = false; $('step2').hidden = true; }
-    helloPetals.show(on); pagePetals.show(!on); Dress.show(on);
+    fxShow(on);
 }
 $('goAsk').onclick = () => { $('step1').hidden = true; $('step2').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); };
 $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = false; $('goAsk').focus({ preventScroll: true }); };
@@ -907,8 +985,8 @@ else withData(() => { route = parseHash(); render(); });
     })();
     let layer = null, loaded = false, want = false, wait = null;
     // Hiệu ứng màn chào (cánh hoa, tà áo) bị lớp QA che mất nhưng vẫn vẽ liên tục làm QA ì: dừng khi mở QA, chạy lại khi đóng.
-    const pauseFx = () => { helloPetals.show(false); pagePetals.show(false); Dress.show(false); };
-    const resumeFx = () => { const h = !$('hello').hidden; helloPetals.show(h); pagePetals.show(!h); Dress.show(h); };
+    const pauseFx = () => fxShow(null);
+    const resumeFx = () => fxShow(!$('hello').hidden);
     const reveal = () => { if (wait) { wait.remove(); wait = null; } layer.style.visibility = ''; document.documentElement.style.overflow = 'hidden'; };
     const closeQA = () => {
         want = false; if (wait) { wait.remove(); wait = null; }
