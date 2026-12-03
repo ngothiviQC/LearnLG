@@ -16,10 +16,17 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 //  - Nhóm cơ bản: Luyện câu, Ngữ pháp, mọi trang của người Nhật (Lộ trình tiếng Việt không cần file data nào).
 //  - Nhóm Lộ trình: Lộ trình N5/N4, Kanji, Thi thử, Số đếm, Từ vựng, Luyện nói — chỉ tải khi mở một trong các trang đó.
 const DATA_CORE = ['data/lessons.js', 'data/grammar.js'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'data/notes-' + n + '.js'), ['data/clips.js', 'data/clips-vi.js']);
-const DATA_RM = ['data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js'];
+// Code các mục trong Lộ trình (không dùng ở Luyện câu / trang chủ khóa học): tải cùng nhóm Lộ trình, trước dữ liệu.
+// roadmap.js và roadmap-n4.js vẫn nạp sẵn trong index.html vì thanh tab và thẻ ở trang chủ khóa học dùng tiến độ của chúng.
+const CODE_RM = ['roadmap-pic.js', 'roadmap-mock.js', 'roadmap-mockart.js', 'roadmap-ov.js', 'kanji.js', 'sodem.js', 'sodem-game.js', 'sodem-quiz.js', 'tuvung.js', 'noi.js'];
+const MK_RE = /^thi-thu-(\d+)-(all)$/;   // link trang thi thử (roadmap-mock.js); chỉ làm cả đề (A rồi B), không làm từng phần
+const DATA_RM = CODE_RM.concat(['data/roadmap-lessons.js', 'data/roadmap-n4.js', 'data/kanji-viet.js', 'data/n5-overview.js', 'data/roadmap-kaiwa.js', 'data/roadmap-talkvid.js', 'data/n5-grammar-plus.js', 'data/pics.js', 'data/n5-mock.js', 'data/pics-theme.js', 'data/roadmap-audio.js', 'data/roadmap-listen-audio.js', 'data/kanji-story.js', 'data/sodem-data.js', 'data/sodem-audio.js', 'data/sodem-games.js', 'data/tuvung-data.js', 'data/tuvung-audio.js', 'data/noi-scenes.js']);
 const DATA_VER = (() => { try { const s = document.currentScript && document.currentScript.src; return s && s.includes('?') ? s.slice(s.indexOf('?')) : ''; } catch (e) { return ''; } })();
 const dataReady = () => typeof LESSONS !== 'undefined';
 const rmDataReady = () => typeof NOI_SCENES !== 'undefined';   // file cuối của nhóm Lộ trình
+// Lộ trình tiếng Việt (roadmap-vi.js) chỉ người Nhật dùng: tải cùng nhóm cơ bản khi xuất thân là người Nhật
+const viReady = () => typeof renderRoadmapVi === 'function';
+const allReady = rm => dataReady() && (!rm || rmDataReady()) && (pref.ui !== 'ja' || viReady());
 // Trang (theo #hash, kể cả link cũ như #kanji, #noi) có cần nhóm Lộ trình không. Người Nhật không dùng các trang này.
 const needsRm = r => pref.ui !== 'ja' && (/^(lo-trinh|lo-trinh-n4|kanji|tu-vung|noi|so-dem)$/.test(r) || /^thi-thu-/.test(r));
 const dataP = {};
@@ -37,12 +44,14 @@ function loadGroup(key, files, ready) {
     return dataP[key];
 }
 function loadData(rm) {
-    const core = loadGroup('core', DATA_CORE, dataReady);
-    return rm ? Promise.all([core, loadGroup('rm', DATA_RM, rmDataReady)]) : core;
+    const ps = [loadGroup('core', DATA_CORE, dataReady)];
+    if (rm) ps.push(loadGroup('rm', DATA_RM, rmDataReady));
+    if (pref.ui === 'ja') ps.push(loadGroup('vi', ['roadmap-vi.js'], viReady));
+    return Promise.all(ps);
 }
 // Chạy fn sau khi có dữ liệu (rm = cần cả nhóm Lộ trình); trong lúc tải đổi con trỏ chuột sang dạng chờ
 function withData(fn, rm) {
-    if (dataReady() && (!rm || rmDataReady())) return fn();
+    if (allReady(rm)) return fn();
     document.documentElement.style.cursor = 'progress';
     // Tách hai loại lỗi: chỉ lỗi tải file mới báo "kiểm tra mạng"; lỗi ném ra khi vẽ trang (fn) thì ghi ra console để biết lỗi gốc.
     loadData(rm).then(() => { document.documentElement.style.cursor = ''; try { fn(); } catch (e) { console.error('Lỗi khi vẽ trang:', e); } },
@@ -380,13 +389,13 @@ const topicName = T => JA() ? T.ja : T.vi;
 function crumbs() { return ''; }   // đường dẫn đã có ở đầu trang (nút Quay lại, tiêu đề, tab) nên không vẽ thêm thanh thứ hai
 const lessonCrumbs = no => { const k = topicOf(no); return crumbs([['chu-de-' + k, topicName(TOPICS[k - 1])], ['bai-' + no, t('lesson', dispNo(no))]]); };
 function render() {
-    // Trang Lộ trình mà nhóm dữ liệu Lộ trình chưa tải: tải xong mới vẽ (mọi lối vào đều qua đây: tab, link, nút Quay lại…)
-    if (pref.ui && !helloOn && needsRm(route) && !rmDataReady()) {
-        const v = $('view'); if (v && dataReady()) v.innerHTML = '<section class="card"><p class="hint">Đang tải Lộ trình…</p></section>';
+    // Trang cần nhóm chưa tải (Lộ trình; hoặc roadmap-vi.js với người Nhật): tải xong mới vẽ (mọi lối vào đều qua đây: tab, link, nút Quay lại…)
+    if (pref.ui && !helloOn && !allReady(needsRm(route))) {
+        const v = $('view'); if (v && dataReady()) v.innerHTML = '<section class="card"><p class="hint">' + (pref.ui === 'ja' ? '読み込み中…' : 'Đang tải…') + '</p></section>';
         return withData(render, true);
     }
     trackRoute(route); renderHeader(); renderNav();
-    if (!noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
+    if (typeof noiActive === 'function' && !noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
     document.body.classList.toggle('nofuri', !pref.furi);
     const hello = !pref.ui || helloOn;
     showHello(hello); $('goResume').hidden = !pref.ui;
