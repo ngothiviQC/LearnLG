@@ -1,0 +1,57 @@
+# Deploy LearnLG lên Firebase Hosting khi push lên nhánh main (giống ToanCungEm).
+# Web tĩnh ở thư mục gốc repo, không cần build. firebase.json bỏ qua file/thư mục bắt đầu bằng dấu chấm (.git, .github, .claude…).
+# Secrets cần tạo: Settings → Secrets and variables → Actions → New repository secret
+#   FIREBASE_PROJECT_ID       Mã dự án Firebase (vd learnlg-xxxxx)
+#   FIREBASE_SERVICE_ACCOUNT  Nội dung file JSON khóa service account (quyền Firebase Hosting Admin)
+name: Deploy Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: true
+
+jobs:
+  # Kiểm tra nhanh trước khi deploy: cú pháp mọi file JS
+  check:
+    name: Kiểm tra cú pháp JS
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: find . -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ghi khóa service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          test -n "$FIREBASE_PROJECT_ID" || { echo "Thiếu secret FIREBASE_PROJECT_ID"; exit 1; }
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Thiếu secret FIREBASE_SERVICE_ACCOUNT"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+
+      - name: Deploy Hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx --yes firebase-tools@15 deploy --only hosting --project "${{ secrets.FIREBASE_PROJECT_ID }}" --non-interactive
+
+      - name: Xóa khóa tạm
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
