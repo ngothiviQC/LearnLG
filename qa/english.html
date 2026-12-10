@@ -1,0 +1,629 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){var e=false;try{e=window.top!==window}catch(x){e=true}if(e)document.documentElement.classList.add("embedded")})()</script>
+<title>Tiếng Anh giao tiếp với AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sổ tay hội thoại. Cột đọc hẹp, mỗi chủ đề là một "tình huống" gồm mẫu câu, hội thoại với AI và câu hỏi nhanh. */
+:root{
+  --paper:#f6f7fa; --sheet:#ffffff; --ink:#18212f; --muted:#5b6475; --line:#dfe2ea;
+  --print:#0f7a6a; --print-soft:#dcf1ec; --graphite:#2b3340;
+  --ok:#17804f; --ok-soft:#e1f3ea; --bad:#b4531a; --bad-soft:#fbeadf; --ai:#6a3fb0; --ai-soft:#eee7fb;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
+  --print:#5fd0bd; --print-soft:#12302b; --graphite:#d9dee7;
+  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#c3a6f5; --ai-soft:#2a2140; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
+  --print:#5fd0bd; --print-soft:#12302b; --graphite:#d9dee7;
+  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#c3a6f5; --ai-soft:#2a2140; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--print);outline-offset:2px}
+.eyebrow{font:600 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--print)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--print);margin-bottom:24px}
+.top a.brand{text-decoration:none;font:700 17px var(--f-display)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--sheet)}
+.nav a.on{border-color:var(--print);color:var(--print)}
+.hero{display:grid;gap:10px;margin-bottom:22px}
+.hero h1{font-size:clamp(26px,5vw,36px)}
+.hero p{margin:0;color:var(--muted);max-width:64ch}
+.promo{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--print-soft);border:1px solid var(--print);border-radius:12px;padding:12px 16px;margin:0 0 18px;text-decoration:none}
+.promo b{display:block;font-family:var(--f-display);font-size:16px}.promo span span{display:block;font-size:13.5px;color:var(--muted)}.promo .pi{font-size:28px;text-align:center}.promo .pc{font-size:20px;color:var(--print)}
+.meterrow{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.meter{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.meterrow span{font:600 13px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{background:var(--sheet);border:1px solid var(--line);border-left:3px solid var(--print);border-radius:8px;padding:12px 16px;margin-bottom:24px}
+.rules summary{cursor:pointer;font:600 15px var(--f-display)}
+.rules ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.rules code{font:500 13px var(--f-mono);background:var(--paper);padding:1px 5px;border-radius:4px}
+.grp{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tc{display:grid;grid-template-columns:40px 1fr;gap:4px 10px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none}
+.tc:hover{border-color:var(--print)}
+.tc .no{font:600 14px var(--f-mono);color:var(--print);border:1.5px solid var(--print);border-radius:8px;height:34px;display:grid;place-items:center}
+.tc b{display:block;font-family:var(--f-display);font-size:15px}
+.tc span{font-size:12.5px;color:var(--muted)}
+.tc.done{background:var(--ok-soft);border-color:var(--ok)}
+.tc.done .no{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.back{display:inline-block;margin-bottom:12px;font-size:13.5px;text-decoration:none;color:var(--muted)}
+.back:hover{color:var(--print)}
+.qhead{display:grid;gap:8px;margin-bottom:18px}
+.qhead h1{font-size:clamp(22px,4.4vw,30px)}
+.qhead p{margin:0;color:var(--muted);max-width:64ch}
+.sec{margin:26px 0 10px;font-size:17px;display:flex;align-items:baseline;gap:10px}
+.sec small{font:500 12px var(--f-mono);color:var(--muted)}
+.ph{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ph .en{font-weight:600;font-size:15px}
+.ph .vi{grid-column:1;color:var(--muted);font-size:13.5px;font-style:italic}
+.ph .act{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:flex-start}
+.ic{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-size:15px}
+.ic:hover{border-color:var(--print)}
+.ph .qa{grid-column:1/3;font-size:13px;background:var(--print-soft);border-radius:6px;padding:5px 10px}
+.ph .qa b{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--print);margin-right:6px}
+.dlg{display:grid;gap:8px}
+.msg{max-width:86%;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--sheet)}
+.msg .who{font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.msg .who button{border:0;background:none;padding:0;font-size:13px}
+.msg .vi{display:block;margin-top:3px;font-size:13px;color:var(--muted);font-style:italic}
+.msg.me{justify-self:end;background:var(--print-soft);border-color:var(--print)}
+.msg.ai{justify-self:start;background:var(--ai-soft);border-color:var(--ai)}
+.q{padding:14px 0;border-top:1px dashed var(--line);display:grid;gap:10px}
+.q .stem{font-weight:500}
+.q .stem i{font:600 13px var(--f-mono);color:var(--print);font-style:normal;margin-right:8px}
+.opts{display:grid;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.opt:hover:not(:disabled){border-color:var(--graphite)}
+.opt .b{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--print);color:var(--print);display:grid;place-items:center;font:600 12px var(--f-mono)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .b{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .b{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+.exp{font-size:14px;border-radius:8px;padding:8px 12px;background:var(--paper);border:1px solid var(--line)}
+.exp b.ok{color:var(--ok)} .exp b.no{color:var(--bad)}
+.btn{border:1px solid var(--print);color:var(--print);background:var(--sheet);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:600}
+.btn:hover{background:var(--print-soft)}
+.btn.fill{background:var(--print);color:var(--sheet)}
+.next{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.next a{text-decoration:none}
+.score{font:600 14px var(--f-mono)}
+.foot{margin-top:28px;font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--graphite);color:var(--sheet);padding:7px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.crumbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-10px 0 18px;font-size:13px;color:var(--muted)}
+.crumbbar .back{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--print);color:var(--print);background:var(--print-soft,transparent);border-radius:999px;padding:4px 12px 4px 9px;font-weight:600;text-decoration:none;font-size:13px}
+.crumbbar .back:hover{filter:brightness(.97)}
+.crumbbar a.c{color:var(--muted);text-decoration:none}.crumbbar a.c:hover{color:var(--print);text-decoration:underline}
+.crumbbar b{color:var(--ink);font-weight:600}
+.iv{background:var(--sheet);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.iv[open]{border-color:var(--print)}
+.iv summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 14px;align-items:baseline}
+.iv summary::-webkit-details-marker{display:none}
+.iv .n{font:600 13px var(--f-mono);color:var(--print)}
+.iv .qe{font-weight:600}
+.iv .qline{display:inline}
+.iv .qv{display:block;color:var(--muted);font-size:13px;font-style:italic;font-weight:400}
+.iv .ivb{padding:2px 14px 14px 58px;display:grid;gap:10px}
+.iv .ans{background:var(--print-soft);border-radius:8px;padding:9px 12px;font-size:14.5px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.iv .acts{display:flex;gap:6px}
+.iv .pts{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);display:grid;gap:2px}
+.ic.sm{width:26px;height:26px;font-size:12px;border-radius:7px;vertical-align:middle;padding:0}
+.prac{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.ptitle{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--print)}
+.myans{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pbtns .btn{padding:5px 13px;font-size:13px}
+.btn.on{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+.pout{font-size:13.5px;color:var(--muted)}
+.pout:empty{display:none}
+.pout b{color:var(--ink)}
+@media (max-width:520px){.iv .ivb{padding-left:14px}.msg{max-width:100%}.ph{grid-template-columns:1fr}.ph .act{grid-column:1;grid-row:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Tiếng Anh giao tiếp với AI</a>
+    <nav class="nav"><a href="#" id="navHome">21 tình huống</a><a href="#noi" id="navNoi">🎤 Luyện nói AI</a></nav>
+  </header>
+  <main id="app"></main>
+  <p class="foot">Mẫu câu, hội thoại và câu hỏi trên trang này được soạn mới theo chủ đề của bộ tiếng Anh giao tiếp, đã chuyển sang ngữ cảnh làm việc với AI trong nghề kiểm thử. Tiến độ chỉ lưu trên trình duyệt của bạn.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="speak-en.js?v=20261210"></script>
+<script>
+/* Mỗi chủ đề: p = mẫu câu [EN, VI, ví dụ QA], d = hội thoại [người nói, EN, VI], q = câu hỏi [câu, đáp án, đúng, giải thích] */
+const G1="Mở đầu & cảm xúc", G2="Yêu cầu cụ thể", G3="Công việc & sự nghiệp";
+const T=[
+{id:"t01",g:G3,vi:"Giao tiếp thương mại",en:"Business communication",goal:"Nhờ AI soạn thư và tài liệu thương mại: đúng giọng điệu, đúng người nhận, đúng mục đích.",
+ p:[["Draft a formal email to our client about the delayed release.","Soạn một email trang trọng gửi khách hàng về việc phát hành bị trễ.","Khách hỏi vì sao bản build 2.4 trễ."],
+    ["Keep the tone professional but friendly.","Giữ giọng chuyên nghiệp nhưng thân thiện.",""],
+    ["Summarize this proposal in three bullet points for a manager.","Tóm tắt đề xuất này thành ba gạch đầu dòng cho quản lý.","Dán bản test plan vào, nhờ tóm tắt."],
+    ["Rewrite this paragraph so it sounds more persuasive.","Viết lại đoạn này để thuyết phục hơn.",""],
+    ["Add a clear call to action at the end.","Thêm lời kêu gọi hành động rõ ràng ở cuối.","Ví dụ: xin khách xác nhận trước thứ Sáu."]],
+ d:[["me","Draft a short email to the vendor. We need the API documentation by Friday.","Soạn email ngắn gửi nhà cung cấp. Chúng tôi cần tài liệu API trước thứ Sáu."],
+    ["ai","Sure. Would you like a formal or a casual tone?","Được. Bạn muốn giọng trang trọng hay thân mật?"],
+    ["me","Formal, please. And mention that testing is blocked without it.","Trang trọng nhé. Và nhắc là không có nó thì việc test bị chặn."]],
+ q:[["Which prompt is the most useful for a business email?",["Write email.","Write a formal email to our vendor asking for the API docs by Friday.","Email vendor now!","Do something about the vendor."],1,"Câu tốt nêu rõ giọng điệu, người nhận, nội dung và hạn chót."],
+    ["“Add a call to action” means…",["thêm lời kêu gọi hành động","thêm một cuộc gọi","thêm lời chào","thêm chữ ký"],0,"Call to action = lời đề nghị người đọc làm một việc cụ thể."]]},
+{id:"t02",g:G1,vi:"Lần đầu gặp mặt",en:"First meeting",goal:"Mở đầu cuộc trò chuyện: giới thiệu vai trò, mục tiêu và mức hiểu biết để AI trả lời đúng tầm.",
+ p:[["Hi! I'm a QA engineer with two years of experience.","Chào bạn! Tôi là kỹ sư QA có hai năm kinh nghiệm.",""],
+    ["I'm new to automation testing, so please keep it simple.","Tôi mới học kiểm thử tự động, nên hãy giải thích đơn giản.","Đặt mức độ ngay câu đầu tiên."],
+    ["My goal is to prepare for the ISTQB exam.","Mục tiêu của tôi là chuẩn bị thi ISTQB.",""],
+    ["Could you act as my study partner?","Bạn có thể đóng vai bạn học của tôi không?","Gán vai (role) cho AI."],
+    ["Nice to meet you. Let's get started.","Rất vui được làm quen. Bắt đầu thôi.",""]],
+ d:[["me","Hi! I'm a QA engineer. I want to practice writing test cases.","Chào bạn! Tôi là QA. Tôi muốn luyện viết test case."],
+    ["ai","Nice to meet you! What kind of application are you testing?","Rất vui được gặp! Bạn đang test loại ứng dụng nào?"],
+    ["me","A login page for a mobile banking app.","Trang đăng nhập của ứng dụng ngân hàng di động."]],
+ q:[["Why should you tell the AI your level at the start?",["Để AI trả lời đúng mức bạn cần","Để AI nhớ tên bạn mãi mãi","Vì bắt buộc","Không có lý do"],0,"Nói rõ vai trò và trình độ giúp câu trả lời vừa sức, đỡ lan man."],
+    ["“Act as my study partner” gives the AI a…",["role (vai trò)","deadline (hạn chót)","password","format (định dạng)"],0,"act as … là cách gán vai cho AI."]]},
+{id:"t03",g:G1,vi:"Hỏi thăm & tiếp nối",en:"Checking in and following up",goal:"Nối tiếp cuộc trò chuyện cũ, nhắc lại ngữ cảnh, hỏi lại phần chưa hiểu.",
+ p:[["Let's continue from where we stopped yesterday.","Hãy tiếp tục từ chỗ hôm qua mình dừng.","AI có thể không nhớ: dán lại tóm tắt."],
+    ["Can you recap what we've covered so far?","Bạn tóm lại những gì đã học được không?",""],
+    ["Could you explain that last point again?","Bạn giải thích lại ý cuối được không?",""],
+    ["I didn't quite get the second step.","Tôi chưa hiểu lắm bước thứ hai.",""],
+    ["How does that relate to what you said earlier?","Điều đó liên quan thế nào với điều bạn nói lúc nãy?",""]],
+ d:[["me","Can you recap the boundary value rules?","Bạn tóm tắt lại quy tắc giá trị biên được không?"],
+    ["ai","Of course. Test the minimum, the maximum, and the values just inside and outside each limit.","Được. Hãy test giá trị nhỏ nhất, lớn nhất, và các giá trị ngay trong và ngoài mỗi giới hạn."],
+    ["me","Thanks. Could you give me an example with an age field?","Cảm ơn. Cho tôi ví dụ với ô tuổi nhé?"]],
+ q:[["You want the AI to repeat an explanation. You say…",["Could you explain that again?","Go away.","Who are you?","That is wrong, bye."],0,"Could you explain that again? là câu lịch sự để nhờ giải thích lại."],
+    ["“Recap” means…",["tóm tắt lại","xoá bỏ","dịch sang tiếng Việt","bắt đầu mới"],0,"recap = nhắc lại ngắn gọn những ý chính."]]},
+{id:"t04",g:G1,vi:"Vui mừng, hạnh phúc",en:"Positive feedback",goal:"Phản hồi khi câu trả lời tốt, để AI biết giữ hướng đó và làm tiếp.",
+ p:[["That's exactly what I needed. Thank you!","Đúng thứ tôi cần. Cảm ơn bạn!",""],
+    ["Great job! This makes much more sense now.","Làm tốt lắm! Giờ tôi hiểu hơn nhiều.",""],
+    ["I love this format. Please use it for the rest.","Tôi thích định dạng này. Hãy dùng nó cho phần còn lại.","Khen cụ thể để AI lặp lại đúng kiểu."],
+    ["This works perfectly. Can we move on to the next case?","Cái này chạy hoàn hảo. Mình sang case tiếp theo nhé?",""],
+    ["I'm really happy with this result.","Tôi rất hài lòng với kết quả này.",""]],
+ d:[["me","This works perfectly! The test passed on the first try.","Chạy hoàn hảo! Test đã pass ngay lần đầu."],
+    ["ai","Glad to hear it! Would you like me to add a negative test case too?","Vui vì nghe vậy! Bạn có muốn tôi thêm một test case tiêu cực không?"],
+    ["me","Yes, please. That would be great.","Có, làm ơn. Vậy thì tuyệt."]],
+ q:[["Which feedback helps the AI repeat a good style?",["I love this table format. Please keep using it.","Okay.","Whatever.","Hmm."],0,"Khen cụ thể (định dạng nào, vì sao) giúp AI giữ đúng hướng."],
+    ["“That's exactly what I needed” expresses…",["sự hài lòng","sự lo lắng","lời xin phép","lời từ chối"],0,"Câu này nghĩa là đúng thứ tôi cần: hài lòng."]]},
+{id:"t05",g:G1,vi:"Lo lắng, bực bội",en:"Frustration and confusion",goal:"Nói rõ khi kết quả sai, khi bạn bối rối hoặc bế tắc, mà vẫn giữ giọng bình tĩnh.",
+ p:[["This doesn't work. I get the same error again.","Cái này không chạy. Tôi lại gặp đúng lỗi đó.",""],
+    ["I'm stuck and I don't know what to try next.","Tôi bị kẹt và không biết thử gì tiếp.",""],
+    ["That's not what I asked for. Let me explain again.","Đó không phải điều tôi yêu cầu. Để tôi nói lại.",""],
+    ["I'm a bit confused. Can you break it down step by step?","Tôi hơi rối. Bạn chia nhỏ từng bước được không?",""],
+    ["I'm worried this will break the build. Is it safe to run?","Tôi lo cái này làm hỏng bản build. Chạy có an toàn không?","Hỏi về rủi ro trước khi chạy lệnh lạ."]],
+ d:[["me","I'm stuck. The test fails with “element not found”.","Tôi bị kẹt. Test lỗi “element not found”."],
+    ["ai","No problem. Can you share the locator and the page's HTML?","Không sao. Bạn gửi locator và HTML của trang được không?"],
+    ["me","Sure. I'm a bit confused about why it worked yesterday.","Được. Tôi hơi khó hiểu vì sao hôm qua nó còn chạy."]],
+ q:[["Best way to report a wrong answer:",["That's not what I asked for. I need the steps in a table.","You are useless.","Wrong.","Again!"],0,"Nêu điều sai và điều bạn muốn giúp AI sửa đúng."],
+    ["“I'm stuck” means…",["Tôi bị kẹt","Tôi đang bận","Tôi vui","Tôi đã xong"],0,"stuck = bế tắc, không tiến thêm được."]]},
+{id:"t06",g:G2,vi:"Tại nhà hàng: gọi món chính xác",en:"Ordering exactly what you want",goal:"Như gọi món: nói rõ định dạng, độ dài, số lượng, thứ cần bỏ và thứ cần thêm.",
+ p:[["I'd like a table with three columns: ID, steps, and expected result.","Tôi muốn một bảng ba cột: ID, các bước, kết quả mong đợi.",""],
+    ["Give me five examples, no more.","Cho tôi năm ví dụ, không hơn.",""],
+    ["Please keep it under 100 words.","Làm ơn giữ dưới 100 từ.",""],
+    ["Could you leave out the theory and just show the code?","Bạn bỏ phần lý thuyết và chỉ cho tôi code được không?",""],
+    ["Make it spicier: add a few edge cases.","Làm nó “cay” hơn: thêm vài trường hợp biên.","Nói vui: đòi thêm độ khó."]],
+ d:[["me","I'd like ten test cases for a search box, in a table.","Tôi muốn mười test case cho ô tìm kiếm, dạng bảng."],
+    ["ai","Would you like them grouped by type, such as valid, invalid and boundary?","Bạn có muốn nhóm theo loại, như hợp lệ, không hợp lệ và biên không?"],
+    ["me","Yes, and please add a priority column.","Có, và thêm cột độ ưu tiên."]],
+ q:[["Which prompt controls the output best?",["Give me test cases.","Give me 10 test cases in a table, under 150 words.","Test cases please maybe","I want many things"],1,"Nêu số lượng, định dạng và giới hạn độ dài thì kết quả sát ý hơn."],
+    ["“Leave out the theory” means…",["bỏ phần lý thuyết","thêm lý thuyết","để lý thuyết ở cuối","dịch lý thuyết"],0,"leave out = bỏ ra, không đưa vào."]]},
+{id:"t07",g:G2,vi:"Tại hiệu thuốc: mô tả triệu chứng lỗi",en:"Describing symptoms of a bug",goal:"Như nói triệu chứng với dược sĩ: mô tả lỗi rõ ràng, có thời điểm, môi trường và tần suất.",
+ p:[["The app crashes every time I tap the Pay button.","Ứng dụng bị đóng mỗi lần tôi bấm nút Thanh toán.",""],
+    ["It started after the latest update.","Nó bắt đầu sau lần cập nhật mới nhất.","Mốc thời gian giúp thu hẹp nguyên nhân."],
+    ["It only happens on Android 13, not on iOS.","Nó chỉ xảy ra trên Android 13, không xảy ra trên iOS.",""],
+    ["The issue is intermittent. It happens about one in five times.","Lỗi không ổn định. Khoảng năm lần xảy ra một lần.","intermittent = lúc có lúc không."],
+    ["I get this error message: “Connection timed out”.","Tôi nhận thông báo lỗi: “Connection timed out”.",""]],
+ d:[["me","The login page freezes after I enter the password.","Trang đăng nhập bị đơ sau khi tôi nhập mật khẩu."],
+    ["ai","When did it start, and does it happen on every browser?","Nó bắt đầu từ khi nào, và có xảy ra trên mọi trình duyệt không?"],
+    ["me","Since yesterday, and only in Chrome version 120.","Từ hôm qua, và chỉ trên Chrome bản 120."]],
+ q:[["Which description is the most helpful?",["It's broken.","The app crashes on Android 13 when I tap Pay, since the last update.","Please fix my app.","Nothing works at all."],1,"Có thiết bị, hành động, thời điểm thì AI mới chẩn đoán được."],
+    ["“Intermittent” means…",["lúc có lúc không","luôn luôn","không bao giờ","rất nhanh"],0,"intermittent: xảy ra không đều, không ổn định."]]},
+{id:"t08",g:G2,vi:"Tại ngân hàng: số liệu & dữ liệu nhạy cảm",en:"Numbers and sensitive data",goal:"Nhờ AI tính toán, kiểm tra số liệu, và biết cách che dữ liệu thật trước khi gửi.",
+ p:[["Please double-check these calculations.","Làm ơn kiểm tra lại các phép tính này.","AI có thể sai số học: hãy tự kiểm."],
+    ["I'll replace real names and account numbers with fake ones.","Tôi sẽ thay tên và số tài khoản thật bằng dữ liệu giả.",""],
+    ["Generate 20 fake customer records for testing.","Tạo 20 hồ sơ khách hàng giả để test.",""],
+    ["Is it safe to share this log file with you?","Chia sẻ file log này với bạn có an toàn không?","Hỏi trước khi dán log có dữ liệu thật."],
+    ["What is 15% of 2,400, rounded to the nearest whole number?","15% của 2.400 là bao nhiêu, làm tròn đến số nguyên?",""]],
+ d:[["me","Generate ten fake accounts with a balance between 100 and 5,000.","Tạo mười tài khoản giả có số dư từ 100 đến 5.000."],
+    ["ai","Done. All names and numbers are made up. Do you need a CSV file?","Xong. Mọi tên và số đều bịa ra. Bạn có cần file CSV không?"],
+    ["me","Yes, with columns for ID, name and balance.","Có, với các cột ID, tên và số dư."]],
+ q:[["Before pasting a log into an AI chat, you should…",["remove real passwords and customer data","paste everything as it is","add your bank number","send it twice"],0,"Luôn xoá mật khẩu, token và dữ liệu khách thật trước khi gửi."],
+    ["“Fake data” means…",["dữ liệu giả","dữ liệu thật","dữ liệu cũ","dữ liệu lớn"],0,"fake = giả, dùng để test thay cho dữ liệu thật."]]},
+{id:"t09",g:G2,vi:"Tại bưu điện: gửi đi & xuất kết quả",en:"Delivering the output",goal:"Chọn định dạng đầu ra để dùng ngay: bảng, CSV, JSON, Markdown, email.",
+ p:[["Please format the answer as JSON.","Làm ơn trả lời dưới dạng JSON.",""],
+    ["Can you export this as a CSV file?","Bạn xuất cái này thành file CSV được không?",""],
+    ["Put the result in a Markdown table so I can paste it into Jira.","Đưa kết quả vào bảng Markdown để tôi dán vào Jira.",""],
+    ["Send me only the code, without any explanation.","Chỉ gửi tôi phần code, không giải thích.",""],
+    ["Could you split the answer into short sections with headings?","Bạn chia câu trả lời thành các mục ngắn có tiêu đề được không?",""]],
+ d:[["me","Turn these test steps into a numbered list.","Chuyển các bước test này thành danh sách đánh số."],
+    ["ai","Here you go. Would you like it as plain text or Markdown?","Của bạn đây. Bạn muốn văn bản thường hay Markdown?"],
+    ["me","Markdown, please. I'll paste it into our wiki.","Markdown nhé. Tôi sẽ dán vào wiki."]],
+ q:[["You need to paste results into a spreadsheet. Ask for…",["a CSV file","a poem","a long story","a joke"],0,"CSV mở trực tiếp được trong bảng tính."],
+    ["“Without any explanation” means…",["không giải thích gì","giải thích dài","giải thích bằng tiếng Việt","giải thích hai lần"],0,"without = không có."]]},
+{id:"t10",g:G2,vi:"Tại nhà ga: lộ trình & từng bước",en:"Roadmaps and step-by-step directions",goal:"Hỏi đường đi: lộ trình học, quy trình cài đặt, hướng dẫn từng bước.",
+ p:[["Give me a step-by-step guide to set up Selenium.","Hướng dẫn tôi từng bước cài đặt Selenium.",""],
+    ["What should I learn first, and what comes next?","Tôi nên học gì trước và tiếp theo là gì?",""],
+    ["How long will it take to learn this?","Học cái này mất bao lâu?",""],
+    ["Where do I start if I have only 30 minutes a day?","Tôi bắt đầu từ đâu nếu mỗi ngày chỉ có 30 phút?",""],
+    ["Which step should I do before running the tests?","Tôi nên làm bước nào trước khi chạy test?",""]],
+ d:[["me","I want to learn API testing. Where should I start?","Tôi muốn học test API. Bắt đầu từ đâu?"],
+    ["ai","Start with HTTP basics, then try Postman. How much time can you study each week?","Bắt đầu với kiến thức HTTP cơ bản, rồi thử Postman. Mỗi tuần bạn học được bao nhiêu thời gian?"],
+    ["me","About five hours. Please make a four-week plan.","Khoảng năm giờ. Làm ơn lập kế hoạch bốn tuần."]],
+ q:[["Which prompt gives the best learning plan?",["Teach me everything.","Make a 4-week plan for API testing, 5 hours a week.","API","Plan"],1,"Nêu thời gian, chủ đề và thời hạn để có kế hoạch thực tế."],
+    ["“Step by step” means…",["từng bước một","rất nhanh","một lần duy nhất","bước chân"],0,"step by step = lần lượt từng bước."]]},
+{id:"t11",g:G2,vi:"Tại rạp chiếu phim: chọn & đề xuất",en:"Asking for recommendations",goal:"Nhờ AI đề xuất công cụ, sách, hướng đi, kèm lý do để bạn tự chọn.",
+ p:[["Can you recommend a good tool for API testing?","Bạn gợi ý một công cụ test API tốt được không?",""],
+    ["Give me three options and the pros and cons of each.","Cho tôi ba lựa chọn và ưu nhược điểm của từng cái.",""],
+    ["Which one would you choose for a beginner, and why?","Bạn chọn cái nào cho người mới và vì sao?",""],
+    ["Is there a free alternative?","Có lựa chọn miễn phí nào thay thế không?",""],
+    ["What are the best resources to prepare for ISTQB?","Tài liệu nào tốt nhất để ôn ISTQB?","Nhớ kiểm tra lại nguồn, AI có thể bịa."]],
+ d:[["me","Can you recommend a book for learning test design?","Bạn gợi ý một cuốn sách học thiết kế test được không?"],
+    ["ai","Sure. Do you prefer a short practical guide or a detailed reference?","Được. Bạn thích sách thực hành ngắn hay tài liệu tham khảo chi tiết?"],
+    ["me","A short practical one, please.","Cuốn thực hành ngắn nhé."]],
+ q:[["To get a recommendation you can trust, ask the AI to…",["explain the pros and cons","answer in one word","choose randomly","never explain"],0,"Có ưu nhược điểm thì bạn mới tự đánh giá được."],
+    ["“Alternative” means…",["phương án thay thế","phương án cuối","phương án sai","phương án đắt"],0,"alternative = lựa chọn khác để thay thế."]]},
+{id:"t12",g:G2,vi:"Tại hiệu ảnh: ảnh chụp màn hình",en:"Working with screenshots and images",goal:"Gửi ảnh chụp lỗi và nhờ AI mô tả, so sánh giao diện.",
+ p:[["I'm attaching a screenshot of the error.","Tôi đính kèm ảnh chụp màn hình lỗi.",""],
+    ["What do you see in this image?","Bạn thấy gì trong ảnh này?",""],
+    ["Compare these two screenshots and list the differences.","So sánh hai ảnh chụp này và liệt kê điểm khác nhau.","Dùng để kiểm tra giao diện (UI)."],
+    ["Is the button text cut off on the small screen?","Chữ trên nút có bị cắt ở màn hình nhỏ không?",""],
+    ["I've hidden the personal information in the picture.","Tôi đã che thông tin cá nhân trong ảnh.",""]],
+ d:[["me","I'm attaching two screenshots. Please list the differences.","Tôi đính kèm hai ảnh. Hãy liệt kê điểm khác nhau."],
+    ["ai","The second one has a different button colour and the logo is missing.","Ảnh thứ hai có màu nút khác và thiếu logo."],
+    ["me","Thanks. Could you write that as a bug report?","Cảm ơn. Bạn viết thành bug report được không?"]],
+ q:[["Before uploading a screenshot, you should…",["hide personal or secret information","add more passwords","make it blurry on purpose","delete the error"],0,"Che tên, email, token trong ảnh trước khi gửi."],
+    ["“Cut off” means…",["bị cắt mất","bị tô màu","bị phóng to","bị lặp"],0,"cut off = bị cắt, không hiển thị đủ."]]},
+{id:"t13",g:G2,vi:"Tại bệnh viện: chẩn đoán nguyên nhân",en:"Diagnosing the root cause",goal:"Nhờ AI phân tích nguyên nhân gốc, đưa giả thuyết và cách kiểm chứng từng giả thuyết.",
+ p:[["What could be the root cause of this failure?","Nguyên nhân gốc của lỗi này có thể là gì?",""],
+    ["List the most likely causes, from most to least probable.","Liệt kê các nguyên nhân khả dĩ nhất, từ cao đến thấp.",""],
+    ["How can I confirm each possibility?","Làm sao để tôi xác nhận từng khả năng?",""],
+    ["Here is the stack trace. Please explain it in plain English.","Đây là stack trace. Hãy giải thích bằng tiếng Anh đơn giản.",""],
+    ["Is this a bug in the code or a problem with the test data?","Đây là lỗi trong code hay vấn đề ở dữ liệu test?",""]],
+ d:[["me","The test is flaky. It passes on my laptop but fails on the server.","Test không ổn định. Nó pass trên laptop nhưng fail trên server."],
+    ["ai","Possible causes are timing issues, different environments, or shared data. Can you share the error log?","Nguyên nhân có thể là vấn đề thời gian, môi trường khác nhau, hoặc dữ liệu dùng chung. Bạn gửi log lỗi được không?"],
+    ["me","Sure. How can I check the timing issue first?","Được. Làm sao tôi kiểm tra vấn đề thời gian trước?"]],
+ q:[["A “flaky” test is one that…",["passes and fails inconsistently","always fails","is too fast","has no steps"],0,"flaky = lúc pass lúc fail dù code không đổi."],
+    ["“Root cause” means…",["nguyên nhân gốc","nguyên nhân phụ","kết quả","giải pháp"],0,"root cause = nguyên nhân sâu xa gây ra lỗi."]]},
+{id:"t14",g:G2,vi:"Đi tham quan: khám phá chủ đề mới",en:"Exploring a new topic",goal:"Nhờ AI giải thích khái niệm mới từ đơn giản đến sâu, kèm ví dụ gần gũi.",
+ p:[["Explain regression testing as if I were a beginner.","Giải thích kiểm thử hồi quy như thể tôi là người mới.",""],
+    ["Can you give me a real-life analogy?","Bạn cho tôi một phép so sánh đời thường được không?",""],
+    ["What is the difference between a bug and a defect?","Khác nhau giữa bug và defect là gì?",""],
+    ["Now explain it again at a more advanced level.","Giờ giải thích lại ở mức nâng cao hơn.",""],
+    ["Quiz me on what I just learned.","Hãy hỏi kiểm tra tôi về điều vừa học.","Cách học chủ động hiệu quả."]],
+ d:[["me","Explain smoke testing in simple words.","Giải thích smoke testing bằng từ đơn giản."],
+    ["ai","It is a quick check to see if the main functions work before deeper testing.","Đó là kiểm tra nhanh xem các chức năng chính có chạy không trước khi test sâu hơn."],
+    ["me","Great. Can you quiz me with three questions?","Tuyệt. Bạn hỏi tôi ba câu được không?"]],
+ q:[["“Explain it as if I were a beginner” asks for…",["a simple explanation","a very technical one","a short joke","no answer"],0,"as if I were a beginner = như thể tôi là người mới."],
+    ["Which sentence makes you practise actively?",["Quiz me on this topic.","Tell me more.","Skip it.","Never mind."],0,"Quiz me = hãy hỏi kiểm tra tôi."]]},
+{id:"t15",g:G2,vi:"Đi mua sắm: so sánh & lựa chọn",en:"Comparing options",goal:"Nhờ AI so sánh hai công cụ hoặc hai cách làm theo tiêu chí rõ ràng.",
+ p:[["Compare Selenium and Playwright in a table.","So sánh Selenium và Playwright trong một bảng.",""],
+    ["Compare them by speed, cost and learning curve.","So sánh theo tốc độ, chi phí và độ khó khi học.","Nêu tiêu chí để so sánh có ích."],
+    ["Which one is better for a small team?","Cái nào tốt hơn cho nhóm nhỏ?",""],
+    ["Is it worth paying for the premium version?","Có đáng trả tiền cho bản cao cấp không?",""],
+    ["What would you pick for my situation, and why?","Với hoàn cảnh của tôi thì bạn chọn cái nào, vì sao?",""]],
+ d:[["me","Compare Postman and REST Assured for a beginner.","So sánh Postman và REST Assured cho người mới."],
+    ["ai","Postman is easier to start with. REST Assured is better if you already know Java. Which language do you use?","Postman dễ bắt đầu hơn. REST Assured tốt hơn nếu bạn đã biết Java. Bạn dùng ngôn ngữ nào?"],
+    ["me","I'm learning Java now, so maybe the second one.","Tôi đang học Java, nên có lẽ cái thứ hai."]],
+ q:[["A good comparison prompt includes…",["clear criteria such as cost and speed","only the word “better”","no tools","a random number"],0,"Tiêu chí rõ ràng giúp bảng so sánh có giá trị."],
+    ["“Learning curve” means…",["mức độ khó khi học","đường cong vẽ","tốc độ internet","giá tiền"],0,"learning curve = độ khó/thời gian cần để thành thạo."]]},
+{id:"t16",g:G1,vi:"Nói về sở thích & phong cách",en:"Preferences and style",goal:"Nói rõ sở thích về giọng văn, mức chi tiết và cách trình bày để AI nhớ cho cả cuộc trò chuyện.",
+ p:[["I prefer short answers with examples.","Tôi thích câu trả lời ngắn có ví dụ.",""],
+    ["Please use simple English. I'm still learning.","Làm ơn dùng tiếng Anh đơn giản. Tôi vẫn đang học.","Rất hữu ích để luyện tiếng Anh với AI."],
+    ["I like it when you explain with analogies.","Tôi thích khi bạn giải thích bằng phép so sánh.",""],
+    ["Could you stay in this style for the whole conversation?","Bạn giữ phong cách này suốt cuộc trò chuyện được không?",""],
+    ["I'm not a fan of long paragraphs.","Tôi không thích những đoạn văn dài.",""]],
+ d:[["me","I prefer bullet points, not long paragraphs.","Tôi thích gạch đầu dòng, không thích đoạn dài."],
+    ["ai","Understood. I'll use bullet points from now on.","Đã rõ. Từ giờ tôi sẽ dùng gạch đầu dòng."],
+    ["me","Thanks. Please keep that style for the whole chat.","Cảm ơn. Hãy giữ phong cách đó cả cuộc trò chuyện."]],
+ q:[["“I'm not a fan of long paragraphs” means…",["I don't like long paragraphs","I love long paragraphs","I am a fan","I can't read"],0,"not a fan of = không thích."],
+    ["To keep a style for the whole chat, say…",["Please stay in this style from now on.","Bye.","Maybe.","What time is it?"],0,"from now on = từ bây giờ trở đi."]]},
+{id:"t17",g:G2,vi:"Đề nghị & xin phép lịch sự",en:"Polite requests",goal:"Dùng Could you / Would you mind / Is it okay if để đề nghị lịch sự và xin xác nhận trước khi AI làm việc lớn.",
+ p:[["Could you review my test cases, please?","Bạn xem lại các test case của tôi được không?",""],
+    ["Would you mind making it a bit shorter?","Bạn có phiền làm nó ngắn hơn một chút không?",""],
+    ["Is it okay if I ask a few follow-up questions?","Tôi hỏi thêm vài câu nối tiếp có được không?",""],
+    ["May I paste a long document? Tell me if it is too long.","Tôi dán một tài liệu dài được không? Hãy báo nếu quá dài.",""],
+    ["Before you start, please ask me if anything is unclear.","Trước khi bắt đầu, nếu có gì chưa rõ hãy hỏi tôi.","Mẹo: bắt AI hỏi lại để bớt đoán mò."]],
+ d:[["me","Would you mind reviewing my bug report?","Bạn có phiền xem lại bug report của tôi không?"],
+    ["ai","Not at all. Please paste it here.","Không hề. Bạn dán nó vào đây."],
+    ["me","Thanks. Please be honest, I want to improve.","Cảm ơn. Hãy nói thẳng, tôi muốn tiến bộ."]],
+ q:[["Which request is the most polite?",["Could you check this, please?","Check this.","You must check this.","Hey, check!"],0,"Could you … please là cách nhờ lịch sự phổ biến."],
+    ["To reply “Yes, I will” to “Would you mind…?”, you actually say…",["No, not at all.","Yes, I mind.","Never.","Maybe not."],0,"Với Would you mind, trả lời “Not at all” nghĩa là đồng ý."]]},
+{id:"t18",g:G3,vi:"Giao tiếp công sở",en:"Workplace tasks",goal:"Nhờ AI hỗ trợ công việc hằng ngày: ghi chú họp, báo cáo tiến độ, viết ticket.",
+ p:[["Turn these meeting notes into action items with owners.","Biến ghi chú cuộc họp này thành đầu việc có người phụ trách.",""],
+    ["Write a short daily status update for my team.","Viết cập nhật tiến độ ngắn mỗi ngày cho nhóm tôi.",""],
+    ["Create a Jira ticket description from this bug report.","Tạo mô tả ticket Jira từ bug report này.",""],
+    ["Check my message for spelling and grammar mistakes.","Kiểm tra lỗi chính tả và ngữ pháp trong tin nhắn của tôi.",""],
+    ["Make this sound less direct. I'm writing to my manager.","Làm câu này bớt thẳng. Tôi đang viết cho quản lý.",""]],
+ d:[["me","Please write a status update. Today I finished 12 test cases and found 2 bugs.","Hãy viết cập nhật tiến độ. Hôm nay tôi hoàn thành 12 test case và tìm thấy 2 lỗi."],
+    ["ai","Here is a short version: “Today I completed 12 test cases and reported 2 bugs. Next, I will test the payment flow.”","Bản ngắn: “Hôm nay tôi hoàn thành 12 test case và báo 2 lỗi. Tiếp theo tôi sẽ test luồng thanh toán.”"],
+    ["me","Good. Please add the blockers section.","Tốt. Thêm mục vướng mắc."]],
+ q:[["“Action items” are…",["tasks to be done after a meeting","film scenes","bug reports","passwords"],0,"action items = các việc cần làm sau họp."],
+    ["“Blocker” means…",["thứ cản trở công việc","người quản lý","bản build","công cụ test"],0,"blocker = vấn đề chặn tiến độ."]]},
+{id:"t19",g:G3,vi:"Phỏng vấn xin việc",en:"Job interview practice",goal:"Cho AI đóng vai nhà tuyển dụng để luyện hỏi đáp và nhờ góp ý câu trả lời. Có thêm 23 câu hỏi phỏng vấn QA thường gặp, kèm mẫu trả lời bằng tiếng Anh.",
+ p:[["Act as an interviewer for a QA engineer position.","Hãy đóng vai người phỏng vấn cho vị trí kỹ sư QA.",""],
+    ["Ask me one question at a time and wait for my answer.","Hỏi tôi từng câu một và đợi tôi trả lời.",""],
+    ["Give me feedback on my answer and suggest a better version.","Nhận xét câu trả lời của tôi và gợi ý bản tốt hơn.",""],
+    ["How should I answer “Tell me about yourself”?","Tôi nên trả lời “Hãy giới thiệu về bạn” thế nào?",""],
+    ["What are the most common questions for a junior tester?","Những câu hỏi phổ biến nhất cho tester mới vào nghề là gì?",""]],
+ d:[["me","Act as an interviewer. Ask me about my experience with test automation.","Hãy đóng vai người phỏng vấn. Hỏi tôi về kinh nghiệm test tự động."],
+    ["ai","Sure. Can you describe a project where you used automation testing?","Được. Bạn mô tả một dự án mà bạn từng dùng kiểm thử tự động được không?"],
+    ["me","I automated the login flow with Selenium and Java.","Tôi đã tự động hoá luồng đăng nhập bằng Selenium và Java."]],
+ q:[["To practise one question at a time, say…",["Ask me one question at a time.","Ask everything now.","Do not ask.","Answer yourself."],0,"one at a time = từng cái một."],
+    ["“Tell me about yourself” is a…",["common interview question","bug report","test tool","command line"],0,"Đây là câu mở đầu quen thuộc trong phỏng vấn."],
+    ["“Residual risk” means the risk that…",["remains after testing is done","is found before the project","only the PM has","never happens"],0,"residual risk = rủi ro còn lại sau khi đã test, cần báo minh bạch để PM quyết định release."],
+    ["Your spec is unclear. A senior QA should…",["ask specific questions and record the decision","guess the expected result","skip the feature","wait until release"],0,"Không tự suy đoán: chủ động hỏi, đưa scenario cụ thể và ghi lại quyết định."]]},
+{id:"t20",g:G3,vi:"Tiếng Anh văn phòng",en:"Office English",goal:"Soạn email nội bộ, hẹn lịch, nhắc việc và phản hồi đồng nghiệp rõ ràng.",
+ p:[["Write an email to reschedule tomorrow's meeting.","Viết email dời cuộc họp ngày mai.",""],
+    ["Suggest three possible time slots next week.","Đề xuất ba khung giờ khả dĩ vào tuần sau.",""],
+    ["Write a polite reminder about the overdue report.","Viết lời nhắc lịch sự về báo cáo bị trễ.",""],
+    ["Reply to this email and say that I need one more day.","Trả lời email này và nói rằng tôi cần thêm một ngày.",""],
+    ["Translate this message into natural English, not word by word.","Dịch tin nhắn này sang tiếng Anh tự nhiên, không dịch từng chữ.",""]],
+ d:[["me","I need to postpone our meeting to Thursday. Please write the email.","Tôi cần dời cuộc họp sang thứ Năm. Hãy viết email."],
+    ["ai","Subject: Meeting moved to Thursday. Hi team, I'd like to move our meeting to Thursday at 10 a.m. Does that work for everyone?","Tiêu đề: Họp dời sang thứ Năm. Chào cả nhóm, tôi muốn dời họp sang thứ Năm lúc 10 giờ. Mọi người có tiện không?"],
+    ["me","Perfect. Please make it a little shorter.","Hoàn hảo. Hãy làm ngắn hơn một chút."]],
+ q:[["“Postpone” means…",["hoãn sang lúc khác","huỷ hẳn","bắt đầu sớm","kết thúc"],0,"postpone = dời lại sang thời điểm sau."],
+    ["“Overdue” means…",["quá hạn","đúng giờ","sớm","đã gửi"],0,"overdue = quá hạn chưa hoàn thành."]]},
+{id:"t21",g:G3,vi:"Giao tiếp du lịch: kế hoạch & lịch trình",en:"Planning a trip and a schedule",goal:"Nhờ AI lập lịch trình rõ ràng: chuyến đi, 30 ngày học, hoặc sprint test.",
+ p:[["Plan a three-day itinerary for Da Nang on a small budget.","Lập lịch trình ba ngày ở Đà Nẵng với ngân sách nhỏ.","Luyện cả câu hỏi du lịch thật."],
+    ["Make a 30-day study plan with one task per day.","Lập kế hoạch học 30 ngày, mỗi ngày một việc.",""],
+    ["Add one rest day every week.","Thêm một ngày nghỉ mỗi tuần.",""],
+    ["I'm travelling with two friends. What should I book in advance?","Tôi đi cùng hai người bạn. Tôi nên đặt trước những gì?",""],
+    ["Remind me what to pack for a business trip.","Nhắc tôi cần mang gì cho chuyến công tác.",""]],
+ d:[["me","I have two weeks to prepare for the exam. Can you make a plan?","Tôi có hai tuần để chuẩn bị thi. Bạn lập kế hoạch giúp được không?"],
+    ["ai","Sure. How many hours can you study each day?","Được. Mỗi ngày bạn học được mấy giờ?"],
+    ["me","About one hour, and I'm free on weekends.","Khoảng một giờ, và cuối tuần tôi rảnh."]],
+ q:[["“Itinerary” means…",["lịch trình chuyến đi","hộ chiếu","vé máy bay","khách sạn"],0,"itinerary = kế hoạch chi tiết các điểm đến và thời gian."],
+    ["“Book in advance” means…",["đặt trước","đặt muộn","huỷ","đổi"],0,"in advance = trước một thời gian."]]}
+];
+
+/* Câu hỏi phỏng vấn QA: [nhóm, số, câu hỏi EN, câu hỏi VI, mẫu trả lời EN, ý chính VI[]] */
+const IV=[
+["I. Quy trình & yêu cầu",1,"How do you handle frequent requirement changes?","Xử lý khi spec thay đổi nhiều",
+ "First, I confirm exactly what changed with the BA or PM. Then I run an impact analysis to find the directly and indirectly affected features, update the test cases, and re-estimate the regression scope. If the change affects the schedule, I discuss resources and timeline with the PM, and I keep everyone informed.",
+ ["Xác nhận chính xác nội dung thay đổi với BA/PM/khách hàng","Impact Analysis: chức năng bị ảnh hưởng trực tiếp và gián tiếp","Review test case: sửa, bổ sung hoặc loại bỏ","Đánh giá ảnh hưởng đến regression test và tiến độ","Trao đổi với PM về resource và timeline nếu thay đổi lớn","Cập nhật tài liệu, thông báo cho người liên quan","Điểm nhấn: kiểm tra cả chức năng liên quan để tránh regression bug"]],
+["I. Quy trình & yêu cầu",2,"How do you handle unclear requirements?","Làm việc khi spec không rõ ràng",
+ "I never guess the expected result. I list the unclear points, prepare specific questions, and give the BA realistic scenarios to confirm the expected behavior. For example, if the spec says a user cannot log in after a wrong password, I ask how many attempts lock the account and for how long. Then I record the decision so nobody misunderstands it later.",
+ ["Đọc, phân tích requirement hiện có","Xác định điểm thiếu logic hoặc nhiều cách hiểu","Chuẩn bị câu hỏi cụ thể cho BA/PO/Developer","Đưa scenario thực tế để BA xác nhận expected behavior","Ghi lại quyết định đã thống nhất","Ví dụ đăng nhập sai password: sai mấy lần thì khóa? Khóa bao lâu? Có thông báo lỗi cụ thể không? Có phân biệt tài khoản không tồn tại và sai password không?","Quan điểm Senior: không tự suy đoán expected result, chủ động làm rõ trước khi test"]],
+["I. Quy trình & yêu cầu",3,"How do you approach a new business domain?","Cách tiếp cận domain mới",
+ "I follow five steps. I start with the business goals and the users, then research the terms and rules of the domain. Next I study the system, such as architecture, database and APIs. I also ask the BA and developers questions. Finally I draw mind maps and flows and write test scenarios to check my understanding. In banking, for example, I would learn about login, transfers, balances and transaction fees.",
+ ["Business understanding: nghiệp vụ, mục tiêu sản phẩm, người dùng","Domain research: thuật ngữ, quy trình, quy định liên quan","System analysis: architecture, database, API, luồng xử lý","Knowledge sharing: trao đổi với BA, Dev, người có kinh nghiệm","Testing practice: mind map, flow nghiệp vụ, test scenario","Ví dụ Banking: đăng nhập, chuyển tiền, số dư, lịch sử giao dịch, phí, bảo mật"]],
+["II. Web testing",4,"How do you distinguish server-side and client-side defects?","Phân biệt lỗi Server và Client",
+ "I open DevTools and check the console for JavaScript errors, then the network tab for the request, payload, response and status code. If I click Login and no request is sent, it is probably a client bug. If the payload is correct but the server returns a 500, it is probably a server bug. If the response is correct but the screen is wrong, it is a client bug again. A status code alone is not enough, so I also check logs and the expected behavior.",
+ ["Console: lỗi JavaScript","Network: request/response, payload, status code","Client-side: lỗi ở browser (JS, HTML, CSS, UI logic), công cụ DevTools","Server-side: lỗi ở backend (business logic, database, API), công cụ API tool và server log","Bấm Login mà không có request gửi đi: có thể lỗi client","Payload đúng nhưng server trả 500: có thể lỗi server","Server trả đúng nhưng UI hiển thị sai: có thể lỗi client","Lưu ý: status code không đủ để kết luận, cần xem request, response, log"]],
+["II. Web testing",5,"Which operating systems have you tested?","Các OS đã từng test",
+ "I have tested on Windows 10 and 11, macOS, Android and iOS. Besides the OS, I also care about the browser, the OS version, the screen resolution and the device configuration. For web, I focus on the OS and browser combinations in the product's support scope.",
+ ["Trả lời dựa trên kinh nghiệm thực tế","Windows 10/11, macOS, Android, iOS, Linux (nếu dự án hỗ trợ)","Quan tâm thêm: browser (Chrome, Firefox, Safari, Edge), OS version, độ phân giải, cấu hình thiết bị","Ưu tiên OS và browser nằm trong phạm vi hỗ trợ của sản phẩm"]],
+["III. API testing",6,"What are the main parts of an API you check when testing?","Các thành phần chính của API cần quan tâm khi test",
+ "I check the endpoint, the HTTP method, the headers, the path and query parameters, and the request body. In the response I check the status code, the body, the headers and the response time. I also test security, such as authentication and authorization, and I cover positive and negative cases, boundary values, missing fields, invalid data types and duplicate requests.",
+ ["Endpoint, HTTP method (GET, POST, PUT, PATCH, DELETE)","Header (Authorization, Content-Type, Accept), path parameter, query parameter (filter, sort, pagination), request body","Response: status code, body (data, message, error code), header, response time","Security: authentication, authorization, validation","Các trường hợp: positive, negative, boundary value, thiếu field bắt buộc, sai kiểu dữ liệu, request trùng lặp, phân quyền, tính nhất quán dữ liệu"]],
+["III. API testing",7,"What are common mistakes when passing parameters in the header?","Lỗi thường gặp khi truyền parameter vào Header",
+ "Common mistakes are a missing required header, a wrong header name, a wrong Content-Type, and an invalid or expired token. Sometimes the Authorization scheme is wrong, for example the word Bearer is missing. To find the real cause, I check the actual request in Postman or Charles Proxy.",
+ ["Thiếu header bắt buộc; sai tên header","Sai format hoặc datatype; sai Content-Type","Token không hợp lệ hoặc hết hạn; thiếu Bearer trong Authorization","Header bị trùng hoặc conflict; sai encoding","Header quá dài vượt giới hạn server/proxy; sai format custom header","Kiểm tra request thực tế bằng Postman hoặc Charles Proxy"]],
+["III. API testing",8,"For security, should parameters go in the header or the body?","Bảo mật: parameter nên truyền vào Header hay Body?",
+ "I cannot say the header is always safer than the body. An access token usually goes in the Authorization header, and a password goes in the request body over HTTPS. I never put passwords or tokens in the URL, because URLs appear in browser history and logs. Security depends on HTTPS, authentication, authorization, validation and handling sensitive data well, not only on where the parameter is placed.",
+ ["Access token: Authorization header","API key: header hoặc cơ chế bảo mật theo thiết kế","Username/password khi đăng nhập: HTTPS request body","Dữ liệu tạo mới/cập nhật: request body; filter, pagination: query parameter; resource ID: path parameter","Bắt buộc HTTPS; không đưa password/token lên URL query string","Không log token, password; Body không tự động được mã hóa; backend phải validate và authorize mọi request","Câu chốt: lựa chọn phụ thuộc mục đích dữ liệu và API design, bảo mật không chỉ nằm ở vị trí truyền parameter"]],
+["IV. Mobile testing",9,"What are the differences between web and mobile behavior?","Behavior khác nhau giữa Web và Mobile",
+ "On web, I think about browser compatibility, responsive layout and page refresh. On mobile, I think about device compatibility, screen size, orientation, the app lifecycle and interruptions such as calls and notifications. A user can switch apps, lock the screen, lose the network or kill the app, so I check that the app keeps the correct state and data after each of these situations.",
+ ["Web: browser compatibility, responsive layout, refresh page, cookies/session, keyboard browser, browser permission","Mobile: device compatibility, screen size và orientation, app lifecycle (resume/relaunch), local storage, native keyboard, OS permission, Wi-Fi/4G/5G/offline, bị cuộc gọi hoặc notification ngắt","Tình huống mobile: chuyển app khác, khóa màn hình, nhận cuộc gọi, đóng app, mất mạng","QC kiểm tra app có giữ đúng trạng thái và dữ liệu sau các tình huống này không"]],
+["IV. Mobile testing",10,"What are typical mobile defects?","Các lỗi đặc trưng của Mobile",
+ "I look at six groups: device compatibility, app lifecycle, network, permissions, performance and hardware integration. For example, the app may crash when it goes to the background, lose data when it is killed, send a request twice after a network switch, or drain the battery.",
+ ["Device compatibility: crash trên một số thiết bị, UI vỡ, không tương thích OS version","Application lifecycle: crash khi background/foreground, mất dữ liệu khi bị kill, không restore trạng thái","Network: mất mạng khi đang giao dịch, chuyển Wi-Fi sang mobile data, mạng chậm, request gửi lại nhiều lần","Permission: camera, location, notification, photo library","Performance: launch chậm, lag, memory leak, hao pin bất thường","Hardware: camera, GPS, Bluetooth, microphone, biometric"]],
+["IV. Mobile testing",11,"What scope information do you confirm when you receive a mobile project?","Thông tin về Scope cần xác nhận khi nhận dự án Mobile",
+ "I confirm the platform, the supported OS versions, the device list and the screen sizes. I also confirm whether the app is native, hybrid or cross-platform, which features and integrations are in scope, the network and permission needs, localization, performance targets and security requirements. Most importantly, I make in-scope and out-of-scope clear to avoid extra work later.",
+ ["Platform (Android, iOS hay cả hai); OS version tối thiểu và được hỗ trợ","Danh sách thiết bị; độ phân giải, tablet hay smartphone","Loại app: native, hybrid hay cross-platform","Chức năng trong scope; tích hợp API, SDK, dịch vụ bên thứ ba","Network (Wi-Fi, 4G/5G, offline); permission (camera, GPS, notification)","Localization (ngôn ngữ, timezone, format); performance (response time, launch time); security","Release: build version, môi trường triển khai","Xác nhận rõ In-scope và Out-of-scope"]],
+["IV. Mobile testing",12,"How do you define the test scope when a framework or library is updated?","Xác định scope khi update Framework/Library",
+ "I do an impact analysis. I read the release notes and the breaking changes, find which modules use the library, and discuss the code changes with the developers. Then I build a regression scope and test the high-risk functions first. I do not retest the whole system, but I also do not test only the module that uses the library directly.",
+ ["Xác định library được update, version cũ/mới","Đọc release notes, changelog, breaking changes","Xác định module/function đang dùng library","Trao đổi với Developer về thay đổi trong code/API","Đánh giá chức năng có khả năng bị ảnh hưởng; xây dựng regression test scope","Ưu tiên chức năng risk cao; kiểm tra thêm compatibility trên OS/device liên quan","Ví dụ update Android SDK: permission, background execution, notification, storage, camera/GPS","Quan điểm Senior: không test lại toàn bộ, nhưng cũng không chỉ test module trực tiếp, cần đánh giá risk và dependency"]],
+["V. Teamwork",13,"What is the largest team you have worked in?","Team size lớn nhất",
+ "I worked in a team of about ten people, including QCs, developers, a BA and a PM. My role was senior QC. I assigned tasks, reviewed test cases, tracked testing progress, supported members and coordinated with other roles to keep the release quality.",
+ ["Đây là câu hỏi kinh nghiệm thực tế, không chỉ nói số lượng mà nói rõ vai trò","Cấu trúc: team X thành viên (X QC, X Dev, X BA, X PM), vai trò của tôi là Senior QC","Phụ trách: phân chia task, review test case, theo dõi progress, support member, phối hợp các bên","Nếu từng lead: nói số QC quản lý trực tiếp, số thành viên phối hợp, phạm vi trách nhiệm"]],
+["V. Teamwork",14,"What activities do you run to bond the team?","Hoạt động gắn kết member",
+ "I run daily meetings, weekly knowledge sharing, pair testing between seniors and juniors, and retrospectives. I also recognize good work. I encourage members to share problems early, so nobody is afraid of making mistakes.",
+ ["Daily meeting: cập nhật công việc và khó khăn","Weekly sharing: chia sẻ kiến thức","Pair testing giữa Senior và Junior; cross-training giữa các module","Retrospective: đánh giá và cải thiện","Team building; ghi nhận và khen thưởng khi có đóng góp tốt","Khuyến khích chủ động chia sẻ vấn đề, không sợ mắc lỗi"]],
+["VI. Management",15,"How do you track testing progress, defect count and pass/fail rate?","Track testing progress, defect count, pass/fail rate",
+ "I use a test management tool and a dashboard. I track total, executed, passed, failed, blocked and not-run test cases, plus open defects by severity. The execution rate is executed divided by total, and the pass rate is passed divided by executed. For example, with 500 test cases and 400 executed, the execution rate is 80 percent, and if 350 passed, the pass rate is 87.5 percent. I report daily or at each milestone so the PM can decide quickly.",
+ ["Chỉ số: Total, Executed, Passed, Failed, Blocked, Not Run, Defect Count, Open Defects, Defect Severity, Test Progress","Execution Rate = Executed / Total × 100%","Pass Rate = Passed / Executed × 100%; Fail Rate = Failed / Executed × 100%","Ví dụ: 500 case, 400 đã chạy, 350 pass, 30 fail → Execution 80%, Pass 87,5%","Theo dõi thêm: defect trend, reopen rate, defect leakage, blocker, tiến độ so với kế hoạch","Báo cáo hằng ngày hoặc theo milestone để PM ra quyết định kịp thời"]],
+["VI. Management",16,"How do you mentor and support testers, especially juniors?","Mentor và support tester, đặc biệt là Junior",
+ "I start with onboarding on the domain, the architecture, the process and the tools. Then I review their test cases and bug reports, do pair testing on complex features, and give regular feedback. I explain why we test a certain way, so juniors can handle similar problems on their own.",
+ ["Onboarding: domain, architecture, process, tools","Knowledge sharing: kiến thức testing và nghiệp vụ","Test case review: hướng dẫn thiết kế test scenario","Pair testing với chức năng phức tạp","Bug report review: mô tả rõ, có evidence, expected/actual result","Regular feedback: điểm mạnh và điểm cần cải thiện; theo dõi sự tiến bộ","Giải thích tại sao cần kiểm tra theo cách đó, không chỉ đưa đáp án"]],
+["VI. Management",17,"How do you agree on the schedule with the PM or customer?","Cách chốt schedule với PM/khách hàng",
+ "I do not give a schedule by feeling. I define the scope, break the work into small tasks, estimate the effort for each task, and consider the resources, dependencies and risks. I also reserve time for defect fixing and retesting. I always share my assumptions, dependencies and risks that can affect the timeline, and I update the plan when something changes.",
+ ["Xác định scope và requirement; chia nhỏ task; estimate effort từng task","Xác định resource và skill từng member","Xem xét dependency và risk","Dự trù thời gian cho defect fixing và retesting","Thống nhất timeline với PM/khách hàng; theo dõi và cập nhật khi có thay đổi","Luôn trao đổi rõ assumptions, dependencies và rủi ro ảnh hưởng timeline"]],
+["VI. Management",18,"How do you handle unrealistic deadlines?","Xử lý khi bị ép task",
+ "First I check the remaining effort and what is realistic. Then I identify the critical functions and test by risk. I talk to the PM about the risks of a shorter schedule and suggest options, for example smoke tests, selective regression and focusing on changed modules. I stay transparent about test coverage and residual risk, so the PM or the customer can decide on the release.",
+ ["Phân tích task và effort còn lại; xác định chức năng critical","Risk-based testing; kiểm tra khả năng hỗ trợ resource từ team khác","Trao đổi với PM về rủi ro khi rút ngắn thời gian, đề xuất phương án","Ví dụ rút từ 5 ngày còn 2 ngày: ưu tiên business critical, tập trung module có thay đổi, smoke + regression chọn lọc, nêu rõ phần chưa kiểm tra","Không cam kết chất lượng tuyệt đối khi thiếu thời gian và resource","Minh bạch test coverage và residual risk để PM/khách hàng quyết định release"]],
+["VI. Management",19,"How do you track tasks when the whole team works from home?","Tracking task khi WFH, và cần xem xét gì trước khi WFH",
+ "We hold a daily meeting, track tasks in Jira, and communicate on Slack or Teams. We agree on response times and how to report blockers. I follow the results of the work, not the online time. Before working from home, I check the VPN and access, the test environment and the test devices, and I agree on working hours and a plan for technical problems.",
+ ["Daily meeting cập nhật progress; Jira tracking; Slack/Teams trao đổi","Cập nhật trạng thái thường xuyên; review kết quả và evidence","Quy định rõ thời gian phản hồi và cách báo blocker","Theo dõi kết quả công việc thay vì giám sát thời gian online","Trước WFH: xác nhận task và deadline, VPN và quyền truy cập, test environment, test device","Thống nhất communication channel, working hours, phương án khi sự cố kỹ thuật, bảo mật thông tin dự án"]],
+["VI. Management",22,"What do you do when the team has to work overtime for a long period?","Action khi team bắt buộc phải OT dài",
+ "I find the cause of the overtime, check the workload and resources, and look for tasks to reduce or hand over. I renegotiate the deadline if needed, prioritize critical tasks and watch the team's health and performance. I also suggest compensation time off. If the cause is poor estimation or planning, I improve the process instead of treating overtime as the default solution.",
+ ["Xác định nguyên nhân OT; đánh giá workload và resource","Giảm scope hoặc chuyển giao task; đàm phán lại deadline nếu cần","Ưu tiên task critical; phân bổ workload hợp lý","Theo dõi sức khỏe và hiệu suất member; đề xuất nghỉ bù theo chính sách công ty","Nếu do estimation/planning: cải thiện quy trình, không coi OT là giải pháp mặc định","Điểm Senior: đảm bảo deadline và duy trì hiệu suất, sức khỏe lâu dài của team"]],
+["VI. Management",23,"What key information do you include when you explain an issue: root cause and fix?","Thông tin quan trọng khi giải trình issue",
+ "I explain four things: the root cause, the corrective action, the preventive action and the verification. For example, when a payment was recorded twice, the root cause was that the backend did not handle idempotency for repeated requests. The developer added a duplicate control, and we added test cases for double-click, retry, timeout and duplicate requests. We verified the result in the transaction history, the database and the API response.",
+ ["Root cause: nguyên nhân gốc","Corrective action: cách khắc phục","Preventive action: cách phòng ngừa","Verification: cách xác minh","Ví dụ thanh toán bị ghi nhận hai lần: backend chưa xử lý idempotency khi nhận request lặp → Dev bổ sung kiểm soát duplicate → QC thêm case double-click, retry, network timeout, duplicate request → kiểm tra transaction history, database, response API","Phải xác định nguyên nhân gốc, không chỉ sửa biểu hiện bên ngoài"]],
+["VI. Management",24,"How do you manage test devices?","Quản lý device test",
+ "I keep one central device list and assign devices by project. I build a device matrix based on market share and the support scope, check the devices regularly and track the OS and app versions. We have a clear process for handover and return, we protect personal data on the devices, and we have a plan to buy more devices when we are short.",
+ ["Danh sách thiết bị tập trung; phân chia thiết bị theo project","Device matrix theo thị phần và scope hỗ trợ","Kiểm tra tình trạng thiết bị định kỳ; quản lý OS version và app version","Quy trình bàn giao và hoàn trả","Bảo vệ dữ liệu cá nhân trên thiết bị; kế hoạch bổ sung thiết bị khi thiếu"]],
+["VII. Soft skill",25,"What are you currently learning?","Đang học thêm gì?",
+ "I am working on three areas. First, technical skills: API testing, SQL and automation testing. Second, management skills: estimation, risk management, resource planning and team management. Third, communication: I am improving my English, especially for discussing requirements, reporting issues and working with customers. My goal is not only better testing, but also managing quality and helping the team work more effectively.",
+ ["Câu hỏi đánh giá tinh thần học hỏi; chỉ nêu kiến thức đang thực sự học","Technical: API Testing, SQL, Automation Testing","Management: estimation, risk management, resource planning, quản lý team","Communication: tiếng Anh, trao đổi requirement, báo cáo issue, làm việc với khách hàng","Mục tiêu: nâng cao kỹ năng testing, phát triển khả năng quản lý chất lượng và hỗ trợ team"]]
+];
+T.find(t=>t.id==="t19").iv=IV;
+
+/* ---------- Trạng thái ---------- */
+const KEY="eng-ai.v1";
+let store={done:{},best:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.done)store=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const L="ABCD";
+let toastT=null;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),1800)}
+function speak(text){
+  if(!("speechSynthesis" in window)){toast("Trình duyệt này chưa hỗ trợ đọc thành tiếng.");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;
+  const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+function copyText(t,msg){
+  const ok=()=>toast(msg||"Đã chép câu mẫu. Dán vào ô chat với AI.");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>toast("Không chép được."));
+  else{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Không chép được.")}a.remove()}
+}
+
+/* ---------- Trang chủ ---------- */
+function home(){
+  const n=T.filter(t=>store.done[t.id]).length;
+  let h='<section class="hero"><span class="eyebrow">QA Mastery · Học ngoại ngữ</span><h1>Tiếng Anh giao tiếp với AI</h1>'+
+   '<p>21 tình huống quen thuộc (gặp mặt, nhà hàng, ngân hàng, bệnh viện, công sở, phỏng vấn…) được chuyển sang cách nói chuyện với AI: nhờ việc, mô tả lỗi, xin phản hồi. Mỗi tình huống có mẫu câu để nghe, chép, hội thoại mẫu và câu hỏi nhanh.</p></section>'+
+   '<a class="promo" href="#noi"><span class="pi">🎤</span><span><b>Luyện nói tiếng Anh với AI</b><span>AI hỏi trước, bạn nói trả lời bằng micro rồi nhận điểm và phản hồi. Có hội thoại ngắn và 23 câu phỏng vấn QA.</span></span><span class="pc">→</span></a>'+
+   '<div class="meterrow"><div class="meter"><i style="width:'+Math.round(n/T.length*100)+'%"></i></div><span>'+n+'/'+T.length+' tình huống</span></div>'+
+   '<details class="rules"><summary>Bốn nguyên tắc nói chuyện với AI</summary><ul>'+
+   '<li><b>Vai trò + mục tiêu:</b> <code>I\'m a QA engineer. My goal is…</code></li>'+
+   '<li><b>Ngữ cảnh đủ dùng:</b> môi trường, thời điểm, thông báo lỗi chính xác.</li>'+
+   '<li><b>Định dạng mong muốn:</b> bảng, danh sách, số lượng, độ dài.</li>'+
+   '<li><b>Che dữ liệu thật:</b> không gửi mật khẩu, token, thông tin khách hàng.</li></ul></details>';
+  [G1,G2,G3].forEach(g=>{
+    h+='<div class="grp">'+g+'</div><div class="tops">';
+    T.filter(t=>t.g===g).forEach(t=>{
+      const no=t.id.slice(1);
+      h+='<a class="tc'+(store.done[t.id]?' done':'')+'" href="#'+t.id+'"><div class="no">'+no+'</div><div><b>'+esc(t.vi)+'</b><span>'+esc(t.en)+(store.best[t.id]!=null?' · '+store.best[t.id]+'/'+t.q.length:'')+'</span></div></a>';
+    });
+    h+='</div>';
+  });
+  $("app").innerHTML=h;
+}
+
+/* ---------- Một tình huống ---------- */
+function interview(t){
+  if(!t.iv)return"";
+  let h='<h2 class="sec">Câu hỏi phỏng vấn QA thường gặp <small>'+t.iv.length+' câu · bấm vào câu hỏi để xem mẫu trả lời và luyện nói</small></h2>',g="";
+  t.iv.forEach((x,k)=>{
+    if(x[0]!==g){g=x[0];h+='<div class="grp">'+esc(g)+'</div>'}
+    h+='<details class="iv" data-k="'+k+'"><summary><span class="n">'+x[1]+'</span><span class="qe"><span class="qline">'+esc(x[2])+' <button class="ic sm" data-say="v'+k+'q" aria-label="Nghe câu hỏi">🔊</button></span><span class="qv">'+esc(x[3])+'</span></span></summary><div class="ivb">'+
+      '<div class="ans"><span>'+esc(x[4])+'</span><span class="acts"><button class="ic sm" data-say="v'+k+'a" aria-label="Nghe mẫu trả lời">🔊</button><button class="ic sm" data-copy="v'+k+'a" aria-label="Chép mẫu trả lời">📋</button></span></div>'+
+      '<ul class="pts">'+x[5].map(p=>'<li>'+esc(p)+'</li>').join("")+'</ul>'+
+      '<div class="prac"><div class="ptitle">Luyện nói với AI</div>'+
+      '<textarea class="myans" rows="3" placeholder="Nói (bấm micro) hoặc gõ câu trả lời của bạn bằng tiếng Anh…" aria-label="Câu trả lời của bạn"></textarea>'+
+      '<div class="pbtns"><button class="btn mic" data-mic="'+k+'" type="button">🎤 Nói</button><button class="btn" data-check="'+k+'" type="button">Kiểm tra ý chính</button><button class="btn fill" data-prompt="'+k+'" type="button">🤖 Chép prompt cho AI</button></div>'+
+      '<div class="pout" role="status"></div></div></div></details>';
+  });
+  return h;
+}
+const STOP=new Set("the and for with that this from have your you are was were will would can could our their there then than into about also not but all any each more most such when what which while how why who its it's has had been being they them his her him she him over under after before just only very some many much to of in on at as by is be an or if so do does did i we a".split(" "));
+const words=s=>(String(s).toLowerCase().match(/[a-z']+/g)||[]).map(w=>w.replace(/^'+|'+$/g,"")).filter(w=>w.length>3&&!STOP.has(w));
+const stem=w=>w.replace(/(ing|ed|es|s)$/,"");
+function checkAnswer(model,mine){
+  const orig={};words(model).forEach(w=>{const k=stem(w);if(!orig[k])orig[k]=w});
+  const m=Object.keys(orig),u=new Set(words(mine).map(stem));
+  const hit=m.filter(k=>u.has(k)),miss=m.filter(k=>!u.has(k)).map(k=>orig[k]);
+  return{pct:m.length?Math.round(hit.length/m.length*100):0,miss:miss.slice(0,8),n:u.size};
+}
+function aiPrompt(q,mine){
+  return mine.trim()
+   ?'Act as an interviewer for a QA engineer position. I will answer this question: "'+q+'"\n\nMy answer: "'+mine.trim()+'"\n\nPlease give feedback on my grammar, clarity and content in simple English. Then show a better version of my answer and ask me one follow-up question.'
+   :'Act as an interviewer for a QA engineer position. Ask me this question: "'+q+'"\nWait for my answer. Then give feedback on my grammar, clarity and content in simple English, show a better version, and ask me one follow-up question.';
+}
+let rec=null,recBtn=null;
+function stopRec(){if(rec){try{rec.stop()}catch(e){}}rec=null;if(recBtn){recBtn.textContent="🎤 Nói";recBtn.classList.remove("on")}recBtn=null}
+function toggleMic(btn,k,t){
+  const box=btn.closest(".prac"),ta=box.querySelector(".myans"),out=box.querySelector(".pout");
+  if(rec&&recBtn===btn){stopRec();return}
+  stopRec();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){out.textContent="Trình duyệt này chưa hỗ trợ nhận giọng nói (dùng Chrome hoặc Edge). Bạn vẫn có thể gõ câu trả lời vào ô trên.";return}
+  const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;
+  const base=ta.value?ta.value.trim()+" ":"";let fin="";
+  r.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const tx=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=tx+" ";else tmp+=tx}ta.value=(base+fin+tmp).trim()};
+  r.onerror=e=>{out.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"Chưa được phép dùng micro. Hãy cho phép micro cho trang này rồi thử lại.":"Không nhận được giọng nói ("+e.error+"). Thử lại hoặc gõ câu trả lời.";stopRec()};
+  r.onend=()=>{if(rec===r)stopRec()};
+  try{r.start();rec=r;recBtn=btn;btn.textContent="⏹ Dừng";btn.classList.add("on");out.textContent="Đang nghe… hãy nói câu trả lời bằng tiếng Anh."}catch(e){out.textContent="Không bật được micro."}
+}
+const sayText=(t,k)=>k[0]==="v"?(k.endsWith("q")?t.iv[parseInt(k.slice(1))][2]:t.iv[parseInt(k.slice(1))][4]):k[0]==="p"?t.p[+k.slice(1)][0]:t.d[+k.slice(1)][1];
+function topic(id){
+  const i=T.findIndex(t=>t.id===id);if(i<0){location.hash="";return}
+  const t=T[i];
+  let h='<div class="qhead"><span class="eyebrow">Tình huống '+t.id.slice(1)+' · '+esc(t.g)+'</span><h1>'+esc(t.vi)+'</h1><p>'+esc(t.goal)+'</p></div>';
+  h+='<h2 class="sec">Mẫu câu <small>bấm 🔊 để nghe, 📋 để chép</small></h2>';
+  t.p.forEach((p,k)=>{
+    h+='<div class="ph"><div class="en">'+esc(p[0])+'</div><div class="vi">'+esc(p[1])+'</div><div class="act"><button class="ic" data-say="p'+k+'" aria-label="Nghe">🔊</button><button class="ic" data-copy="p'+k+'" aria-label="Chép">📋</button></div>'+(p[2]?'<div class="qa"><b>Ghi chú</b>'+esc(p[2])+'</div>':'')+'</div>';
+  });
+  h+='<h2 class="sec">Hội thoại mẫu với AI</h2><div class="dlg">';
+  t.d.forEach((m,k)=>{
+    h+='<div class="msg '+m[0]+'"><div class="who"><span>'+(m[0]==="me"?"Bạn":"AI")+'</span><button data-say="d'+k+'" aria-label="Nghe">🔊</button></div>'+esc(m[1])+'<span class="vi">'+esc(m[2])+'</span></div>';
+  });
+  h+='</div>'+interview(t)+'<h2 class="sec">Câu hỏi nhanh <small>'+t.q.length+' câu</small></h2><div id="quiz"></div>';
+  const prev=T[i-1],next=T[i+1];
+  h+='<div class="next"><span>'+(prev?'<a class="btn" href="#'+prev.id+'">← '+esc(prev.vi)+'</a>':'')+'</span><span class="score" id="score"></span><span>'+(next?'<a class="btn fill" href="#'+next.id+'">'+esc(next.vi)+' →</a>':'<a class="btn fill" href="#">Về danh sách</a>')+'</span></div>';
+  $("app").innerHTML=h;
+  $("app").onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.closest("summary"))e.preventDefault();
+    if(b.dataset.say)speak(sayText(t,b.dataset.say));
+    else if(b.dataset.copy)copyText(sayText(t,b.dataset.copy));
+    else if(b.dataset.mic!=null)toggleMic(b,+b.dataset.mic,t);
+    else if(b.dataset.check!=null){
+      const x=t.iv[+b.dataset.check],box=b.closest(".prac"),mine=box.querySelector(".myans").value,out=box.querySelector(".pout");
+      if(!mine.trim()){out.textContent="Hãy nói hoặc gõ câu trả lời trước.";return}
+      const r=checkAnswer(x[4],mine);
+      out.innerHTML='Khớp ý chính với mẫu: <b>'+r.pct+'%</b>'+(r.miss.length?'. Chưa thấy các từ khóa: <i>'+esc(r.miss.join(", "))+'</i>':'. Bạn đã nhắc đủ các ý chính.')+'<br><small>Đây chỉ là so khớp từ khóa. Dán prompt vào AI để được nhận xét ngữ pháp và cách diễn đạt.</small>';
+    }
+    else if(b.dataset.prompt!=null){
+      const x=t.iv[+b.dataset.prompt],mine=b.closest(".prac").querySelector(".myans").value;
+      copyText(aiPrompt(x[2],mine),"Đã chép prompt. Dán vào Claude hoặc ChatGPT để luyện với AI.");
+    }
+  };
+  quiz(t);
+}
+function quiz(t){
+  let right=0,answered=0;const box=$("quiz");
+  box.innerHTML=t.q.map((q,k)=>'<div class="q" data-k="'+k+'"><div class="stem"><i>'+(k+1)+'.</i>'+esc(q[0])+'</div><div class="opts">'+q[1].map((o,j)=>'<button class="opt" data-j="'+j+'"><span class="b">'+L[j]+'</span>'+esc(o)+'</button>').join("")+'</div></div>').join("");
+  box.onclick=e=>{
+    const b=e.target.closest(".opt");if(!b||b.disabled)return;
+    const qe=b.closest(".q"),q=t.q[+qe.dataset.k],j=+b.dataset.j,ok=j===q[2];
+    qe.querySelectorAll(".opt").forEach((o,x)=>{o.disabled=true;if(x===q[2])o.classList.add("right");else if(x===j)o.classList.add("wrong")});
+    const ex=document.createElement("div");ex.className="exp";ex.innerHTML=(ok?'<b class="ok">Đúng.</b> ':'<b class="no">Chưa đúng.</b> ')+esc(q[3]);qe.appendChild(ex);
+    answered++;if(ok)right++;
+    $("score").textContent=right+"/"+t.q.length;
+    if(answered===t.q.length){
+      if(store.best[t.id]==null||right>store.best[t.id])store.best[t.id]=right;
+      store.done[t.id]=true;save();toast("Hoàn thành tình huống "+t.id.slice(1)+" ("+right+"/"+t.q.length+")");
+    }
+  };
+}
+
+/* Thanh vị trí + nút quay lại mục trước đó (nhớ mục vừa xem trong phiên này) */
+let prevH="",curH=location.hash.slice(1);
+addEventListener("hashchange",()=>{prevH=curH;curH=location.hash.slice(1)});
+function labelOf(h){if(h==="")return "21 tình huống";if(h==="noi")return "Luyện nói với AI";const t=T.find(x=>x.id===h);return t?t.id.slice(1)+" · "+t.vi:""}
+function crumbBar(){
+  const h=location.hash.slice(1),app=document.getElementById("app");
+  if(!h||!app)return;
+  const back=(prevH!==h&&prevH!==undefined&&labelOf(prevH))?prevH:"";
+  const tgt=back||"",lab=back?labelOf(back):"21 tình huống";
+  const bar=document.createElement("div");bar.className="crumbbar";
+  bar.innerHTML=`<a class="back" href="#${tgt}">← Quay lại: ${lab}</a><span><a class="c" href="#">21 tình huống</a> › <b>${labelOf(h)}</b></span>`;
+  app.insertBefore(bar,app.firstChild);
+}
+
+function route(){
+  try{stopRec()}catch(e){}
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(speechSynthesis&&speechSynthesis.cancel)try{speechSynthesis.cancel()}catch(e){}
+  document.getElementById("navNoi").classList.toggle("on",h==="noi");document.getElementById("navHome").classList.toggle("on",h!=="noi");
+  if(h==="noi"&&window.noiRender)noiRender();else{if(window.noiLeave)noiLeave();if(h&&T.some(t=>t.id===h))topic(h);else home()}
+  crumbBar();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+route();
+</script>

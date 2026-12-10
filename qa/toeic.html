@@ -127,6 +127,11 @@ section>h2{font-size:20px;margin-bottom:12px}
 .foot{margin-top:28px;font-size:12.5px;color:var(--muted)}
 .next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}
 .next a{text-decoration:none}
+.crumbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-10px 0 18px;font-size:13px;color:var(--muted)}
+.crumbbar .back{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--print);color:var(--print);background:var(--print-soft,transparent);border-radius:999px;padding:4px 12px 4px 9px;font-weight:600;text-decoration:none;font-size:13px}
+.crumbbar .back:hover{filter:brightness(.97)}
+.crumbbar a.c{color:var(--muted);text-decoration:none}.crumbbar a.c:hover{color:var(--print);text-decoration:underline}
+.crumbbar b{color:var(--ink);font-weight:600}
 @media (max-width:520px){
   .sheet-head{display:none}
   .ch{grid-template-columns:44px 1fr;row-gap:2px}
@@ -575,6 +580,20 @@ function navNext(no){
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
+/* Thanh vị trí + nút quay lại mục trước đó (nhớ mục vừa xem trong phiên này) */
+let prevH="",curH=location.hash.slice(1);
+addEventListener("hashchange",()=>{prevH=curH;curH=location.hash.slice(1)});
+function labelOf(h){if(h==="")return "Lộ trình";if(h==="tron")return "Đề trộn 20 câu";if(h==="on-tap")return "Ôn câu sai";const m=h.match(/^ch-(\d+)$/);const c=m&&chById(+m[1]);return c?`Ch.${pad(c.no)} ${c.en}`:""}
+function crumbBar(){
+  const h=location.hash.slice(1),app=document.getElementById("app");
+  if(!h||!app)return;
+  const back=(prevH!==h&&prevH!==undefined&&labelOf(prevH))?prevH:"";
+  const tgt=back||"",lab=back?labelOf(back):"Lộ trình";
+  const bar=document.createElement("div");bar.className="crumbbar";
+  bar.innerHTML=`<a class="back" href="#${tgt}">← Quay lại: ${lab}</a><span><a class="c" href="#">Lộ trình</a> › <b>${labelOf(h)}</b></span>`;
+  app.insertBefore(bar,app.firstChild);
+}
+
 function route(){
   const h=location.hash.slice(1);
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===h||(a.dataset.r===""&&h.startsWith("ch-"))));
@@ -595,6 +614,7 @@ function route(){
     const seen={};ws.filter(q=>q.p!=null).forEach(q=>{const k=q.ch+"-"+q.p;(seen[k]||(seen[k]={passage:chById(q.ch).passages[q.p],qs:[]})).qs.push(q)});
     quiz({eyebrow:"Ôn tập",title:"Ôn câu sai",sub:"Làm đúng câu nào thì câu đó rời khỏi danh sách.",blocks:[...blocks,...Object.values(seen)].filter(b=>b.qs.length),onEmpty:"Chưa có câu sai nào. Làm một chapter hoặc Đề trộn, câu chọn sai sẽ được đưa vào đây."});
   }else home();
+  crumbBar();
 }
 addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
 route();

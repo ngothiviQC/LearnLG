@@ -29,15 +29,15 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55;display:flex;flex-direction:column}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55;display:flex;flex-direction:column}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 a{color:var(--accent)}
 .num{font-variant-numeric:tabular-nums}
 
-.app{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr)}
-.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;gap:10px;align-items:center;padding:4px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .brand svg{color:var(--accent)}
 .brand b{font-family:var(--f-display);font-size:16px}
@@ -54,6 +54,26 @@ a{color:var(--accent)}
 .side .foot a:hover{color:var(--accent)}
 .themebtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:4px 8px;font-size:12px;align-self:flex-start}
 
+.col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.col .main{flex:1;min-height:0}
+.topbar{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:7px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.tb-back,.tb-exit{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 9px;font-size:13px;font-weight:600;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:var(--ink)}
+.tb-back:hover,.tb-exit:hover{background:var(--sunken)}
+.tb-back{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.tb-back svg,.tb-exit svg{flex:none}
+.tb-exit{margin-left:auto;padding:5px 12px;color:var(--muted)}
+.crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--accent);text-decoration:underline}
+.crumbs b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.crumbs i{font-style:normal;opacity:.5}
+.nav.sub{margin-left:20px;width:calc(100% - 20px);grid-template-columns:16px minmax(0,1fr);padding:6px 10px;border-left:2px solid var(--line);border-radius:0 8px 8px 0}
+.nav.sub b{font-size:13px;font-weight:500}
+.nav.sub small{display:none}
+.nav.sub[aria-current="page"]{border-left-color:var(--accent)}
+.nav.sub[aria-current="page"] b{font-weight:600}
+.nav.pon{background:var(--sunken)}
+.nav.pon svg{color:var(--accent)}
 .navsep{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
 .main.framed{padding:0;overflow:hidden;display:flex}
 .main.framed .wrap{display:none}
@@ -201,7 +221,15 @@ a{color:var(--accent)}
 .tpl{margin:0;padding:12px 14px;border-radius:8px;background:var(--sunken);white-space:pre-wrap;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 @media (max-width:860px){
   .navsep{display:none}
-  .main.framed{height:calc(100dvh - 54px)}
+  .main.framed{height:calc(100dvh - 54px - 48px)}
+  .col{display:block}
+  .topbar{position:sticky;top:calc(54px + env(safe-area-inset-top,0px));z-index:4;padding:7px 14px}
+  .tb-exit span{display:none}
+  .tb-back{max-width:62%}
+  .tb-back + .crumbs{display:none}
+  .side{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .side::-webkit-scrollbar{display:none}
+  .nav.sub{display:none}
   .ccard-h .links{grid-column:1/-1;justify-content:flex-start}
   .phases{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cps{grid-template-columns:1fr}
@@ -227,7 +255,10 @@ a{color:var(--accent)}
 
 <div class="app">
   <nav class="side" id="side" aria-label="Menu"></nav>
-  <main class="main" id="main"><div class="wrap" id="view"></div></main>
+  <div class="col">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main"><div class="wrap" id="view"></div></main>
+  </div>
 </div>
 
 <script>
@@ -237,13 +268,14 @@ const PARENT_CLOSE = (() => { try { return window.parent !== window && typeof wi
 const VIEWS = [
   { id:'istqb', grp:'Kiểm thử phần mềm', t:'Lộ trình ISTQB', s:'6 chương · thực hành · thi thử', i:'<path d="M12 3l8 4-8 4-8-4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9"/><path d="M20 7v6"/>' },
   { id:'automation', grp:'Kiểm thử phần mềm', t:'Lộ trình Automation', s:'22 buổi · 7 giai đoạn', i:'<path d="M5 19V9l7-5 7 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/>' },
-  { id:'luyen-sql', grp:'Bài luyện', hide:true, p:'sql.html', t:'Luyện SQL', s:'Buổi 2 · ticket QC', i:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
-  { id:'luyen-java', grp:'Bài luyện', hide:true, p:'java.html', t:'Luyện Java', s:'Buổi 3–5 · Maven, Git, cú pháp, collection, OOP', i:'<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>' },
-  { id:'luyen-selenium', grp:'Bài luyện', hide:true, p:'selenium.html', t:'Luyện Selenium + TestNG', s:'Buổi 6–10 · locator, wait, POM, CI', i:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="M9 13l2 2 4-4"/>' },
-  { id:'luyen-nang-cao', grp:'Bài luyện', hide:true, p:'advanced.html', t:'Luyện Appium, Playwright, K6, Final', s:'Buổi 13–22 · mobile, TypeScript, performance, AI, dự án cuối', i:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' },
-  { id:'luyen-api', grp:'Bài luyện', hide:true, p:'api.html', t:'Luyện test API', s:'Buổi 11–12', i:'<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>' },
-  { id:'luyen-istqb', grp:'Bài luyện', hide:true, p:'istqb.html', t:'Luyện ISTQB', s:'Câu hỏi theo chương · thi thử', i:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>' },
+  { id:'luyen-sql', grp:'Bài luyện', parent:'automation', p:'sql.html', t:'Luyện SQL', s:'Buổi 2 · ticket QC', i:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
+  { id:'luyen-java', grp:'Bài luyện', parent:'automation', p:'java.html', t:'Luyện Java', s:'Buổi 3–5 · Maven, Git, cú pháp, collection, OOP', i:'<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>' },
+  { id:'luyen-selenium', grp:'Bài luyện', parent:'automation', p:'selenium.html', t:'Luyện Selenium + TestNG', s:'Buổi 6–10 · locator, wait, POM, CI', i:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="M9 13l2 2 4-4"/>' },
+  { id:'luyen-nang-cao', grp:'Bài luyện', parent:'automation', p:'advanced.html', t:'Luyện Appium, Playwright, K6, Final', s:'Buổi 13–22 · mobile, TypeScript, performance, AI, dự án cuối', i:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' },
+  { id:'luyen-api', grp:'Bài luyện', parent:'automation', p:'api.html', t:'Luyện test API', s:'Buổi 11–12', i:'<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>' },
+  { id:'luyen-istqb', grp:'Bài luyện', parent:'istqb', p:'istqb.html', t:'Luyện ISTQB', s:'Câu hỏi theo chương · thi thử', i:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>' },
   { id:'luyen-toeic', grp:'Học ngoại ngữ', p:'toeic.html', t:'Luyện TOEIC Reading', s:'Giáo trình ABC · 15 chapter', i:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7M8 11h5"/>' },
+  { id:'luyen-english', grp:'Học ngoại ngữ', p:'english.html', t:'Tiếng Anh giao tiếp với AI', s:'21 tình huống · mẫu câu · hội thoại', i:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>' },
   { id:'luyen-jp', grp:'Học ngoại ngữ', back:true, t:'Luyện câu tiếng Nhật', s:'Về trang Học Việt - Nhật', i:'<path d="M15 18l-6-6 6-6"/><path d="M4 4h16v16H4z"/>' },
 ].filter(v => !v.back || PARENT_CLOSE);
 const LINKS = [
@@ -302,19 +334,55 @@ const baseId = h => String(h || '').split('/')[0];
 const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return VIEWS.some(v => v.id === baseId(h) && !v.back) ? h : null; };
 let viewId = fromHash() || 'istqb';
 const cur = () => baseId(viewId);
-function go(id){ const BV = VIEWS.find(v => v.id === baseId(id)); if (BV && BV.back){ if (PARENT_CLOSE) PARENT_CLOSE(); return; } viewId = id; try { if (location.hash.slice(1) !== id) location.hash = id; } catch(e) {} render(); $('main').scrollTop = 0; window.scrollTo(0, 0); }
+// Lịch sử các mục đã đi qua trong phiên này, để nút "Quay lại" về đúng lộ trình trước đó.
+let trail = [];
+const saveTrail = () => { trail = trail.slice(-20); };
+const viewOf = id => VIEWS.find(v => v.id === baseId(id));
+function backTarget(){
+  for (let k = trail.length - 1; k >= 0; k--) if (baseId(trail[k]) !== cur() && viewOf(trail[k])) return { id:trail[k], k };
+  const V = viewOf(cur()); return V && V.parent ? { id:V.parent, k:-1 } : null;
+}
+function goBack(){ const t = backTarget(); if (!t) return; trail = t.k >= 0 ? trail.slice(0, t.k) : trail; saveTrail(); go(t.id, true); }
+function go(id, nopush){
+  const BV = viewOf(id); if (BV && BV.back){ if (PARENT_CLOSE) PARENT_CLOSE(); return; }
+  if (!nopush && baseId(id) !== cur()){ trail.push(viewId); saveTrail(); }
+  viewId = id; try { if (location.hash.slice(1) !== id) location.hash = id; } catch(e) {} render(); $('main').scrollTop = 0; window.scrollTo(0, 0);
+}
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (VIEWS.some(v => v.id === baseId(id))){ e.preventDefault(); go(id); } });
 // Bài luyện vẫn mở được qua link trong lộ trình, nhưng không hiện trên menu.
-const MENU = VIEWS.filter(x => !x.hide);
+const MENU = VIEWS.filter(x => !x.parent && !x.back);
+const kids = id => VIEWS.filter(x => x.parent === id);
+const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 function renderSide(){
-  const v = cur();
-  $('side').innerHTML = '<div class="brand">' + icon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>') + '<b>Learning Planner</b></div>' +
-    MENU.map((x, k) => (x.grp && (MENU[k - 1] || {}).grp !== x.grp ? '<div class="navsep">' + x.grp + '</div>' : '') + '<a class="nav" href="#' + x.id + '"' + (x.id === v ? ' aria-current="page"' : '') + '>' + icon(x.i) + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span><span class="chev">›</span></a>').join('') +
-    '<div class="foot"><button class="themebtn" id="themeBtn" type="button">Sáng/Tối</button></div>';
+  const v = cur(), V = viewOf(v), top = V && V.parent ? V.parent : v;
+  let h = '<div class="brand">' + icon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>') + '<b>Learning Planner</b></div>';
+  MENU.forEach((x, k) => {
+    if (x.grp && (MENU[k - 1] || {}).grp !== x.grp) h += '<div class="navsep">' + x.grp + '</div>';
+    const on = x.id === v, parentOn = !on && x.id === top;
+    h += '<a class="nav' + (parentOn ? ' pon' : '') + '" href="#' + x.id + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(x.i) + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span><span class="chev">›</span></a>';
+    if (x.id === top) kids(x.id).forEach(c => {
+      h += '<a class="nav sub" href="#' + c.id + '"' + (c.id === v ? ' aria-current="page"' : '') + '><span></span><span><b>' + c.t + '</b></span></a>';
+    });
+  });
+  h += '<div class="foot">' + (PARENT_CLOSE ? '<a href="#" id="exitLink">← Về Học Việt - Nhật</a>' : '') + '<button class="themebtn" id="themeBtn" type="button">Sáng/Tối</button></div>';
+  $('side').innerHTML = h;
+  const ex = $('exitLink'); if (ex) ex.onclick = e => { e.preventDefault(); PARENT_CLOSE(); };
   $('themeBtn').onclick = () => {
     const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('planner.theme', r.dataset.theme); } catch(e) {}
   };
+  const act = $('side').querySelector('[aria-current],.pon'); if (act && matchMedia('(max-width:860px)').matches) { try { $('side').scrollLeft = Math.max(0, act.offsetLeft - 24); } catch(e) {} }
+}
+function renderTop(){
+  const v = cur(), V = viewOf(v), P = V && V.parent ? viewOf(V.parent) : null, bt = backTarget(), BV = bt && viewOf(bt.id);
+  let h = '';
+  if (BV) h += '<button class="tb-back" id="tbBack" type="button" title="Quay lại ' + esc(BV.t) + '">' + ARROW + '<span>' + esc(BV.t) + '</span></button>';
+  h += '<nav class="crumbs" aria-label="Vị trí hiện tại">' + (V && V.grp && !P ? '<span>' + esc(V.grp) + '</span><i>›</i>' : '') +
+       (P ? '<a href="#' + P.id + '">' + esc(P.t) + '</a><i>›</i>' : '') + '<b>' + esc(V ? V.t : '') + '</b></nav>';
+  if (PARENT_CLOSE) h += '<a class="tb-exit" href="#" id="tbExit" title="Về trang Học Việt - Nhật">' + ARROW + '<span>Học Việt - Nhật</span></a>';
+  $('topbar').innerHTML = h;
+  const b = $('tbBack'); if (b) b.onclick = goBack;
+  const x = $('tbExit'); if (x) x.onclick = e => { e.preventDefault(); PARENT_CLOSE(); };
 }
 
 /* ===================== Khung trang ===================== */
@@ -345,7 +413,7 @@ function localLinks(){
   });
 }
 function render(){
-  renderSide();
+  renderSide(); renderTop();
   const v = cur(), V = VIEWS.find(x => x.id === v);
   if (V && V.p){ showFrame(V); return; }
   $('main').classList.remove('framed'); Object.values(frames).forEach(f => { f.hidden = true; });
@@ -571,7 +639,7 @@ $('view').addEventListener('click', e => {
     const el = $('ph-' + b.dataset.ph); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
   }
 });
-window.addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== viewId) go(h); });
+window.addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== viewId) go(h, true); });
 try { const th = localStorage.getItem('planner.theme'); if (th) document.documentElement.dataset.theme = th; } catch(e) {}
 
 /* ===================== Khởi động: đọc dữ liệu đã lưu ===================== */
