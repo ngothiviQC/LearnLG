@@ -21,10 +21,14 @@ let noiListening = false, noiSpeaking = false, noiDraft = '', noiMsg = '', noiTo
 
 /* ---------- Danh sách tình huống: 6 tình huống thường gặp (data/noi-scenes.js) + 25 trạm Lộ trình N5 ----------
    Mỗi trạm dựng từ bài hội thoại Kaiwa của trạm đó (RM_KAIWA_TEXT): AI nói lời của người thứ nhất, bạn nói lời của người thứ hai. */
+/* Mỗi cấp một file tình huống: [số cấp, tên, dữ liệu]. Học lên N3: thêm file data/noi-scenes-n3.js (const NOI_SCENES_N3 = [...]) rồi thêm một dòng [3, 'N3', ...] vào đây. */
+const NOI_LEVELS = () => [[5, 'N5', typeof NOI_SCENES === 'object' ? NOI_SCENES : []], [4, 'N4', typeof NOI_SCENES_N4 === 'object' ? NOI_SCENES_N4 : []]];
+let noiShow = 'all';   // bộ lọc cấp của trang Luyện nói: mỗi lần mở trang là Tất cả
 let noiAllCache = null;
 function noiAll() {
     if (noiAllCache) return noiAllCache;
-    const base = typeof NOI_SCENES === 'object' ? NOI_SCENES.map(x => Object.assign({ rec: true }, x)) : [], st = [];
+    const base = [], st = [];
+    NOI_LEVELS().forEach(([lv, , src]) => src.forEach(x => base.push(Object.assign({ rec: lv === 5, lvl: lv }, x))));
     if (typeof RM_KAIWA_TEXT === 'object') for (let n = 1; n <= 25; n++) {
         const K = RM_KAIWA_TEXT[n]; if (!K) continue;
         const sp = []; K.l.forEach(l => { if (!sp.includes(l[0])) sp.push(l[0]); });
@@ -36,8 +40,9 @@ function noiAll() {
         });
         if (turns.length < 3) continue;
         const tv = typeof RM_TALKVID === 'object' && RM_TALKVID[n] && RM_TALKVID[n].t.length === K.l.length ? n : 0;   // có file thu âm nam/nữ (audio/talk) khớp từng câu
-        st.push({ id: 'tram-' + n, grp: 'tram', tv, ico: '📍', vi: 'Trạm ' + n + ' · ' + K.t.split(/[,&]/)[0].trim(), ja: '', ai: sp[0], you, intro: K.t + (K.g ? ' · Ngữ pháp: ' + K.g : ''), turns });
+        st.push({ id: 'tram-' + n, grp: 'tram', lvl: 5, tv, ico: '📍', vi: 'Trạm ' + n + ' · ' + K.t.split(/[,&]/)[0].trim(), ja: '', ai: sp[0], you, intro: K.t + (K.g ? ' · Ngữ pháp: ' + K.g : ''), turns });
     }
+    if (typeof NOI_TRAM_N4 === 'object') NOI_TRAM_N4.forEach(x => st.push(Object.assign({ rec: false }, x)));   // N4: 25 trạm (bài 26–50), soạn theo ngữ pháp và từ vựng từng trạm
     return noiAllCache = base.concat(st);
 }
 
@@ -240,14 +245,18 @@ function noiHead() {   // dùng trong tab Lộ trình N5: tiêu đề đã có �
         (sc ? '' : '<p class="noi-warn">⚠️ Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bạn vẫn luyện được bằng cách gõ câu trả lời; để thu âm hãy mở bằng Chrome, Edge hoặc Safari.</p>') + '</section>';
 }
 const noiRate = () => '<span class="chips">' + [[0.75, 'Chậm'], [1, 'Bình thường']].map(r => '<button type="button" class="chip" data-rate="' + r[0] + '" aria-pressed="' + (pref.rate === r[0]) + '">' + r[1] + '</button>').join('')+ '</span>';
-const noiActive = () => route === 'lo-trinh' && typeof rm === 'object' && rm.stab5 === 'noi';
+const noiActive = () => route === 'noi';
 function noiBody() {
     if (typeof NOI_SCENES === 'undefined') return '<section class="card"><p>Đang tải dữ liệu…</p></section>';
     return '<div class="noi">' + noiHead() + (noiCfg.mode === 'chat' ? noiChatHtml() : noiS ? noiSceneHtml() : noiListHtml()) + '</div>';
 }
+function renderNoiPage() {   // trang riêng #noi: tình huống của mọi cấp
+    const v = $('view'); if (!v) return;
+    v.innerHTML = '<div class="sec-h"><h2>Luyện nói với AI <span class="jp" lang="ja">会話練習</span></h2><span class="hint">Thu âm · nhận phản hồi ngay</span></div>' + noiBody();
+}
 function renderNoi() {   // vẽ lại cả Lộ trình N5 (tab Luyện nói nằm trong đó), giữ nguyên bản nháp đang gõ
     const d = $('noiTxt'); if (d) noiDraft = d.value;
-    if (typeof renderRoadmap === 'function') renderRoadmap();
+    renderNoiPage();
     const t2 = $('noiTxt'); if (t2) t2.value = noiDraft;
 }
 // Vẽ lại không làm mất bản nháp đang gõ
@@ -258,11 +267,14 @@ function noiScrollEnd() { const b = document.querySelectorAll('.noi-b'); if (b.l
 function noiListHtml() {
     const best = load('hvn.noi.best', {}), all = noiAll();
     all.filter(x => x.rec).forEach(x => noiBlob(noiClip(x, x.turns[0], 'ai').file).catch(() => { }));   // tải sẵn câu mở đầu để phát ngay khi bấm vào tình huống
-    const card = (s, i) => '<button type="button" class="noi-sc" data-noi="open:' + i + '"><span class="noi-ico" aria-hidden="true">' + s.ico + '</span><b>' + esc(s.vi) + '</b>' + (s.ja ? '<span class="jp" lang="ja">' + rubyHtml(s.ja) + '</span>' : '') + '<span class="hint">' + esc(s.intro) + '</span>' +
+    const card = (s, i) => '<button type="button" class="noi-sc" data-noi="open:' + i + '"><span class="noi-ico" aria-hidden="true">' + s.ico + '</span><b>' + esc(s.vi) + '</b>' + (s.ja ? '<span class="jp" lang="ja">' + rubyHtml(s.ja) + '</span>' : '') + '<span class="hint">' + esc(s.intro) + '</span>' + (s.gram ? '<span class="noi-best">' + esc(s.gram) + '</span>' : '') +
         '<span class="hint">' + s.turns.length + ' lượt</span>' + (best[s.id] != null ? '<span class="noi-best">Điểm tốt nhất: ' + best[s.id] + '%</span>' : '') + '</button>';
     const sec = (title, sub, f) => { const l = all.map((s, i) => [s, i]).filter(x => f(x[0])); return l.length ? '<section class="card"><h3 class="card-h">' + title + '</h3><p class="hint">' + sub + '</p><div class="noi-grid">' + l.map(x => card(x[0], x[1])).join('') + '</div></section>' : ''; };
-    return sec('Tình huống thường gặp', 'Hội thoại ngắn ở trình độ N5. Nghe AI nói, rồi bạn trả lời bằng giọng của mình.', s => !s.grp) +
-        sec('Theo 25 trạm Lộ trình N5', 'Mỗi trạm là bài hội thoại của đúng trạm đó: AI nói vai thứ nhất, bạn nói vai thứ hai. Học xong trạm nào thì luyện nói trạm đó.', s => s.grp === 'tram');
+    const lvs = NOI_LEVELS().filter(x => x[2].length), show = noiShow;
+    const chips = '<div class="chips noi-lv" role="group" aria-label="Chọn cấp">' + [['all', 'Tất cả']].concat(lvs.map(x => [String(x[0]), x[1]])).map(c => '<button type="button" class="chip" data-noi="lv:' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>').join('') + '</div>';
+    return chips + lvs.filter(x => show === 'all' || show === String(x[0])).map(([lv, nm]) =>
+        sec(nm + ' · Tình huống thường gặp', lv === 5 ? 'Hội thoại ngắn ở trình độ N5. Nghe AI nói, rồi bạn trả lời bằng giọng của mình.' : 'Mỗi tình huống gắn với mẫu ngữ pháp của cấp ' + nm + ' (ghi dưới tên tình huống). Câu của AI và đáp án mẫu được đọc bằng giọng tiếng Nhật của máy.', s => !s.grp && s.lvl === lv) +
+        sec(nm + ' · Theo 25 trạm Lộ trình ' + nm, lv === 5 ? 'Mỗi trạm là bài hội thoại của đúng trạm đó: AI nói vai thứ nhất, bạn nói vai thứ hai. Học xong trạm nào thì luyện nói trạm đó.' : 'Mỗi trạm (bài ' + (lv === 4 ? '26–50' : '') + ') là một hội thoại ngắn dùng đúng ngữ pháp và từ vựng của trạm đó. Học xong trạm nào thì luyện nói trạm đó.', s => s.grp === 'tram' && s.lvl === lv)).join('');
 }
 function noiSceneHtml() {
     const S = noiAll()[noiS.i], T = S.turns[noiS.turn], s = noiS;
@@ -432,6 +444,7 @@ document.addEventListener('click', e => {
     noiUnlock();
     const [a, v] = b.dataset.noi.split(':');
     if (a === 'mode') { noiStop(); noiCfg.mode = v; noiSave(); noiMsg = ''; renderNoi(); }
+    else if (a === 'lv') { noiShow = v; renderNoi(); }
     else if (a === 'open') noiOpen(+v);
     else if (a === 'list') { noiStop(); noiS = null; noiMsg = ''; renderNoi(); window.scrollTo(0, 0); }
     else if (a === 'again') noiOpen(noiS.i);

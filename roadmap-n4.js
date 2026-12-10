@@ -102,6 +102,16 @@ function renderRoadmapN4() {
         h += '<!--stage--><div class="sec-h" data-rmstage="kanji"><h2>Kanji N4 <span class="jp" lang="ja">漢字</span></h2><span class="hint">' + kn + ' chữ · đã thuộc ' + ko + '/' + kn + '</span></div>' + kjBody();
     }
 
+    // Từ vựng N4: gom 25 bài (26–50) vào một tab, chọn bài rồi học như trong trạm
+    if (typeof tvStationHtml === 'function' && typeof TV_LESSONS !== 'undefined') {
+        const sel = rm.tv4sel >= 26 && rm.tv4sel <= 50 ? rm.tv4sel : (rm.sel4 || cur || 26), L = TV_LESSONS.find(l => l.no === sel), tot = TV_LESSONS.filter(l => l.no > 25).reduce((n, l) => n + l.items.length, 0);
+        h += '<!--stage--><div class="sec-h" data-rmstage="tuvung"><h2>Từ vựng N4 <span class="jp" lang="ja">語彙</span></h2><span class="hint">Bài 26–50 · ' + tot + ' từ</span></div>' + (rm.stab4 === 'tuvung' ?
+            '<section class="card"><p class="hint">Chọn bài để xem và học từ vựng. Tiến độ ôn của từng chủ đề dùng chung với phần Từ vựng trong từng trạm.</p><div class="chips tv4-pick">' +
+            Array.from({ length: 25 }, (_, i) => 26 + i).map(n => '<button type="button" class="chip" data-tv4sel="' + n + '" aria-pressed="' + (n === sel) + '">Bài ' + n + '</button>').join('') + '</div></section>' +
+            '<section class="card"><h3 class="card-h">Bài ' + sel + ' · ' + (tvStationTitle(sel) || '') + '</h3>' + (L ? tvStationHtml(sel) : '<p class="hint">Chưa có dữ liệu.</p>') + '</section>' : '');
+    }
+
+
     // Giai đoạn 2
     const qd = RM_TYPES.reduce((n, g) => n + g[1].filter(([id]) => rm.t[rmK(id)]).length, 0);
     h += rmStageHead('02', 'Giai đoạn 2 · tới ngày thi', 'Luyện đề và sửa lỗi sai', fmtD(addDays(rmDue4(50), 1)) + ' → ' + fmtD(parseYmd(rm.exam4)), qd, RM_TYPE_N);
@@ -117,3 +127,6 @@ function renderRoadmapN4() {
     renderNav();
     rmBind();
 }
+
+// Chọn bài trong tab Từ vựng N4
+document.addEventListener('click', e => { const b = e.target.closest('[data-tv4sel]'); if (!b) return; rm.tv4sel = +b.dataset.tv4sel; rmSave(); if (typeof tvS !== 'undefined') tvS = null; rmRender(); });

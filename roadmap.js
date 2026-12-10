@@ -30,7 +30,7 @@ const rmWrapStages = (h, lv) => {
     p.slice(1).forEach(x => {
         const sn = x.match(/class="rm-sn">(\d+)</), ov = !sn && /Tổng quan ngữ pháp/.test(x), kj = !sn && /data-rmstage="kanji"/.test(x), sdm = !sn && /data-rmstage="sodem"/.test(x), nm = !sn && /data-rmstage="noi"/.test(x), tvm = !sn && /data-rmstage="tuvung"/.test(x), id = sn ? sn[1] : kj ? 'kanji' : tvm ? 'tuvung' : sdm ? 'sodem' : nm ? 'noi' : ov ? 'ov' : 'later';
         if (id === '00') { boxes['00'] = x; return; }
-        tabs.push([id, kj ? 'Kanji N' + lv : tvm ? 'Từ vựng 25 bài' : sdm ? 'Số đếm & Thời gian' : nm ? '🎤 Luyện nói AI' : ov ? 'Tổng quan ngữ pháp' : sn ? 'Giai đoạn ' + (+sn[1]) + ' · ' + (RM_STAGE_SHORT[sn[1]] || '') : 'Sau N' + lv]);
+        tabs.push([id, kj ? 'Kanji N' + lv : tvm ? (lv === 4 ? 'Từ vựng N4' : 'Từ vựng 25 bài') : sdm ? 'Số đếm & Thời gian' : nm ? '🎤 Luyện nói AI' : ov ? 'Tổng quan ngữ pháp' : sn ? 'Giai đoạn ' + (+sn[1]) + ' · ' + (RM_STAGE_SHORT[sn[1]] || '') : 'Sau N' + lv]);
         boxes[id] = x;
     });
     rmStageTabs[lv] = tabs;
@@ -210,8 +210,6 @@ function renderRoadmap() {
         h += '<!--stage--><div class="sec-h" data-rmstage="sodem"><h2>Số đếm &amp; Thời gian <span class="jp" lang="ja">数・時間</span></h2><span class="hint">Phụ lục Minna I · ' + sa.length + ' cách đọc · đã thuộc ' + so + '/' + sa.length + '</span></div>' + sdBody();
     }
 
-    // Luyện nói với AI (noi.js): tab riêng, chỉ dựng nội dung khi đang chọn tab này
-    if (typeof noiBody === 'function') h += '<!--stage--><div class="sec-h" data-rmstage="noi"><h2>Luyện nói với AI <span class="jp" lang="ja">会話練習</span></h2><span class="hint">Thu âm · nhận phản hồi ngay</span></div>' + (rm.stab5 === 'noi' ? noiBody() : '');
 
     // Tổng quan ngữ pháp N5 (roadmap-ov.js): trợ từ, chia động từ, 61 mẫu
     if (typeof rmOverview === 'function') h += rmOverview();
