@@ -11,7 +11,7 @@ const RM4_WARM = [
 ];
 const RM4_DESC = { v: 'Học từ mới và Kanji của bài, ôn bằng flashcard (mục Hôm nay).', g: 'Đọc kỹ các mẫu ngữ pháp ở trên, rồi tự đặt 3 câu cho mỗi mẫu.', c: 'Shadowing hội thoại, làm phần Tự kiểm tra nhanh. Đạt từ 80% là qua trạm.' };
 const RM4_LBL = { 'q-r1': 'Đọc đoạn ngắn ~100 chữ', 'q-r2': 'Đọc đoạn vừa ~450 chữ', 'q-r3': 'Tìm thông tin ~500 chữ' };
-const RM4_INTRO = { 2: '35 phút, mỗi đoạn chỉ phát một lần. Trang này chưa có âm thanh N4: hãy luyện bằng đề JLPT N4 thật (có file nghe), rồi đánh dấu từng dạng sau khi làm.' };
+const RM4_INTRO = { 2: '35 phút, mỗi đoạn chỉ phát một lần. Bấm ▶ Nghe để nghe như lúc thi (nên nghe một lần rồi chọn). Mỗi dạng có 5 câu luyện; đúng từ 80% thì dạng đó tự được đánh dấu. Sau đó hãy luyện thêm bằng đề JLPT N4 thật.' };
 const rmDue4 = n => addDays(parseYmd(rm.start4), 7 + Math.ceil((n - 25) / 2) * 7 - 1);
 const rm4DoneCount = () => { let n = 0; for (let i = 26; i <= 50; i++) if (rmStationDone(i)) n++; return n; };
 const rm4Current = () => { for (let i = 26; i <= 50; i++) if (!rmStationDone(i)) return i; return 50; };

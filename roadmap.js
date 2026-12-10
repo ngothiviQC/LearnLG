@@ -329,8 +329,8 @@ function rmLessonContent(n) {
         '<li><b class="jp" lang="ja">' + rubyHtml(p) + '</b><span class="rm-gx">' + esc(plainJa(e)) + '</span><span class="rm-ex">' + rmJa(ja) + ' — ' + esc(vi) + '</span></li>').join('') + '</ul>');
     const RM_PIC_ON = false;   // mục “Tranh từ vựng” đang ẩn theo yêu cầu; đổi thành true để hiện lại
     if (RM_PIC_ON && typeof rmPicSec === 'function') h += rmPicSec(n);   // tranh từ vựng (roadmap-pic.js)
-    // Từ vựng: N5 dùng bộ từ đầy đủ theo chủ đề + từ tham khảo + học & tự gõ (tuvung.js); N4 giữ danh sách cũ
-    const tvTitle = rmLv !== 4 && typeof tvStationTitle === 'function' ? tvStationTitle(n) : null;
+    // Từ vựng: N5 (bài 1–25) và N4 (bài 26–50) dùng bộ từ theo chủ đề + học & tự gõ (tuvung.js); trạm chưa có bộ này thì giữ danh sách ngắn
+    const tvTitle = typeof tvStationTitle === 'function' ? tvStationTitle(n) : null;
     if (tvTitle) h += rmSec('v', tvTitle, tvStationHtml(n));
     else h += rmSec('v', 'Từ vựng chính (' + L.vocab.length + ' từ)', '<ul class="rm-vocab">' + L.vocab.map(([ja, vi]) =>
         '<li>' + rmSay(ja) + rmJa(ja) + '<span class="rm-vi">' + esc(vi) + '</span></li>').join('') + '</ul>');
@@ -476,7 +476,7 @@ function rmPrepCard(G) {
         : '<span class="lbl rm-sub">Luyện tập · ' + P.qs.length + ' câu' + (done ? ' · đúng ' + ok + '/' + P.qs.length : '') + '</span>') +
         (P.text && !manual ? rmPassage(P.text) : '') +
         P.qs.map(([q, opts, right, why, txt, script], i) => {
-            const pick = rmPrep[rmK(cur) + '-' + i], key = cur + '-' + i;
+            const pick = rmPrep[rmK(cur) + '-' + i], key = rmK(cur) + '-' + i;
             const order = P.fixed ? opts.map((_, k) => k) : rmHashOrder(cur + i, opts.length);
             const play = script ? '<button type="button" class="btn sm rm-lplay" data-rmlp="' + key + '">▶ Nghe</button>' : '';
             return '<div class="rm-q">' + (txt ? rmPassage(txt) : '') + '<div class="rm-qhead">' + play + '<p class="rm-qq">' + (i + 1) + '. ' + (/^[A-Za-zÀ-ỹ]/.test(q) ? esc(q) : rmJaU(q).replace(/★/g, '<b class="rm-star">★</b>')) + '</p></div>' +
@@ -545,7 +545,7 @@ function rmBind() {
     v.querySelectorAll('[data-rmlp]').forEach(b => b.onclick = () => {
         const c = typeof RM_LAUDIO === 'object' ? RM_LAUDIO[b.dataset.rmlp] : null;
         if (rmAudBtn === b) { rmStop(); return; }
-        if (c) rmPlaySeg('rm/l.mp3', c[0], c[1], b, () => { });
+        if (c) rmPlaySeg('rm/' + (c[2] || 'l') + '.mp3', c[0], c[1], b, () => { });   // c[2] = tên file riêng (N4: l4-1…l4-4)
     });
     v.querySelectorAll('[data-rmpreset]').forEach(b => b.onclick = () => { const id = rmK(b.dataset.rmpreset); Object.keys(rmPrep).forEach(k => { if (k.startsWith(id + '-')) delete rmPrep[k]; }); rmRe(); });
     v.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => rmPicPick(b.dataset.pic));

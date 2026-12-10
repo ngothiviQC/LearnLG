@@ -33,7 +33,7 @@ NOTES[31] = [
     [['V には', '維持するには: để duy trì thì.'], ['〜が 大切です', 'Điều quan trọng là…']],
 ];
 NOTES[32] = [
-    [['N に 住んでいます', 'Sống trong căn hộ nhỏ.']],
+    [['N に 住んでいます', '静かなマンションに住んでいます: “sống trong chung cư yên tĩnh”; 静かな + N.']],
     [['毎月', 'Mỗi tháng.'], ['Số 万円（まんえん）', '8 vạn yên = 80.000 yên.']],
     [['N から 歩（ある）いて 期間', 'Đi bộ từ nhà mất 10 phút.']],
     [['N を 探しています', 'Đang tìm phòng mới.']],
@@ -49,10 +49,10 @@ NOTES[32] = [
     [['N に 電話します', 'Gọi cho thợ sửa.']],
     [['V（từ điển）前に', 'Trước khi ra ngoài.'], ['鍵（かぎ）を かける', 'Khóa cửa.']],
     [['V て しまいました', 'Lỡ quên.'], ['N の 中に 忘れる', 'Để quên ở trong N.']],
-    [['とても 親切', 'Rất tốt bụng.']],
+    [['よく 〜てくれます', 'よく持ってきてくれます: “hay mang đến cho (mình)”; 〜てくれる diễn tả người khác làm giúp mình.']],
     [['A かったです', 'うるさかった: đã ồn.'], ['少し', 'Hơi.']],
     [['V て きました', 'Chuyển đến đây.']],
-    [['N を 整理（せいり）しています', 'Đang sắp xếp.']],
+    [['V ています', '机の上を片付けています: “đang dọn dẹp mặt bàn”; 〜ています: hành động đang diễn ra.']],
     [['N で V のが好き', 'Thích nấu ăn trong bếp rộng.']],
     [['N の 後は', 'Sau bữa ăn thì.']],
     [['N を 分担しています', 'Chia việc nhà.']],

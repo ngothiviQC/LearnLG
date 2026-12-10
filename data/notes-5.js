@@ -99,7 +99,7 @@ NOTES[23] = [
 NOTES[24] = [
     [['今朝は N が あります', 'Sáng nay có cuộc họp.']],
     [['N の 準備をしています', 'Đang chuẩn bị bài thuyết trình.']],
-    [['N が 始まります', 'Cuộc họp bắt đầu.']],
+    [['N は 〜に 終わります', '会議は10時に終わります: “cuộc họp kết thúc lúc 10 giờ”; に chỉ thời điểm.']],
     [['V 必要が あります', 'Cần trình bày (提示する).']],
     [['N を 主導（しゅどう）しています', 'Đang chủ trì.']],
     [['N について 話し合っています', 'Thảo luận về dự án mới.']],

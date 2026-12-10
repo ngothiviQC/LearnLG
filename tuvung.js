@@ -1,5 +1,5 @@
 /* ===================== Từ vựng trong trạm (mục “Từ vựng” của mỗi trạm, Giai đoạn 1 · Lộ trình N5) =====================
-   1.289 từ Minna no Nihongo I: từ của bài + phần “Từ và thông tin tham khảo” (data/tuvung-data.js: TV_LESSONS, groups theo chủ đề,
+   1.289 từ Minna no Nihongo I (bài 1–25) + 727 từ N4 bài 26–50 (data/tuvung-n4.js): từ của bài + phần “Từ và thông tin tham khảo” (data/tuvung-data.js: TV_LESSONS, groups theo chủ đề,
    ref = 1 là từ tham khảo; âm thanh data/tuvung-audio.js + tv/v<bài>.mp3, tv/r<bài>.mp3). Mỗi chủ đề có nút “Học & tự gõ”:
    xem từ → tự gõ cách đọc từ nghĩa tiếng Việt (romaji hoặc kana, qzKana của sodem-quiz.js). Chủ đề đã học được ôn lại sau
    1 → 3 → 7 ngày rồi 30 ngày/lần (nút “Ôn ngay” ở đầu mục). Lưu: hvn.tv = { g: { 'bài-phần': { s, d, l } }, log, bad, cover }.
@@ -74,7 +74,7 @@ function tvState(id) {
 }
 function tvStationHtml(n) {
     tvIndex(); const L = TV_LESSONS.find(l => l.no === n); if (!L) return '';
-    const due = tvChunks.filter(c => tvDue(c.id)), dueW = due.reduce((s, c) => s + c.keys.length, 0);
+    const due = tvChunks.filter(c => (c.L > 25) === (n > 25) && tvDue(c.id)), dueW = due.reduce((s, c) => s + c.keys.length, 0);
     let h = '<div class="tv-top"><span>🔥 ' + tvStreak() + ' ngày liên tiếp</span>' +
         (due.length ? '<span class="tv-due">🔁 ' + due.length + ' chủ đề (' + dueW + ' từ) đến hạn ôn</span><button type="button" class="btn sm pri" data-tv="review">Ôn ngay</button>' : '<span class="hint">Không có chủ đề nào đến hạn ôn hôm nay.</span>') +
         '<button type="button" class="btn sm r" data-tv="cover" aria-pressed="' + !!tv.cover + '">' + (tv.cover ? '👁 Hiện cách đọc' : '🙈 Che cách đọc') + '</button></div>' +
@@ -173,7 +173,7 @@ function tvSessionHtml() {
 function tvStart(ids) {
     const nw = ids.filter(id => !tv.g[id]), qs = [];
     ids.forEach(id => tvChunk(id).keys.forEach(k => qs.push({ k, c: id })));
-    tvS = { n: rm.sel || tvChunk(ids[0]).L, phase: nw.length ? 'learn' : 'quiz', li: 0, nw, due: ids.filter(tvDue), qs: sdShuffle(qs), i: 0, res: [], ans: null, again: [], retry: false };
+    tvS = { n: (rmLv === 4 ? rm.sel4 : rm.sel) || tvChunk(ids[0]).L, phase: nw.length ? 'learn' : 'quiz', li: 0, nw, due: ids.filter(tvDue), qs: sdShuffle(qs), i: 0, res: [], ans: null, again: [], retry: false };
     rmOpen.v = true;
 }
 function tvFinish() {
@@ -237,7 +237,7 @@ function tvBind() {
     v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => {
         const a = b.dataset.tv;
         if (a === 'cover') { tv.cover = !tv.cover; tvOpen = {}; tvSave(); tvRe(); }
-        else if (a === 'review') { tvStart(tvChunks.filter(c => tvDue(c.id)).map(c => c.id)); tvRe(); tvFocus(true); }
+        else if (a === 'review') { tvStart(tvChunks.filter(c => (c.L > 25) === (rmLv === 4) && tvDue(c.id)).map(c => c.id)); tvRe(); tvFocus(true); }
         else if (a === 'quit') { tvS = null; tvRe(); }
         else if (a === 'learned') { tvS.phase = 'quiz'; tvRe(); tvFocus(true); }
         else if (a === 'idk') tvAnswer('', true);

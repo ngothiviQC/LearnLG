@@ -8,7 +8,7 @@ NOTES[11] = [
     [['V の が 好き', 'Thích dành thời gian (時間を過ごす).']],
     [['一緒に 外食（がいしょく）します', 'Ăn ngoài cùng nhau; よく: thường.']],
     [['V て くれます', '助けてくれる: (bạn) giúp tôi — người khác làm gì cho mình.']],
-    [['N に 会います', 'Gặp nhau vào cuối tuần.']],
+    [['よく 〜ます', '週末によく散歩します: “cuối tuần hay đi dạo”; 一緒に: cùng nhau.']],
     [['N が あります', 'ユーモアがある: có khiếu hài hước.']],
     [['N を 信頼（しんらい）しています', 'Tin tưởng N; 〜ています trạng thái.']],
     [['N で 話します', '電話で: qua điện thoại (で chỉ phương tiện).']],
@@ -33,7 +33,7 @@ NOTES[11] = [
     [['V（bị động）', '築（きず）かれます: được xây dựng.'], ['N の 上（うえ）に', 'Trên nền tảng N.']],
 ];
 NOTES[12] = [
-    [['N に V のが好き', 'Thích nghe nhạc vào thời gian rảnh.']],
+    [['〜とき / V のが好き', '暇なとき: “lúc rảnh”; 映画を見るのが好き: “thích xem phim”.']],
     [['放課後（ほうかご）に', 'Sau giờ học.'], ['N を します', 'サッカーをする: chơi bóng đá.']],
     [['V（từ điển）前に', 'Trước khi ngủ.'], ['V のが好き', 'Thích đọc sách.']],
     [['N に 散歩（さんぽ）します', 'Đi dạo vào buổi tối.']],
@@ -46,7 +46,7 @@ NOTES[12] = [
     [['N に 時間を 使（つか）う', 'Dùng thời gian cho N.']],
     [['ヨガを します', 'Tập yoga; 朝に: vào buổi sáng.']],
     [['N の N', '英語のポッドキャスト: podcast tiếng Anh.']],
-    [['V と、〜', 'Hễ nghe nhạc thì…'], ['気分に なります', 'Cảm thấy…']],
+    [['V と、〜', '音楽を聴くと、疲れが取れます: “hễ nghe nhạc thì hết mệt”; 〜と diễn tả kết quả tất yếu.']],
     [['N を 集（あつ）める', 'Sưu tầm mô hình.']],
     [['N の 後に', 'Sau giờ làm.'], ['ジョギングを します', 'Chạy bộ.']],
     [['V のが 大好（だいす）き', 'Rất thích.']],
@@ -97,7 +97,7 @@ NOTES[13] = [
     [['V（từ điển）前に', 'Trước khi mua.'], ['N と N を 比べます', 'So sánh giá và chất lượng.']],
 ];
 NOTES[14] = [
-    [['V のが好き', 'Thích ăn phở.']],
+    [['V のが好き', 'ブンチャーを食べるのが好き: “thích ăn bún chả”; V のが好き = thích làm gì.']],
     [['毎朝', 'Không dùng に.'], ['N を 飲みます', 'Uống cà phê.']],
     [['好きな N は N です', 'Món ăn yêu thích là pizza.']],
     [['N を Số お願いします', '一杯（いっぱい）: một ly; お願いします: nhờ/gọi món lịch sự.']],
@@ -133,7 +133,7 @@ NOTES[15] = [
     [['N を 見ています', 'Đang xem thực đơn.']],
     [['V たいです', 'Muốn gọi món.']],
     [['混んでいます', 'Đông khách.']],
-    [['N を 一杯 お願いします', 'Gọi một ly.']],
+    [['N を 一杯 お願いします', 'アイスティーを一杯お願いします: “cho tôi một ly trà đá”; 一杯 = một ly.']],
     [['とても 親切', 'Rất thân thiện.']],
     [['N を 待っています', 'Đang chờ món.']],
     [['とても 美味（おい）しい', 'Rất ngon.']],

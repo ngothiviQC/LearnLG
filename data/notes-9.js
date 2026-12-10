@@ -25,7 +25,7 @@ NOTES[41] = [
     [['思った より', 'Hơn tôi nghĩ.']],
     [['N を 持（も）ち帰（かえ）りたい', 'Muốn mang về.']],
     [['N 用（よう）の N', 'Hộp để mang về.']],
-    [['N を お願いします', 'Tính tiền giúp.']],
+    [['N で 払えますか', 'カードで払えますか: “trả bằng thẻ được không?”; で chỉ phương tiện; 払える: có thể trả.']],
     [['別々（べつべつ）に', 'Riêng từng người.']],
     [['V（bị động）ていますか', '含まれている: đã được tính vào chưa?']],
     [['V ましたが', 'Đã đặt nhưng…'], ['N に N が ありません', 'Không có tên trong danh sách.']],
