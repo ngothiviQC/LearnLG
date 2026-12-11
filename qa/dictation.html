@@ -45,6 +45,16 @@ textarea{width:100%;min-height:220px;font:inherit;line-height:1.6;padding:12px;b
 .diff .w-miss{background:var(--miss-soft);color:var(--miss);border-radius:3px;padding:0 2px;font-weight:600}
 .score{font-weight:700;font-size:18px}
 .hidden{display:none}
+details.vi{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:2px 14px}
+details.vi summary{cursor:pointer;padding:10px 0;font-weight:600}
+details.vi[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.wl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.wl li{display:grid;grid-template-columns:2.2em minmax(8em,1fr) 2fr;gap:8px;align-items:baseline}
+.wl .k{font:700 12px ui-monospace,monospace;color:var(--muted)}
+.wl .e{font-weight:600}
+.wl .m{color:var(--muted)}
+.tr p{margin:0 0 .7em}
+@media (max-width:520px){.wl li{grid-template-columns:2em 1fr}.wl .m{grid-column:2}}
 .legend span{margin-right:12px}
 </style>
 </head>
@@ -59,6 +69,7 @@ textarea{width:100%;min-height:220px;font:inherit;line-height:1.6;padding:12px;b
 </div>
 
 <script src="dictation-data.js"></script>
+<script src="dictation-vi.js"></script>
 <script>/* Audio nằm ở repo riêng LearnLG_audio (cùng nơi với audio các trang khác) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';const audioUrl=p=>/^https?:/.test(p)?p:AUDIO_BASE+p;</script>
 <script>
 (function(){
@@ -107,10 +118,23 @@ function render(){
       <span class="row" id="speeds">${[0.75,1,1.25].map(r=>`<button data-r="${r}" class="${r===1?'on':''}">${r}×</button>`).join('')}${p.audio?'<button id="back">⟲ 5s</button>':''}</span>
     </div>
     <div class="tabs"><button data-m="fill" class="${mode==='fill'?'on':''}">Điền chỗ trống</button><button data-m="full" class="${mode==='full'?'on':''}">Chép toàn bài</button></div>
-    <div id="body"></div>`;
+    <div id="body"></div><div id="viBox"></div>`;
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
   wireAudio(p);
+  renderVi(p);
   mode==='fill'?renderFill(p):renderFull(p);
+}
+
+/* ---- nghĩa tiếng Việt: từ cần điền + bản dịch cả bài ---- */
+function renderVi(p){
+  const V=(window.DICTATION_VI||{})[p.id],box=$('viBox');
+  if(!V){box.innerHTML='';return}
+  const keys=Object.keys(p.ans).sort((a,b)=>a-b);
+  const words=keys.map(k=>`<li><span class="k">${k}.</span><span class="e">${esc(p.ans[k])}</span><span class="m">${esc(V.w[k]||'')}</span></li>`).join('');
+  const isDlg=p.paras.length>1&&/^[A-Z][A-Za-z ]{1,18}:/.test(p.paras[0]);
+  const tr=V.vi.map(x=>{const m=isDlg&&x.match(/^([^:]{1,20}:)(.*)$/);return `<p>${m?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(x)}</p>`}).join('');
+  box.innerHTML=`<details class="vi"><summary>Nghĩa của từ cần điền (${keys.length})</summary><ul class="wl">${words}</ul></details>
+    <details class="vi"><summary>Nghĩa của ${isDlg?'đoạn hội thoại':'bài nói'} (bản dịch tiếng Việt)</summary><div class="tr">${tr}</div></details>`;
 }
 
 /* ---- âm thanh ---- */
