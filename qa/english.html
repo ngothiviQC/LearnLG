@@ -135,7 +135,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#">Tiếng Anh giao tiếp với AI</a>
-    <nav class="nav"><a href="#" id="navHome">21 tình huống</a><a href="#noi" id="navNoi">🎤 Luyện nói AI</a></nav>
+    <nav class="nav"><a href="#" id="navHome">21 tình huống</a><a href="#noi" id="navNoi">🎤 Luyện nói AI</a><a href="#chinhta" id="navChinhta">🎧 Nghe chép chính tả</a></nav>
   </header>
   <main id="app"></main>
   <p class="foot">Mẫu câu, hội thoại và câu hỏi trên trang này được soạn mới theo chủ đề của bộ tiếng Anh giao tiếp, đã chuyển sang ngữ cảnh làm việc với AI trong nghề kiểm thử. Tiến độ chỉ lưu trên trình duyệt của bạn.</p>
@@ -604,7 +604,7 @@ function quiz(t){
 /* Thanh vị trí + nút quay lại mục trước đó (nhớ mục vừa xem trong phiên này) */
 let prevH="",curH=location.hash.slice(1);
 addEventListener("hashchange",()=>{prevH=curH;curH=location.hash.slice(1)});
-function labelOf(h){if(h==="")return "21 tình huống";if(h==="noi")return "Luyện nói với AI";const t=T.find(x=>x.id===h);return t?t.id.slice(1)+" · "+t.vi:""}
+function labelOf(h){if(h==="")return "21 tình huống";if(h==="noi")return "Luyện nói với AI";if(h==="chinhta")return "Nghe chép chính tả";const t=T.find(x=>x.id===h);return t?t.id.slice(1)+" · "+t.vi:""}
 function crumbBar(){
   const h=location.hash.slice(1),app=document.getElementById("app");
   if(!h||!app)return;
@@ -615,12 +615,22 @@ function crumbBar(){
   app.insertBefore(bar,app.firstChild);
 }
 
+/* Tab Nghe chép chính tả: nhúng trang dictation.html, tự co giãn chiều cao theo nội dung */
+function chinhta(){
+  const app=document.getElementById("app");
+  app.innerHTML='<iframe id="dictFrame" src="dictation.html" title="Nghe chép chính tả IELTS" style="width:100%;border:0;min-height:80vh;display:block"></iframe>';
+  const fr=document.getElementById("dictFrame");
+  const fit=()=>{try{const d=fr.contentDocument;fr.style.height=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)+"px"}catch(e){}};
+  fr.onload=()=>{fit();try{new ResizeObserver(fit).observe(fr.contentDocument.body)}catch(e){setInterval(fit,800)}};
+}
+
 function route(){
   try{stopRec()}catch(e){}
   const h=decodeURIComponent(location.hash.slice(1));
   if(speechSynthesis&&speechSynthesis.cancel)try{speechSynthesis.cancel()}catch(e){}
-  document.getElementById("navNoi").classList.toggle("on",h==="noi");document.getElementById("navHome").classList.toggle("on",h!=="noi");
-  if(h==="noi"&&window.noiRender)noiRender();else{if(window.noiLeave)noiLeave();if(h&&T.some(t=>t.id===h))topic(h);else home()}
+  document.getElementById("navNoi").classList.toggle("on",h==="noi");document.getElementById("navChinhta").classList.toggle("on",h==="chinhta");document.getElementById("navHome").classList.toggle("on",h!=="noi"&&h!=="chinhta");
+  if(h==="chinhta"){if(window.noiLeave)noiLeave();chinhta()}
+  else if(h==="noi"&&window.noiRender)noiRender();else{if(window.noiLeave)noiLeave();if(h&&T.some(t=>t.id===h))topic(h);else home()}
   crumbBar();
   window.scrollTo(0,0);
 }
