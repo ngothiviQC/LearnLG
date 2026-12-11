@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghe chép chính tả IELTS Listening</title>
+<style>
+:root{--paper:#f6f7fa;--sheet:#fff;--ink:#18212f;--muted:#5b6475;--line:#dfe2ea;--accent:#2457c5;--accent-soft:#e4ecfb;--ok:#17804f;--ok-soft:#e1f3ea;--bad:#b4531a;--bad-soft:#fbeadf;--miss:#7a5b00;--miss-soft:#fff3cc}
+@media (prefers-color-scheme:dark){:root{--paper:#12161d;--sheet:#1a1f28;--ink:#e7eaf0;--muted:#9aa3b3;--line:#2c3340;--accent:#7aa2f0;--accent-soft:#1d2a45;--ok:#4cc58a;--ok-soft:#163327;--bad:#ec9a62;--bad-soft:#3a2517;--miss:#e6c15a;--miss-soft:#3a3115;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 6px;line-height:1.2}
+h2{font-size:20px;margin:0 0 4px}
+p.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:6px 14px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{margin-bottom:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:22px}
+.item{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;width:100%}
+.item .n{font:700 14px ui-monospace,monospace;color:var(--muted);min-width:24px}
+.item .t{flex:1;line-height:1.3}
+.item .b{font-size:12px;color:var(--muted);white-space:nowrap}
+.item.cur{border-color:var(--accent);background:var(--accent-soft)}
+.item .b.done{color:var(--ok);font-weight:700}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+audio{width:100%;max-width:520px;height:40px}
+.note{font-size:13px;color:var(--muted)}
+.para{margin:0 0 .9em}
+.para .spk{font-weight:700;color:var(--accent)}
+input.blank{font:inherit;border:0;border-bottom:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);padding:0 6px;border-radius:4px 4px 0 0;text-align:center;min-width:5ch;max-width:100%}
+input.blank.ok{background:var(--ok-soft);border-color:var(--ok)}
+input.blank.bad{background:var(--bad-soft);border-color:var(--bad)}
+.num{font:700 11px ui-monospace,monospace;color:var(--muted);vertical-align:super;margin-right:2px}
+.fix{color:var(--ok);font-weight:600;background:var(--ok-soft);border-radius:4px;padding:0 4px}
+textarea{width:100%;min-height:220px;font:inherit;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.diff{line-height:2}
+.diff .w-ok{color:var(--ok)}
+.diff .w-bad{background:var(--bad-soft);color:var(--bad);text-decoration:line-through;border-radius:3px;padding:0 2px}
+.diff .w-miss{background:var(--miss-soft);color:var(--miss);border-radius:3px;padding:0 2px;font-weight:600}
+.score{font-weight:700;font-size:18px}
+.hidden{display:none}
+.legend span{margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Nghe chép chính tả · IELTS Listening</h1>
+  <p class="lead">Nghe audio rồi điền chỗ trống, hoặc chép toàn bài rồi để máy so từng từ với văn bản gốc. Nguồn: bộ tài liệu tặng của Xuan Phi IELTS (48 bài; 26 bài có audio gốc, 22 bài Advanced còn lại có audio giọng máy tạo bằng edge-tts). Tài liệu chỉ dùng học cá nhân.</p>
+
+  <div class="tabs" id="levels" role="tablist"></div>
+  <div class="list" id="list"></div>
+  <div class="card hidden" id="view"></div>
+</div>
+
+<script src="dictation-data.js"></script>
+<script>/* Audio nằm ở repo riêng LearnLG_audio (cùng nơi với audio các trang khác) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';const audioUrl=p=>/^https?:/.test(p)?p:AUDIO_BASE+p;</script>
+<script>
+(function(){
+'use strict';
+const D=window.DICTATION;
+const LEVELS=[['inter','Intermediate · hội thoại'],['adv','Advanced · bài nói']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='dictation.v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const saveStore=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let level='inter',curId=null,mode='fill';
+
+/* chuẩn hoá để so khớp: bỏ hoa/thường, dấu câu, ký hiệu $ */
+function norm(s){
+  return String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/\$/g,'').replace(/(\d),(\d)/g,'$1$2')
+    .replace(/[^a-z0-9'. À-ɏ-]/g,' ').replace(/(?<!\d)\./g,' ').replace(/\.(?!\d)/g,' ')
+    .replace(/-/g,' ').replace(/\s+/g,' ').trim();
+}
+const fullText=p=>p.paras.map(x=>x.replace(/\{\{(\d+)\}\}/g,(_,n)=>p.ans[n]||'')).join('\n');
+
+function renderLevels(){
+  $('levels').innerHTML=LEVELS.map(([k,t])=>`<button class="${k===level?'on':''}" data-l="${k}" role="tab">${t} (${D[k].length})</button>`).join('');
+  $('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>{level=b.dataset.l;curId=null;$('view').classList.add('hidden');renderLevels();renderList()});
+}
+function renderList(){
+  $('list').innerHTML=D[level].map(p=>{
+    const s=store[p.id];const b=s&&s.best!=null?`${s.best}%`:(p.tts?'🗣':'🔊');
+    return `<button class="item ${p.id===curId?'cur':''}" data-id="${p.id}"><span class="n">${p.n}</span><span class="t">${esc(p.title)}</span><span class="b ${s&&s.best>=90?'done':''}" title="${p.tts?'Giọng máy':'Có audio gốc'}">${b}</span></button>`;
+  }).join('');
+  $('list').querySelectorAll('.item').forEach(b=>b.onclick=()=>open(b.dataset.id));
+}
+function find(id){for(const k in D){const p=D[k].find(x=>x.id===id);if(p)return p}}
+
+function open(id){
+  curId=id;mode='fill';renderList();render();
+  $('view').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function render(){
+  const p=find(curId);const v=$('view');v.classList.remove('hidden');
+  const audio=p.audio?`<audio id="au" controls preload="metadata" src="${audioUrl(p.audio)}"></audio>`
+    :`<button id="tts" class="primary">▶ Đọc bằng giọng máy</button><button id="ttsStop">■ Dừng</button>`;
+  v.innerHTML=`<h2>${p.n}. ${esc(p.title)}</h2>
+    <div class="note">${p.audio?(p.tts?'Audio tạo bằng giọng máy (edge-tts, en-US), lưu ở repo LearnLG_audio.':'Audio gốc của bộ tài liệu.'):'Bài này không có file audio trong bộ tài liệu: dùng giọng đọc của trình duyệt (en-US), chất lượng và giọng phụ thuộc máy.'}</div>
+    <div class="bar">${audio}
+      <span class="row" id="speeds">${[0.75,1,1.25].map(r=>`<button data-r="${r}" class="${r===1?'on':''}">${r}×</button>`).join('')}${p.audio?'<button id="back">⟲ 5s</button>':''}</span>
+    </div>
+    <div class="tabs"><button data-m="fill" class="${mode==='fill'?'on':''}">Điền chỗ trống</button><button data-m="full" class="${mode==='full'?'on':''}">Chép toàn bài</button></div>
+    <div id="body"></div>`;
+  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
+  wireAudio(p);
+  mode==='fill'?renderFill(p):renderFull(p);
+}
+
+/* ---- âm thanh ---- */
+let rate=1;
+function wireAudio(p){
+  const au=$('au');rate=1;
+  $('speeds').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    rate=+b.dataset.r;$('speeds').querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));
+    if(au)au.playbackRate=rate;});
+  if($('back'))$('back').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-5);au.play()};
+  if($('tts')){
+    $('tts').onclick=()=>speak(p);
+    $('ttsStop').onclick=()=>speechSynthesis.cancel();
+  }
+}
+function speak(p){
+  if(!('speechSynthesis' in window)){alert('Trình duyệt này không hỗ trợ đọc bằng giọng máy.');return}
+  speechSynthesis.cancel();
+  const chunks=fullText(p).replace(/\n/g,' ').match(/[^.!?]+[.!?]*\s*/g)||[];
+  chunks.forEach(c=>{const u=new SpeechSynthesisUtterance(c.replace(/^[A-Za-z ]{1,18}:\s*/,''));u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)});
+}
+window.addEventListener('beforeunload',()=>{try{speechSynthesis.cancel()}catch(e){}});
+
+/* ---- điền chỗ trống ---- */
+function renderFill(p){
+  const saved=(store[p.id]&&store[p.id].fill)||{};
+  const html=p.paras.map(x=>{
+    let t=esc(x).replace(/^([A-Z][A-Za-z ]{1,18}:)/,'<span class="spk">$1</span>');
+    t=t.replace(/\{\{(\d+)\}\}/g,(_,n)=>{
+      const a=p.ans[n]||'';const w=Math.max(6,Math.min(34,a.length+2));
+      return `<span class="num">${n}</span><input class="blank" data-n="${n}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(saved[n]||'')}">`;
+    });
+    return `<p class="para">${t}</p>`;
+  }).join('');
+  $('body').innerHTML=`${html}
+    <div class="row"><button class="primary" id="chk">Kiểm tra</button><button id="show">Xem đáp án</button><button id="reset">Làm lại</button><span class="score" id="sc"></span></div>
+    <p class="note">Gõ đúng cụm từ nghe được; không phân biệt hoa/thường và dấu câu. Tiến trình tự lưu trên trình duyệt.</p>`;
+  const ins=[...$('body').querySelectorAll('input.blank')];
+  ins.forEach((i,idx)=>{
+    i.addEventListener('input',()=>{i.classList.remove('ok','bad');saveFill(p,ins)});
+    i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(ins[idx+1]||$('chk')).focus()}});
+  });
+  $('chk').onclick=()=>{
+    let ok=0;
+    ins.forEach(i=>{const a=norm(p.ans[i.dataset.n]);const good=norm(i.value)===a;i.classList.toggle('ok',good);i.classList.toggle('bad',!good&&i.value.trim()!=='');if(good)ok++});
+    const pct=Math.round(ok/ins.length*100);$('sc').textContent=`${ok}/${ins.length} đúng · ${pct}%`;
+    const s=store[p.id]||(store[p.id]={});s.best=Math.max(s.best||0,pct);saveStore();renderList();
+  };
+  $('show').onclick=()=>{ins.forEach(i=>{i.value=p.ans[i.dataset.n];i.classList.remove('bad');i.classList.add('ok')});$('sc').textContent=''};
+  $('reset').onclick=()=>{ins.forEach(i=>{i.value='';i.classList.remove('ok','bad')});$('sc').textContent='';saveFill(p,ins)};
+}
+function saveFill(p,ins){const s=store[p.id]||(store[p.id]={});s.fill={};ins.forEach(i=>{if(i.value)s.fill[i.dataset.n]=i.value});saveStore()}
+
+/* ---- chép toàn bài ---- */
+function tokens(s){return String(s).replace(/[’‘`]/g,"'").split(/\s+/).filter(Boolean)}
+function diff(ref,hyp){
+  const R=ref.map(w=>norm(w)),H=hyp.map(w=>norm(w));
+  const n=R.length,m=H.length;const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=R[i]===H[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const out=[];let i=0,j=0,ok=0;
+  while(i<n&&j<m){
+    if(R[i]===''){out.push(esc(ref[i]));i++}
+    else if(H[j]===''){j++}
+    else if(R[i]===H[j]){out.push(`<span class="w-ok">${esc(ref[i])}</span>`);i++;j++;ok++}
+    else if(dp[i+1][j]>=dp[i][j+1]){out.push(`<span class="w-miss">${esc(ref[i])}</span>`);i++}
+    else{out.push(`<span class="w-bad">${esc(hyp[j])}</span>`);j++}
+  }
+  while(i<n){out.push(R[i]===''?esc(ref[i]):`<span class="w-miss">${esc(ref[i])}</span>`);i++}
+  while(j<m){if(H[j]!=='')out.push(`<span class="w-bad">${esc(hyp[j])}</span>`);j++}
+  return {html:out.join(' '),ok,total:R.filter(Boolean).length};
+}
+function renderFull(p){
+  const saved=(store[p.id]&&store[p.id].full)||'';
+  $('body').innerHTML=`<p class="note">Nghe và gõ lại toàn bộ nội dung (với hội thoại, có thể bỏ tên người nói). Bấm “So với bản gốc” để xem từ nào đúng, thừa, thiếu.</p>
+    <textarea id="ta" spellcheck="false" placeholder="Gõ những gì bạn nghe được…">${esc(saved)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" id="cmp">So với bản gốc</button><button id="clr">Xoá</button><span class="score" id="sc"></span></div>
+    <div id="res" class="diff" style="margin-top:14px"></div>`;
+  $('ta').addEventListener('input',()=>{const s=store[p.id]||(store[p.id]={});s.full=$('ta').value;saveStore()});
+  $('clr').onclick=()=>{$('ta').value='';$('res').innerHTML='';$('sc').textContent='';const s=store[p.id]||(store[p.id]={});s.full='';saveStore()};
+  $('cmp').onclick=()=>{
+    const ref=tokens(fullText(p).replace(/^([A-Z][A-Za-z ]{1,18}:)\s*/gm,''));
+    const r=diff(ref,tokens($('ta').value.replace(/^([A-Z][A-Za-z ]{1,18}:)\s*/gm,'')));
+    const pct=r.total?Math.round(r.ok/r.total*100):0;
+    $('sc').textContent=`${r.ok}/${r.total} từ đúng · ${pct}%`;
+    $('res').innerHTML=`<div class="note legend"><span class="w-ok">đúng</span><span class="w-miss">thiếu / sai (bản gốc)</span><span class="w-bad">thừa / sai (bạn gõ)</span></div><p>${r.html}</p>`;
+    const s=store[p.id]||(store[p.id]={});s.best=Math.max(s.best||0,pct);saveStore();renderList();
+  };
+}
+
+renderLevels();renderList();
+})();
+</script>
+</body>
+</html>
