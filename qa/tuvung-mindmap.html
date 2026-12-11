@@ -71,6 +71,7 @@ svg.map{display:block;width:100%;height:auto}
 .lf.known rect{fill:var(--ok-soft);stroke:var(--ok)}
 .lf.sel rect{stroke-width:3.4;fill:var(--cs)}
 .lf.hid text{font-size:13px;font-style:italic;fill:var(--muted)}
+.lf.vn text:first-of-type{font-size:13.5px;font-style:italic;fill:var(--c)}
 .lf .tick{fill:var(--ok);font:700 13px var(--f-mono);text-anchor:start}
 .lf.book .star{fill:var(--bad);font-size:11px;text-anchor:end}
 .det{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;margin-bottom:22px;min-height:96px}
@@ -104,7 +105,8 @@ svg.map{display:block;width:100%;height:auto}
 .foot{margin-top:26px;font-size:12.5px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--graphite);color:var(--sheet);padding:7px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-@media (max-width:820px){.mapbox{display:none}}
+@media (max-width:820px){.mapbox{overflow-x:auto;-webkit-overflow-scrolling:touch}svg.map{min-width:720px}}
+@media (max-width:480px){svg.map{min-width:640px}}
 @media (max-width:480px){.rootcard{grid-template-columns:1fr;gap:2px}.rootcard .big{grid-row:auto;font-size:28px}.dh h2{font-size:23px}}
 .dh h2,.dvi,.exm .en,.tw b{overflow-wrap:anywhere}
 .exmode .mapbox,.exmode #det,.exmode h2.sec,.exmode #tree{display:none}
@@ -170,7 +172,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(known)); } catch (e) { } };
 let known = load();             // { 'u62:earphones': true }
 const KINDS = ['Tiền tố', 'Gốc từ', 'Hậu tố'], KIND_KEY = 'qa.vocab.mindmap.kind';
-let ui = { ex: false, unit: 0, kind: 'all', recall: false, sel: null, shown: {} };   // shown: từ đã lật ở chế độ tự kiểm tra
+let ui = { ex: false, unit: 0, kind: 'all', recall: false, sel: null, shown: {}, vi: {} };   // shown: từ đã lật ở chế độ tự kiểm tra
 
 const COL = { a: ['var(--print)', 'var(--print-soft)'], b: ['var(--ai)', 'var(--ai-soft)'], c: ['var(--bad)', 'var(--bad-soft)'] };
 const cstyle = k => '--c:' + COL[k][0] + ';--cs:' + COL[k][1];
@@ -213,8 +215,8 @@ function drawMap() {
     s += '<g class="br" style="' + cstyle(g.b.color) + '"><rect x="' + (g.bp[0] - w / 2) + '" y="' + (g.bp[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="20"/><text x="' + g.bp[0] + '" y="' + (g.bp[1] + 5) + '">' + esc(g.b.name.length > 22 ? g.b.name.split(' & ')[0] : g.b.name) + '</text></g>';
   });
   L.forEach(g => g.leaves.forEach(l => {
-    const w = l.w, hid = hidden(w.w), cls = 'lf' + (known[kid(w.w)] ? ' known' : '') + (ui.sel === w.w ? ' sel' : '') + (hid ? ' hid' : '') + (w.book ? ' book' : '');
-    const label = hid ? w.short : w.w;
+    const w = l.w, hid = hidden(w.w), vn = !hid && ui.vi[kid(w.w)], cls = 'lf' + (known[kid(w.w)] ? ' known' : '') + (ui.sel === w.w ? ' sel' : '') + (hid ? ' hid' : '') + (vn ? ' vn' : '') + (w.book ? ' book' : '');
+    const label = hid || vn ? w.short : w.w;
     s += '<g class="' + cls + '" style="' + cstyle(g.b.color) + '" data-w="' + esc(w.w) + '" tabindex="0" role="button" aria-label="' + esc(hid ? w.short : w.w) + (known[kid(w.w)] ? ', đã thuộc' : '') + '">' +
       '<rect x="' + (l.p[0] - LW / 2) + '" y="' + (l.p[1] - LH / 2) + '" width="' + LW + '" height="' + LH + '" rx="10"/>' +
       '<text x="' + l.p[0] + '" y="' + (l.p[1] + 5) + '">' + esc(label) + '</text>' +
@@ -266,9 +268,10 @@ function render() {
 
 function pick(w) {
   ui.sel = w;
+  if (!ui.recall) ui.vi[kid(w)] = !ui.vi[kid(w)];   // chạm lần 1: nghĩa tiếng Việt, lần 2: về tiếng Anh
   if (ui.recall) ui.shown[kid(w)] = true;
   render();
-  if (getComputedStyle(document.querySelector('.mapbox')).display === 'none') $('det').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (window.matchMedia('(max-width:820px)').matches) $('det').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   if (!ui.recall) speak(w);
 }
 document.addEventListener('click', e => {
