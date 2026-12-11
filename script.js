@@ -285,7 +285,7 @@ let route = 'luyen-cau';
 function parseHash() {
     const h = location.hash.slice(1);
     if (h === 'lo-trinh-vi') return pref.ui === 'ja' ? h : 'luyen-cau';   // Lộ trình tiếng Việt cho người Nhật (roadmap-vi.js)
-    if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
+    if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || h === 'lo-trinh-n3' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
     if (h === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5
     if (h === 'tu-vung') { try { rm.stab5 = '01'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // tab Từ vựng cũ: từ vựng nay nằm trong từng trạm (Giai đoạn 1)
     if (h === 'noi') return 'noi';   // Luyện nói AI: lộ trình riêng, gom tình huống của mọi cấp (noi.js)
@@ -330,8 +330,8 @@ $('goResume').onclick = () => withData(() => { helloOn = false; render(); window
 const SOLO = document.documentElement.classList.contains('mk-solo');   // trang làm bài thi thử mở ở tab riêng
 let navStack = [];                                  // các trang đã xem trong phiên này (cuối = trang hiện tại)
 let lastIn = load('hvn.last', {});                  // trang gần nhất trong từng mục: { course, n5, n4 }
-const sectionOf = r => r === 'noi' ? 'noi' : r === 'lo-trinh-vi' ? 'vi' : r === 'lo-trinh-n4' ? 'n4' : (r === 'lo-trinh' || /^thi-thu-/.test(r)) ? 'n5' : 'course';
-const sectionRoot = { course: 'luyen-cau', n5: 'lo-trinh', n4: 'lo-trinh-n4', noi: 'noi', vi: 'lo-trinh-vi' };
+const sectionOf = r => r === 'noi' ? 'noi' : r === 'lo-trinh-vi' ? 'vi' : r === 'lo-trinh-n4' ? 'n4' : r === 'lo-trinh-n3' ? 'n3' : (r === 'lo-trinh' || /^thi-thu-/.test(r)) ? 'n5' : 'course';
+const sectionRoot = { course: 'luyen-cau', n5: 'lo-trinh', n4: 'lo-trinh-n4', n3: 'lo-trinh-n3', noi: 'noi', vi: 'lo-trinh-vi' };
 function routeInfo(r) {
     const ja = JA(), course = { kicker: t('kicker'), h1: t('h1'), label: t('course'), parent: null };
     if (r === 'luyen-cau') return course;
@@ -342,6 +342,7 @@ function routeInfo(r) {
     if (ja) return course;
     if (r === 'lo-trinh') return { kicker: 'Luyện thi JLPT', h1: 'Lộ trình chinh phục N5', label: 'Lộ trình N5', parent: null };
     if (r === 'lo-trinh-n4') return { kicker: 'Luyện thi JLPT', h1: 'Lộ trình chinh phục N4', label: 'Lộ trình N4', parent: null };
+    if (r === 'lo-trinh-n3') return { kicker: 'Luyện thi JLPT', h1: 'Lộ trình chinh phục N3', label: 'Lộ trình N3', parent: null };
     if (r === 'noi') return { kicker: 'Luyện nói', h1: 'Luyện nói với AI', label: 'Luyện nói AI', parent: null };
     m = typeof MK_RE !== 'undefined' ? r.match(MK_RE) : null; if (m) return { kicker: 'Luyện thi JLPT · Lộ trình N5', h1: 'Thi thử JLPT N5 · Đề ' + m[1], label: 'Thi thử · Đề ' + m[1], parent: 'lo-trinh' };
     return course;
@@ -382,12 +383,13 @@ function renderNav() {
     let h = tab('luyen-cau', (JA() ? '文章練習' : 'Luyện câu') + ' · ' + done + '/' + LESSONS.length * 30, sec === 'course', JA() ? '文章練習' : 'Luyện câu song ngữ');
     const rmLvNow = route === 'lo-trinh-n4' ? 4 : route === 'lo-trinh' ? 5 : 0;
     if (route === 'lo-trinh-vi' && JA() && typeof vrTabsHtml === 'function') { $('sub').innerHTML = vrTabsHtml(); const c2 = $('sub').querySelector('[aria-current="page"]'); if (c2) $('sub').scrollLeft = Math.max(0, c2.offsetLeft + c2.offsetWidth - $('sub').clientWidth + 16); return; }
+    if (route === 'lo-trinh-n3' && !JA() && typeof n3TabsHtml === 'function') { $('sub').innerHTML = n3TabsHtml(); const c3 = $('sub').querySelector('[aria-current="page"]'); if (c3) $('sub').scrollLeft = Math.max(0, c3.offsetLeft + c3.offsetWidth - $('sub').clientWidth + 16); return; }   // roadmap-n3.js
     if (rmLvNow && !JA() && typeof rmStageTabsHtml === 'function') { $('sub').innerHTML = rmStageTabsHtml(rmLvNow); const c1 = $('sub').querySelector('[aria-current="page"]'); if (c1) $('sub').scrollLeft = Math.max(0, c1.offsetLeft + c1.offsetWidth - $('sub').clientWidth + 16); return; }
     const tm = route.match(/^chu-de-(\d+)$/), bm = route.match(/^bai-(\d+)$/), curTopic = tm ? +tm[1] : bm ? topicOf(+bm[1]) : 0;
     if (curTopic) {   // đang trong mục Luyện câu: các tab bên cạnh là những chủ đề khác
         h = tab('luyen-cau', (JA() ? '文章練習' : 'Luyện câu') + ' · ' + done + '/' + LESSONS.length * 30, false, JA() ? '文章練習' : 'Luyện câu song ngữ') + TOPICS.map((T, i) => tab('chu-de-' + (i + 1), T.mark + ' ' + esc(topicName(T)), i + 1 === curTopic, JA() ? T.dja : T.dvi)).join('');
     } else if (JA()) { if (typeof vrDoneCount === 'function') h += tab(go1('vi'), 'ベトナム語ロードマップ · ' + vrDoneCount() + '/16', sec === 'vi', 'ゼロから始めるベトナム語ロードマップ'); }
-    else if (!JA()) h += tab(go1('n5'), 'Lộ trình N5 · ' + rmDoneCount() + '/25', sec === 'n5', 'Lộ trình chinh phục N5') + tab(go1('n4'), 'Lộ trình N4 · ' + rm4DoneCount() + '/25', sec === 'n4', 'Lộ trình chinh phục N4') + tab(go1('noi'), '🎤 Luyện nói AI', sec === 'noi', 'Luyện nói với AI: tình huống của mọi cấp');
+    else if (!JA()) h += tab(go1('n5'), 'Lộ trình N5 · ' + rmDoneCount() + '/25', sec === 'n5', 'Lộ trình chinh phục N5') + tab(go1('n4'), 'Lộ trình N4 · ' + rm4DoneCount() + '/25', sec === 'n4', 'Lộ trình chinh phục N4') + tab(go1('n3'), 'Lộ trình N3 · ' + n3DoneCount() + '/50', sec === 'n3', 'Lộ trình chinh phục N3') + tab(go1('noi'), '🎤 Luyện nói AI', sec === 'noi', 'Luyện nói với AI: tình huống của mọi cấp');
     $('sub').innerHTML = h;
     // trên điện thoại thanh tab cuộn ngang: đưa tab đang chọn vào tầm nhìn (chỉ cuộn thanh tab, không cuộn trang)
     const cur = $('sub').querySelector('[aria-current="page"]');
@@ -417,6 +419,7 @@ function render() {
     if (mk) return JA() ? renderLessons() : renderMockExam(+mk[1], mk[2]);   // roadmap-mock.js: trang làm bài thi thử (mở ở tab mới)
     if (route === 'lo-trinh') return JA() ? renderLessons() : renderRoadmap();   // roadmap.js
     if (route === 'lo-trinh-n4') return JA() ? renderLessons() : renderRoadmapN4();   // roadmap-n4.js
+    if (route === 'lo-trinh-n3') return JA() ? renderLessons() : renderRoadmapN3();   // roadmap-n3.js
     if (route === 'noi') return JA() ? renderLessons() : renderNoiPage();   // noi.js
     if (route === 'kanji') return JA() ? renderLessons() : renderKanji();          // kanji.js
     const tp = route.match(/^chu-de-(\d+)$/); if (tp) return renderTopic(+tp[1]);
@@ -590,7 +593,7 @@ function renderLessons() {
                 '<span class="tm-t"><b>' + esc(topicName(T)) + '</b><span class="tm-s num">' + t('lessonsN', T.ls.length) + ' · ' + (full ? t('topicDone') + ' ✓' : o + '/' + tot) + '</span>' +
                 '<span class="bar"><i style="width:' + (o / tot * 100) + '%"></i></span></span></a>';
         }).join('') + '</div></div>';
-    if (!JA()) h += '<div class="course-frame">' + rmCourseCard() + '</div><div class="course-frame">' + rmCourseCardN4() + '</div>';   // roadmap.js — sau mục Chủ đề (Kanji N5 nằm trong Lộ trình)
+    if (!JA()) h += '<div class="course-frame">' + rmCourseCard() + '</div><div class="course-frame">' + rmCourseCardN4() + '</div><div class="course-frame">' + n3CourseCard() + '</div>';   // roadmap.js — sau mục Chủ đề (Kanji N5 nằm trong Lộ trình)
     if (JA() && typeof vrCourseCard === 'function') h += '<div class="course-frame">' + vrCourseCard() + '</div>';   // roadmap-vi.js — Lộ trình tiếng Việt từ số 0 cho người Nhật
     h += '<p class="hint">' + t('foot') + '</p>';
     $('view').innerHTML = h;

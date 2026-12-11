@@ -1,0 +1,90 @@
+/* ===== Lộ trình N3 (#lo-trinh-n3, roadmap-n3.js) — dùng lại khung của roadmap.css / kanji.css ===== */
+.n3-stage { margin: 0 0 12px; }
+.n3-map { display: flex; flex-direction: column; gap: 14px; }
+.n3-leg { display: flex; flex-direction: column; gap: 6px; }
+.n3-leg-h { font-size: 12.5px; color: var(--muted); }
+.n3-leg-h b { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; margin-right: 6px; color: var(--ink); }
+.n3-path { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px 4px; }
+.n3-path .rm-dot.jp { font-family: var(--f-jp-serif); font-size: 18px; }
+.rm-map-card { margin-bottom: 4px; }
+
+/* Ngữ pháp */
+.n3-g { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px !important; }
+.n3-g:last-child { margin-bottom: 0 !important; }
+.n3-hook { margin: 0; font-size: 13.5px; font-style: italic; color: var(--muted); }
+.n3-gn { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.9; color: var(--ai); font-family: var(--f-jp); }
+.n3-gd { margin: 0; line-height: 1.6; }
+.n3-formula { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.n3-formula i { font-style: normal; font-weight: 700; color: var(--muted); }
+.n3-fx { background: var(--sunken); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; }
+.n3-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.n3-pair > div { background: var(--sunken); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.n3-pair b { font-weight: 600; line-height: 1.7; }
+.n3-pj { display: flex; gap: 8px; align-items: flex-start; }
+.n3-pj .jp { font-size: 16px; line-height: 2; }
+.n3-note { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.n3-tip { margin: 0; font-size: 13.5px; background: var(--ai-soft); border-radius: 10px; padding: 9px 12px; line-height: 1.6; }
+.n3-tip b { color: var(--ai); margin-right: 4px; }
+.n3-exl { margin: 0 !important; }
+
+/* Bài tập */
+.n3-vi { font-weight: 600; }
+.n3-wrong { color: var(--ng); font-size: 17px; line-height: 2; }
+.n3-opts4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.n3-sline { min-height: 46px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--sunken); }
+.n3-chunks { display: flex; flex-wrap: wrap; gap: 6px; }
+.n3-chunk { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; background: var(--paper); }
+.n3-chunk.on { border-color: var(--ai); background: var(--ai-soft); }
+.n3-chunks .n3-chunk { cursor: pointer; }
+.n3-in { gap: 8px; flex-wrap: wrap; }
+.n3-input { flex: 1; min-width: 180px; font-family: var(--f-jp); }
+.n3-ans { margin: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 10px; background: var(--sunken); }
+.n3-model { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; line-height: 2; }
+.n3-model .jp { font-size: 16px; }
+.n3-mright { list-style: none; margin: 0 0 6px !important; padding: 8px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; border-radius: 10px; background: var(--sunken); }
+.n3-mright b { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); font-size: 12px; }
+.n3-letters { gap: 6px; }
+.n3-let { text-align: center; min-width: 40px; text-transform: uppercase; font-weight: 700; }
+.n3-own { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.n3-own p { margin: 0; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.n3-own .rm-vi { flex-basis: 100%; }
+.n3-quote { font-family: var(--f-jp-serif); }
+.n3-tr { margin: 6px 0 0; line-height: 1.7; }
+
+/* Kanji */
+.n3-sel { max-width: min(62vw, 360px); }
+.n3-kform { margin: 0; font-size: 20px; letter-spacing: .08em; }
+.n3-kall { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.kj-rd { flex-direction: row !important; flex-wrap: wrap; gap: 4px 16px !important; align-items: baseline; }
+
+/* Tổng quan ngữ pháp */
+.n3-find { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.n3-ovl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.n3-ovl li { border-bottom: 1px solid var(--line); }
+.n3-ovl a { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; padding: 8px 4px; color: var(--ink); text-decoration: none; }
+.n3-ovl a:hover { background: var(--ai-soft); }
+.n3-ovl b { font-size: 16px; font-family: var(--f-jp); color: var(--ai); line-height: 1.9; }
+.n3-ovl span { font-size: 13.5px; color: var(--muted); }
+.n3-ovl em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+/* Luyện đọc */
+.n3-rd-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.n3-rd-nav .chip { flex: none; }
+.n3-rd-box { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.n3-rd-box h4 { margin: 0; font-size: 15px; }
+.n3-rd-box .rm-passage { font-size: 16px; }
+.n3-rd-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 640px) {
+    .n3-pair { grid-template-columns: 1fr; }
+    .n3-ovl a { grid-template-columns: 1fr; }
+    .n3-opts4 { grid-template-columns: 1fr; }
+}
+.n3-rd-mn { margin: 14px 0 2px; font-size: 17px; }
+.n3-rd-tag { align-self: flex-start; display: inline-block; font-size: 11px; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: var(--ai-soft); color: var(--ai); font-weight: 600; margin: 2px 0 6px; }
+.n3-rd-gl { font-size: 13.5px; margin: 6px 0; }
+.n3-rd-gl ul { margin: 6px 0 0; padding-left: 20px; }
+.n3-rd-tb { border-collapse: collapse; margin: 6px 0; font-size: 14px; width: 100%; }
+.n3-rd-tb th, .n3-rd-tb td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.n3-rd-tb th { background: var(--paper); }
+.rm-passage .rm-say { align-self: flex-end; }
