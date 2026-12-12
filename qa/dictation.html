@@ -56,6 +56,23 @@ details.vi[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 .tr p{margin:0 0 .7em}
 @media (max-width:520px){.wl li{grid-template-columns:2em 1fr}.wl .m{grid-column:2}}
 .legend span{margin-right:12px}
+/* shadowing */
+.sh-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh-cur{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.sh-cur .spk{font-weight:700;color:var(--accent);margin-right:6px}
+.sh-text{font-size:20px;line-height:1.6;margin:4px 0 10px}
+.sh-text.hide{filter:blur(7px);user-select:none;cursor:pointer}
+.sh-vi{color:var(--muted);font-size:15px;margin:0 0 10px}
+.sh-live{min-height:1.6em;color:var(--muted);font-style:italic;margin:8px 0}
+button.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.sh-list{display:grid;gap:4px}
+.sh-row{display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;padding:6px 10px;border-radius:8px}
+.sh-row .n{font:700 12px ui-monospace,monospace;color:var(--muted);min-width:2ch}
+.sh-row .t{flex:1;line-height:1.4}
+.sh-row .b{font-size:12px;color:var(--muted)}
+.sh-row .b.done{color:var(--ok);font-weight:700}
+.sh-row.cur{border-color:var(--accent);background:var(--accent-soft)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -117,12 +134,13 @@ function render(){
     <div class="bar">${audio}
       <span class="row" id="speeds">${[0.75,1,1.25].map(r=>`<button data-r="${r}" class="${r===1?'on':''}">${r}×</button>`).join('')}${p.audio?'<button id="back">⟲ 5s</button>':''}</span>
     </div>
-    <div class="tabs"><button data-m="fill" class="${mode==='fill'?'on':''}">Điền chỗ trống</button><button data-m="full" class="${mode==='full'?'on':''}">Chép toàn bài</button></div>
+    <div class="tabs"><button data-m="fill" class="${mode==='fill'?'on':''}">Điền chỗ trống</button><button data-m="full" class="${mode==='full'?'on':''}">Chép toàn bài</button><button data-m="shadow" class="${mode==='shadow'?'on':''}">🎧 Shadowing từng câu</button></div>
     <div id="body"></div><div id="viBox"></div>`;
+  shStop();
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
   wireAudio(p);
   renderVi(p);
-  mode==='fill'?renderFill(p):renderFull(p);
+  mode==='fill'?renderFill(p):mode==='full'?renderFull(p):renderShadow(p);
 }
 
 /* ---- nghĩa tiếng Việt: từ cần điền + bản dịch cả bài ---- */
@@ -187,6 +205,107 @@ function renderFill(p){
   $('reset').onclick=()=>{ins.forEach(i=>{i.value='';i.classList.remove('ok','bad')});$('sc').textContent='';saveFill(p,ins)};
 }
 function saveFill(p,ins){const s=store[p.id]||(store[p.id]={});s.fill={};ins.forEach(i=>{if(i.value)s.fill[i.dataset.n]=i.value});saveStore()}
+
+
+/* ---- shadowing: nghe mẫu từng câu → nói theo → máy chấm ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let sh={i:0,hide:false,vi:false,auto:true,slow:false,id:null},mic=null,recUrl=null;
+function sentences(p){
+  const out=[];
+  p.paras.forEach((x,pi)=>{
+    const m=x.match(/^([A-Z][A-Za-z ]{1,18}):\s*/);const spk=m?m[1]:'';
+    let t=m?x.slice(m[0].length):x;
+    t=t.replace(/(\w)\{\{/g,'$1 {{').replace(/\}\}(\w)/g,'}} $1')
+       .replace(/\{\{(\d+)\}\}/g,(_,n,off,str)=>{const a=p.ans[n]||'';const mid=/[a-z,]\s$/.test(str.slice(0,off));return mid&&/^(?!I\b)[A-Z](?![A-Z])/.test(a)?a[0].toLowerCase()+a.slice(1):a})
+       .replace(/\.(\s\.){2}/g,'…').replace(/(\w)\(`?(\w+)\)/g,"$1'$2").replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
+    const parts=[];
+    t.split(/(?<=[.!?]["”')]?)\s+(?=\S)/).forEach(q=>{
+      const prev=parts[parts.length-1];
+      if(prev&&(/\b(Mr|Mrs|Ms|Dr|St|vs)\.$/.test(prev)||q.split(/\s+/).length<3))parts[parts.length-1]=prev+' '+q;
+      else parts.push(q);
+    });
+    parts.forEach((q,k)=>{if(q)out.push({spk:k===0?spk:'',text:q,pi})});
+  });
+  return out;
+}
+function pickVoice(){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const en=vs.filter(v=>/^en[-_]US/i.test(v.lang));
+  return en.find(v=>/natural|google|samantha|aria|jenny/i.test(v.name))||en[0]||null;
+}
+function say(text,r,cb){
+  if(!('speechSynthesis' in window)){alert('Trình duyệt này không hỗ trợ đọc bằng giọng máy.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;const v=pickVoice();if(v)u.voice=v;
+  let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};u.onend=fin;u.onerror=fin;
+  speechSynthesis.speak(u);
+}
+function shStop(){
+  try{speechSynthesis.cancel()}catch(e){}
+  if(mic){const m=mic;mic=null;try{m.rec&&m.rec.abort()}catch(e){}try{m.mr&&m.mr.state!=='inactive'&&m.mr.stop()}catch(e){}if(m.stream)m.stream.getTracks().forEach(t=>t.stop())}
+}
+function renderShadow(p){
+  if(sh.id!==p.id){sh.id=p.id;sh.i=0}
+  const S=sentences(p);if(sh.i>=S.length)sh.i=0;
+  const V=(window.DICTATION_VI||{})[p.id];
+  const best=(store[p.id]&&store[p.id].sh)||{};
+  const done=S.filter((_,k)=>best[k]>=80).length;
+  const cur=S[sh.i];
+  $('body').innerHTML=`<p class="note">Nghe câu mẫu rồi nói lại <b>ngay sau</b> giọng đọc, bắt chước nhịp điệu và ngữ điệu. Máy nhận dạng giọng bạn (Chrome / Edge / Safari) và tô từ đúng, thiếu, thừa. Cần cho phép micro. Đã đạt ≥80%: <b>${done}/${S.length}</b> câu.</p>
+    <div class="sh-top"><span class="row"><button id="shPrev">‹ Câu trước</button><b>Câu ${sh.i+1}/${S.length}</b><button id="shNext">Câu sau ›</button></span>
+      <span class="row"><label class="chk"><input type="checkbox" id="shAuto" ${sh.auto?'checked':''}> Tự bật mic sau khi nghe mẫu</label></span></div>
+    <div class="sh-cur">
+      <div class="sh-text ${sh.hide?'hide':''}" id="shText" title="${sh.hide?'Bấm để hiện chữ':''}">${cur.spk?`<span class="spk">${esc(cur.spk)}:</span>`:''}${esc(cur.text)}</div>
+      ${sh.vi&&V&&V.vi[cur.pi]?`<p class="sh-vi">${esc(V.vi[cur.pi])}</p>`:''}
+      <div class="row"><button class="primary" id="shPlay">▶ Nghe mẫu</button><button id="shSlow" class="${sh.slow?'on':''}">🐢 Chậm</button><button id="shMic">🎤 Nói theo</button><button id="shMine" class="hidden">▶ Nghe lại giọng tôi</button>
+        <button id="shHide" class="${sh.hide?'on':''}">👁 ${sh.hide?'Hiện chữ':'Ẩn chữ'}</button><button id="shVi" class="${sh.vi?'on':''}">🈯 Nghĩa</button></div>
+      <div class="sh-live" id="shLive"></div><div class="diff" id="shRes"></div><div class="score" id="shSc"></div>
+    </div>
+    <div class="sh-list">${S.map((q,k)=>`<button class="sh-row ${k===sh.i?'cur':''}" data-k="${k}"><span class="n">${k+1}</span><span class="t">${q.spk?`<b>${esc(q.spk)}:</b> `:''}${esc(q.text)}</span><span class="b ${best[k]>=80?'done':''}">${best[k]!=null?best[k]+'%':''}</span></button>`).join('')}</div>`;
+  const go=k=>{shStop();sh.i=(k+S.length)%S.length;renderShadow(p)};
+  $('shPrev').onclick=()=>go(sh.i-1);$('shNext').onclick=()=>go(sh.i+1);
+  $('body').querySelectorAll('.sh-row').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+  $('shAuto').onchange=e=>{sh.auto=e.target.checked};
+  $('shHide').onclick=()=>{sh.hide=!sh.hide;renderShadow(p)};
+  $('shText').onclick=()=>{if(sh.hide){sh.hide=false;renderShadow(p)}};
+  $('shVi').onclick=()=>{sh.vi=!sh.vi;renderShadow(p)};
+  $('shSlow').onclick=()=>{sh.slow=!sh.slow;$('shSlow').classList.toggle('on',sh.slow)};
+  const play=(auto)=>{shStop();$('shLive').textContent='🔊 Đang đọc mẫu…';say(cur.text,rate*(sh.slow?0.7:1),()=>{$('shLive').textContent='';if(auto&&sh.auto&&SR)startMic()})};
+  $('shPlay').onclick=()=>play(true);
+  $('shMic').onclick=()=>{if(mic){stopMic()}else{shStop();startMic()}};
+  function finish(heard,ok){
+    const res=diff(tokens(cur.text),tokens(heard));const pct=res.total?Math.round(res.ok/res.total*100):0;
+    $('shRes').innerHTML=`<div class="note legend"><span class="w-ok">đúng</span><span class="w-miss">thiếu / sai (bản gốc)</span><span class="w-bad">thừa / sai (bạn nói)</span></div><p>${res.html}</p>`;
+    $('shSc').textContent=`${res.ok}/${res.total} từ · ${pct}% — ${pct>=85?'Rất tốt! Sang câu tiếp.':pct>=60?'Khá ổn, thử lại để mượt hơn.':'Nghe lại mẫu (🐢 chậm) rồi thử lại.'}`;
+    const s=store[p.id]||(store[p.id]={});s.sh=s.sh||{};if(s.sh[sh.i]==null||pct>s.sh[sh.i])s.sh[sh.i]=pct;saveStore();
+    const row=$('body').querySelector(`.sh-row[data-k="${sh.i}"] .b`);if(row){row.textContent=s.sh[sh.i]+'%';row.classList.toggle('done',s.sh[sh.i]>=80)}
+  }
+  function stopMic(){if(!mic)return;try{mic.rec&&mic.rec.stop()}catch(e){}try{mic.mr&&mic.mr.state!=='inactive'&&mic.mr.stop()}catch(e){}}
+  function startMic(){
+    const m={rec:null,mr:null,stream:null,heard:''};mic=m;
+    const btn=$('shMic');btn.textContent='■ Dừng';btn.classList.add('rec');
+    const end=()=>{if(mic!==m)return;mic=null;btn.textContent='🎤 Nói theo';btn.classList.remove('rec');
+      if(m.stream)m.stream.getTracks().forEach(t=>t.stop());
+      if(m.heard.trim()){$('shLive').textContent='';finish(m.heard)}else $('shLive').textContent=SR?'Không nghe thấy gì. Bấm 🎤 để thử lại.':'';};
+    if(SR){
+      const r=new SR();m.rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;
+      r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript+' ';m.heard=t;$('shLive').textContent='🎤 '+t};
+      r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')$('shLive').textContent='Chưa được cấp quyền micro. Hãy cho phép micro cho trang này.'};
+      r.onend=()=>{try{m.mr&&m.mr.state!=='inactive'&&m.mr.stop()}catch(e){}setTimeout(end,150)};
+      $('shLive').textContent='🎤 Mời bạn nói…';
+      try{r.start()}catch(e){}
+    }else $('shLive').textContent='Trình duyệt không hỗ trợ nhận dạng giọng nói: ghi âm để tự nghe lại và tự chấm.';
+    /* ghi âm song song để nghe lại giọng mình (nếu trình duyệt cho phép) */
+    if(navigator.mediaDevices&&window.MediaRecorder)navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+      if(mic!==m){st.getTracks().forEach(t=>t.stop());return}
+      m.stream=st;const ch=[];const mr=new MediaRecorder(st);m.mr=mr;
+      mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+      mr.onstop=()=>{if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}));
+        const b=$('shMine');if(b){b.classList.remove('hidden');b.onclick=()=>{const a=new Audio(recUrl);a.play()}}
+        if(!SR)end()};
+      mr.start();
+    }).catch(()=>{});
+  }
+}
 
 /* ---- chép toàn bài ---- */
 function tokens(s){return String(s).replace(/[’‘`]/g,"'").split(/\s+/).filter(Boolean)}
