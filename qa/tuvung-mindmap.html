@@ -45,6 +45,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .meter{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 .count{font:600 13px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.voicebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.voicebox label{display:inline-flex;align-items:center;gap:6px}
+.voicebox select{max-width:min(320px,70vw);border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit}
+.voicebox .vhint{font-size:12.5px}
 .btn{border:1px solid var(--print);color:var(--print);background:var(--sheet);border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:600}
 .btn:hover{background:var(--print-soft)}
 .btn.fill{background:var(--print);color:var(--sheet)}
@@ -215,6 +219,7 @@ svg.map{display:block;width:100%;height:auto}
       <p class="ptnote">Dùng hình ảnh ④ để nhớ, dùng nghĩa ⑤ để dịch. Đừng cộng nghĩa máy móc: "ném trả lại" không phải là nghĩa tiếng Việt của reject.</p>
     </div>
   </details>
+  <div class="voicebox" id="voicebox"></div>
   <div id="rootcard"></div>
   <section class="excard" id="ex" hidden aria-live="polite"></section>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
@@ -255,12 +260,40 @@ const findWord = w => allWords().find(x => x.w === w);
 const hidden = w => ui.recall && !ui.shown[kid(w)];
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+/* ===================== Giọng đọc: tự chọn giọng tốt nhất, cho phép đổi giọng và tốc độ ===================== */
+const VOICE_KEY = 'qa.vocab.voice', RATE_KEY = 'qa.vocab.rate';
+const GOOD = [/natural|neural|online/i, /google us english/i, /\b(samantha|ava|allison|aria|jenny|guy|zoe|evan|nova)\b/i, /google uk english/i, /\b(daniel|karen|serena|moira|tessa)\b/i, /google/i];
+const enVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
+function voiceScore(v) {
+  let sc = 0; GOOD.forEach((re, i) => { if (re.test(v.name)) sc = Math.max(sc, 100 - i * 10); });
+  if (/^en[-_]US/i.test(v.lang)) sc += 5; else if (/^en[-_]GB/i.test(v.lang)) sc += 3;
+  if (v.localService === false) sc += 2;
+  return sc;
+}
+const bestVoice = () => enVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+function pickedVoice() {
+  const vs = enVoices(); let name = null; try { name = localStorage.getItem(VOICE_KEY); } catch (e) { }
+  return (name && vs.find(v => v.name === name)) || bestVoice();
+}
 function speak(text) {
   if (!('speechSynthesis' in window)) { toast('Trình duyệt này không có giọng đọc.'); return; }
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (v) u.voice = v;
+  const u = new SpeechSynthesisUtterance(text), v = pickedVoice(); let rate = 0.9; try { rate = parseFloat(localStorage.getItem(RATE_KEY)) || 0.9; } catch (e) { }
+  u.lang = v ? v.lang : 'en-US'; u.rate = rate; if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+function drawVoice() {
+  const box = $('voicebox'); if (!box) return;
+  const vs = enVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+  if (!vs.length) { box.innerHTML = '<span class="vhint">Máy này chưa có giọng tiếng Anh. Hãy cài giọng tiếng Anh trong cài đặt hệ thống.</span>'; return; }
+  const cur = pickedVoice(); let rate = '0.9'; try { rate = localStorage.getItem(RATE_KEY) || '0.9'; } catch (e) { }
+  box.innerHTML = '<label>Giọng đọc <select id="vsel" aria-label="Chọn giọng đọc">' + vs.map((v, i) => '<option value="' + esc(v.name) + '"' + (cur && v.name === cur.name ? ' selected' : '') + '>' + (i === 0 ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>').join('') + '</select></label>' +
+    '<label>Tốc độ <select id="vrate" aria-label="Tốc độ đọc">' + [['0.7', 'Chậm'], ['0.9', 'Vừa'], ['1', 'Bình thường']].map(r => '<option value="' + r[0] + '"' + (r[0] === rate ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></label>' +
+    '<button type="button" class="btn" id="vtest">🔊 Nghe thử</button>';
+  $('vsel').onchange = e => { try { localStorage.setItem(VOICE_KEY, e.target.value); } catch (x) { } speak('Hello, this is how I sound.'); };
+  $('vrate').onchange = e => { try { localStorage.setItem(RATE_KEY, e.target.value); } catch (x) { } speak('Reject, project, object.'); };
+  $('vtest').onclick = () => speak('Reject, project, object.');
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = drawVoice; }
 
 /* ===================== Dàn sơ đồ: gốc ở giữa, 3 nhánh cách nhau 120°, mỗi nhánh toả 4 từ ===================== */
 const CX = 480, CY = 360, RL = 335, LW = 124, LH = 42, RBS = [150, 170, 170];
@@ -534,6 +567,6 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 try { const k = localStorage.getItem(KIND_KEY); if (k === 'all' || KINDS.indexOf(k) >= 0) ui.kind = k; } catch (e) { }
 if (ui.kind !== 'all' && U().kind !== ui.kind) ui.unit = Math.max(0, UNITS.findIndex(u => u.kind === ui.kind));
 try { const n = +new URLSearchParams(location.search).get('unit'); const i = UNITS.findIndex(u => u.no === n); if (i >= 0) { ui.unit = i; if (ui.kind !== 'all' && UNITS[i].kind !== ui.kind) ui.kind = 'all'; } } catch (e) { }
-render();
+render(); drawVoice();
 </script>
 </body></html>
