@@ -79,7 +79,7 @@ svg.map{display:block;width:100%;height:auto}
 .lf .tick{fill:var(--ok);font:700 13px var(--f-mono);text-anchor:start}
 .lf.book .star{fill:var(--bad);font-size:11px;text-anchor:end}
 .det{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;margin-bottom:22px;min-height:96px}
-.det.empty{color:var(--muted);align-content:center;text-align:center}
+.tip .tipa{font:500 14px var(--f-mono);color:var(--muted);margin-left:8px}.tip .tpos{font:italic 13px var(--f-body);color:var(--muted);margin-left:6px}
 .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dh h2{font-size:26px}
 .ipa{font:500 14px var(--f-mono);color:var(--print)}
@@ -144,7 +144,7 @@ svg.map{display:block;width:100%;height:auto}
 .tip[hidden]{display:none}
 .tip .th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .tip .th b{font:700 16px var(--f-display)}
-.tip .th button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1}
+.tip .th button{margin-left:auto;border:1px solid var(--line);background:var(--paper);border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1}
 .tip .th button:hover{border-color:var(--print)}
 .tip .pt{border:0;background:transparent;padding:0}
 .tip .pt h3{display:none}
@@ -218,7 +218,6 @@ svg.map{display:block;width:100%;height:auto}
   <div class="voicebox" id="voicebox"></div>
   <div id="rootcard"></div>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
-  <section class="det empty" id="det" aria-live="polite">Bấm vào một từ trên sơ đồ để xem chi tiết.</section>
   <h2 class="sec">Bài tập điền câu</h2>
   <section class="excard" id="ex" aria-live="polite"></section>
   <p class="foot">Danh sách từ, ví dụ và mẹo nhớ ở đây được soạn mới theo ngữ cảnh kiểm thử phần mềm. Dấu ★ chỉ từ trùng với flashcard của sách Word Formation, chỉ gắn khi đã đối chiếu thật với bảng từ của sách, hiện mới có Unit 1, 2 và 62. Các unit khác chưa có ★ vì chưa kiểm tra, không có nghĩa là không trùng. Nội dung sách không được chép lại. Tiến độ "đã thuộc" lưu ngay trên trình duyệt này.</p>
@@ -354,20 +353,6 @@ function partsHtml(w) {
   if (d.auto) s += '<p class="ptnote">Tách tự động theo unit, phần còn lại chưa chú nghĩa. Nghĩa dùng: ' + esc(w.vi) + '.</p>';
   return s + '</div>';
 }
-function drawDetail() {
-  const el = $('det');
-  const w = ui.sel && findWord(ui.sel);
-  if (!w) { el.className = 'det empty'; el.innerHTML = 'Bấm vào một từ trên sơ đồ để xem chi tiết.'; return; }
-  el.className = 'det';
-  el.innerHTML =
-    '<div class="dh"><h2>' + esc(w.w) + '</h2><span class="ipa">' + esc(w.ipa) + '</span><span class="pos">' + esc(w.pos) + '</span>' + (w.book ? '<span class="badge">★ có trong sách</span>' : '') +
-    '<button type="button" class="ic" data-say="' + esc(w.w) + '" aria-label="Nghe từ ' + esc(w.w) + '">🔊</button></div>' +
-    '<p class="dvi">' + esc(w.vi) + '</p>' +
-    '<div class="exm"><p class="en">' + esc(w.ex) + ' <button type="button" class="ic" data-say="' + esc(w.ex) + '" aria-label="Nghe câu ví dụ" style="width:28px;height:28px;font-size:13px">🔊</button></p><p class="vi">' + esc(w.exVi) + '</p></div>' +
-    '<div class="qa"><b>Trong QA</b>' + esc(w.qa) + '</div>' +
-    '<p class="mem"><b>Mẹo nhớ:</b> ' + esc(U().tip) + '</p>' +
-    '<div><button type="button" class="btn ' + (known[kid(w.w)] ? 'plain' : 'fill') + '" data-known="' + esc(w.w) + '">' + (known[kid(w.w)] ? 'Bỏ đánh dấu đã thuộc' : '✓ Đã thuộc') + '</button></div>';
-}
 function drawTop() {
   const cnt = k => UNITS.filter(u => k === 'all' || u.kind === k).length;
   $('kinds').innerHTML = ['all'].concat(KINDS).map(k => '<button type="button" class="seg" data-kind="' + esc(k) + '" aria-pressed="' + (ui.kind === k) + '">' + (k === 'all' ? 'Tất cả' : esc(k)) + '<small>' + cnt(k) + '</small></button>').join('');
@@ -384,7 +369,7 @@ function hideTip() { const t = $('tip'); if (t) t.hidden = true; }
 function showTip(wd, from) {
   const w = findWord(wd), box = $('tip'); if (!w) return hideTip();
   const html = partsHtml(w); if (!html) return hideTip();
-  box.innerHTML = '<div class="th"><b>' + esc(hidden(w.w) ? w.short : w.w) + '</b><button type="button" data-tipclose aria-label="Đóng">✕</button></div>' + html;
+  box.innerHTML = '<div class="th"><b>' + esc(hidden(w.w) ? w.short : w.w) + '</b>' + (w.ipa ? '<span class="tipa">' + esc(w.ipa) + '</span>' : '') + (w.pos ? '<span class="tpos">' + esc(w.pos) + '</span>' : '') + '<button type="button" data-tipclose aria-label="Đóng">✕</button></div>' + html;
   box.hidden = false;
   const el = document.querySelector((from === 'tree' ? '#tree .tw' : '#map g.lf') + '[data-w="' + (window.CSS && CSS.escape ? CSS.escape(wd) : wd) + '"]') || document.querySelector('[data-w="' + wd + '"]');
   if (!el) return;
@@ -399,7 +384,7 @@ window.addEventListener('resize', hideTip);
 function render() {
   hideTip();
   drawTop();
-  drawMap(); drawDetail();
+  drawMap();
   if (!X || X.unit !== ui.unit) { startEx(); drawEx(); }   // bài tập nằm sau mindmap; chỉ dựng lại khi đổi unit, để không mất câu đang làm
 }
 
