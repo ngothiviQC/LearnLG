@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-/* Layout: một sơ đồ mindmap toả ra từ gốc từ ở giữa; bấm một từ để mở thẻ chi tiết bên dưới. Điện thoại: sơ đồ ẩn đi, dùng danh sách theo nhánh. */
+/* Layout: một sơ đồ mindmap toả ra từ gốc từ ở giữa; bấm một từ để mở thẻ chi tiết bên dưới. Bài tập điền câu nằm sau sơ đồ. */
 :root{
   --paper:#f6f7fa; --sheet:#ffffff; --ink:#18212f; --muted:#5b6475; --line:#dfe2ea;
   --print:#0f7a6a; --print-soft:#dcf1ec; --graphite:#2b3340;
@@ -113,7 +113,6 @@ svg.map{display:block;width:100%;height:auto}
 @media (max-width:480px){svg.map{min-width:640px}}
 @media (max-width:480px){.rootcard{grid-template-columns:1fr;gap:2px}.rootcard .big{grid-row:auto;font-size:28px}.dh h2{font-size:23px}}
 .dh h2,.dvi,.exm .en,.tw b{overflow-wrap:anywhere}
-.exmode .mapbox,.exmode #det,.exmode h2.sec,.exmode #tree{display:none}
 [hidden]{display:none!important}
 .excard{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
 .exhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -191,9 +190,6 @@ svg.map{display:block;width:100%;height:auto}
   <div class="bar">
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <span class="count" id="count">0/0 đã thuộc</span>
-    <button type="button" class="btn" id="mode" aria-pressed="false">Chế độ tự kiểm tra</button>
-    <button type="button" class="btn" id="exbtn" aria-pressed="false">Bài tập điền câu</button>
-    <button type="button" class="btn plain" id="reset">Xoá tiến độ</button>
   </div>
   <details class="how" id="how">
     <summary>Cách đọc nghĩa một từ: tiền tố + gốc + hậu tố</summary>
@@ -221,11 +217,10 @@ svg.map{display:block;width:100%;height:auto}
   </details>
   <div class="voicebox" id="voicebox"></div>
   <div id="rootcard"></div>
-  <section class="excard" id="ex" hidden aria-live="polite"></section>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
   <section class="det empty" id="det" aria-live="polite">Bấm vào một từ trên sơ đồ để xem chi tiết.</section>
-  <h2 class="sec">Danh sách theo nhánh</h2>
-  <div class="tree" id="tree"></div>
+  <h2 class="sec">Bài tập điền câu</h2>
+  <section class="excard" id="ex" aria-live="polite"></section>
   <p class="foot">Danh sách từ, ví dụ và mẹo nhớ ở đây được soạn mới theo ngữ cảnh kiểm thử phần mềm. Dấu ★ chỉ từ trùng với flashcard của sách Word Formation, chỉ gắn khi đã đối chiếu thật với bảng từ của sách, hiện mới có Unit 1, 2 và 62. Các unit khác chưa có ★ vì chưa kiểm tra, không có nghĩa là không trùng. Nội dung sách không được chép lại. Tiến độ "đã thuộc" lưu ngay trên trình duyệt này.</p>
 </div>
 <div class="tip" id="tip" role="dialog" aria-label="Thành phần từ" hidden></div>
@@ -331,13 +326,6 @@ function drawMap() {
   }));
   $('map').innerHTML = s;
 }
-function drawTree() {
-  $('tree').innerHTML = U().branches.map(b =>
-    '<div class="tg" style="' + cstyle(b.color) + '"><h3>' + esc(b.name) + '</h3><ul>' + b.words.map(w => {
-      const hid = hidden(w.w);
-      return '<li><button type="button" class="tw' + (hid ? ' hid' : '') + '" data-w="' + esc(w.w) + '"><b>' + esc(hid ? w.short : w.w) + (w.book ? ' ★' : '') + '</b><span>' + esc(hid ? 'bấm để xem từ' : w.ipa + ' · ' + w.vi) + '</span>' + (known[kid(w.w)] ? '<i aria-label="đã thuộc">✓</i>' : '') + '</button></li>';
-    }).join('') + '</ul></div>').join('');
-}
 
 /* ===================== Thành phần từ: lấy bản phân tích đầy đủ, nếu chưa có thì tự tách theo unit ===================== */
 const stripAffix = a => a.replace(/\s*\(\d\)/, '').split('/').map(x => x.replace(/-/g, '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);
@@ -387,8 +375,6 @@ function drawTop() {
   const u = U(), n = allWords().length, k = allWords().filter(w => known[kid(w.w)]).length;
   $('count').textContent = k + '/' + n + ' đã thuộc';
   $('meter').style.width = (n ? Math.round(100 * k / n) : 0) + '%';
-  $('mode').setAttribute('aria-pressed', ui.recall);
-  $('mode').textContent = ui.recall ? 'Thoát tự kiểm tra' : 'Chế độ tự kiểm tra';
   $('rootcard').innerHTML = '<div class="rootcard"><span class="big">' + esc(u.affix) + '</span><b>' + esc(u.kind) + ' · ' + esc(u.meaning) + '</b><span>' + esc(u.origin) + '. Unit ' + u.no + ' · ' + n + ' từ</span></div>';
 }
 
@@ -413,10 +399,8 @@ window.addEventListener('resize', hideTip);
 function render() {
   hideTip();
   drawTop();
-  document.body.classList.toggle('exmode', !!ui.ex);
-  $('ex').hidden = !ui.ex;
-  const eb = $('exbtn'); eb.setAttribute('aria-pressed', ui.ex ? 'true' : 'false'); eb.textContent = ui.ex ? 'Quay lại sơ đồ' : 'Bài tập điền câu';
-  if (ui.ex) drawEx(); else { drawMap(); drawTree(); drawDetail(); }
+  drawMap(); drawDetail();
+  if (!X || X.unit !== ui.unit) { startEx(); drawEx(); }   // bài tập nằm sau mindmap; chỉ dựng lại khi đổi unit, để không mất câu đang làm
 }
 
 function pick(w, from) {
@@ -440,8 +424,6 @@ document.addEventListener('keydown', e => {
   const g = e.target.closest && e.target.closest('g.lf'); if (!g) return;
   e.preventDefault(); pick(g.dataset.w, 'map');
 });
-$('mode').onclick = () => { ui.recall = !ui.recall; ui.shown = {}; if (ui.recall) ui.sel = null; render(); toast(ui.recall ? 'Chỉ hiện nghĩa. Bấm vào ô để lật ra từ tiếng Anh.' : 'Đã thoát chế độ tự kiểm tra'); };
-$('reset').onclick = () => { if (!confirm('Xoá toàn bộ tiến độ "đã thuộc" của các unit?')) return; known = {}; save(); render(); };
 
 /* ===================== Bài tập điền câu: đục lỗ trống từ câu ví dụ của từng từ ===================== */
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -504,11 +486,10 @@ function drawEx() {
       '<p>' + (X.score === n ? 'Đúng hết. Các từ này đã gắn được vào ngữ cảnh.' : 'Xem lại các câu sai bên dưới, rồi làm lại để nhớ chắc hơn.') + '</p>' +
       (X.wrong.length ? '<ul class="exwl">' + X.wrong.map(w => '<li><b>' + esc(w.w) + '</b> · ' + esc(w.vi) + '<br>' + esc(w.b.before + w.b.token + w.b.after) + '</li>').join('') + '</ul>' : '') + '</div>' +
       '<div class="exrow"><button type="button" class="btn fill" data-xretry>Làm lại</button>' +
-      (fresh.length ? '<button type="button" class="btn" data-xmark>Đánh dấu ' + fresh.length + ' từ đúng là đã thuộc</button>' : '') +
-      '<button type="button" class="btn plain" data-xexit>Về sơ đồ</button></div>';
+      (fresh.length ? '<button type="button" class="btn" data-xmark>Đánh dấu ' + fresh.length + ' từ đúng là đã thuộc</button>' : '') + '</div>';
     return;
   }
-  if (!n) { el.innerHTML = '<p>Unit này chưa có câu ví dụ để làm bài.</p><button type="button" class="btn plain" data-xexit>Về sơ đồ</button>'; return; }
+  if (!n) { el.innerHTML = '<p>Unit này chưa có câu ví dụ để làm bài.</p>'; return; }
   const it = X.items[X.i], w = it.w, ans = X.picked != null;
   const inflected = w.b.token.toLowerCase() !== w.w.toLowerCase();
   let h = '<div class="exhead"><h2>Điền từ vào câu · ' + exLabel() + '</h2>' + modes + '</div>' + cfgBar +
@@ -545,7 +526,6 @@ $('ex').addEventListener('change', e => {
   if (t.id === 'xs') exCfg.scope = t.value; else if (t.id === 'xl') exCfg.len = +t.value; else if (t.id === 'xn') exCfg.onlyNew = t.checked; else return;
   startEx(); drawEx();
 });
-$('exbtn').onclick = () => { ui.ex = !ui.ex; if (ui.ex) X = null; render(); };
 $('ex').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (d.xmode) { startEx(d.xmode); drawEx(); return; }
@@ -556,10 +536,9 @@ $('ex').addEventListener('click', e => {
   if (d.xnext != null) { if (X.i < X.items.length - 1) { X.i++; X.picked = null; X.right = null; X.typed = ''; } else X.done = true; drawEx(); return; }
   if (d.xretry != null) { startEx(); drawEx(); return; }
   if (d.xmark != null) { X.okWords.forEach(w => { known[w.uid + ':' + w.w] = true; }); save(); toast('Đã đánh dấu các từ đúng là đã thuộc'); drawTop(); drawEx(); return; }
-  if (d.xexit != null) { ui.ex = false; render(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !ui.ex || !X || X.done) return;
+  if (e.key !== 'Enter' || !X || X.done) return;
   if (X.picked != null) { const n = document.querySelector('[data-xnext]'); if (n) { e.preventDefault(); n.click(); } }
   else if (e.target && e.target.id === 'exin') { e.preventDefault(); exCheck(); }
 });
