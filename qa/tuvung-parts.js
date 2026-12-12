@@ -55,7 +55,7 @@ const PARTS = {
 
 /* Họ từ ject, xếp nhánh theo hướng của tiền tố để thấy: gốc giống nhau, hướng khác nhau thì nghĩa khác nhau. */
 UNITS.push({ id: 'u96', no: 96, kind: 'Gốc từ', affix: 'ject', meaning: 'ném', origin: 'gốc Latinh jacere (ném)',
-  tip: 'Gốc ject chỉ có một nghĩa: ném. Mỗi nhánh là một tiền tố, vì chính tiền tố đổi hướng ném: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Còn có in- (inject, tiêm vào), e- (eject, đẩy ra), sub- (subject, đặt dưới), ad- (adjective, thêm vào). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
+  tip: 'Gốc ject chỉ có một nghĩa: ném. Tiền tố không đổi nghĩa của gốc, chỉ thêm hướng cho hành động ném, nên mỗi nhánh là một tiền tố: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Còn có in- (inject, tiêm vào), e- (eject, đẩy ra), sub- (subject, đặt dưới), ad- (adjective, thêm vào). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
   branches: [
     { id: 'pro', name: 'pro-: ném ra trước', color: 'a', words: [
       { w: 'project', ipa: '/ˈprɑːdʒekt/', pos: 'n, v', vi: 'dự án; chiếu, dự báo', short: 'dự án', ex: 'Each project has its own test plan.', exVi: 'Mỗi dự án có kế hoạch test riêng.', qa: 'Tên công việc bạn đang làm. Thêm tên dự án vào mọi bug report.' },
