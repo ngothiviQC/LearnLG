@@ -111,7 +111,7 @@ const fullText=p=>p.paras.map(x=>x.replace(/\{\{(\d+)\}\}/g,(_,n)=>p.ans[n]||'')
 
 function renderLevels(){
   $('levels').innerHTML=LEVELS.map(([k,t])=>`<button class="${k===level?'on':''}" data-l="${k}" role="tab">${t} (${D[k].length})</button>`).join('');
-  $('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>{level=b.dataset.l;curId=null;$('view').style.minHeight='';$('view').classList.add('hidden');renderLevels();renderList()});
+  $('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAll();level=b.dataset.l;curId=null;$('view').style.minHeight='';$('view').classList.add('hidden');renderLevels();renderList()});
 }
 function renderList(){
   $('list').innerHTML=D[level].map(p=>{
@@ -182,7 +182,11 @@ function speak(p){
   const chunks=fullText(p).replace(/\n/g,' ').match(/[^.!?]+[.!?]*\s*/g)||[];
   chunks.forEach(c=>{const u=new SpeechSynthesisUtterance(c.replace(/^[A-Za-z ]{1,18}:\s*/,''));u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)});
 }
-window.addEventListener('beforeunload',()=>{try{speechSynthesis.cancel()}catch(e){}});
+/* tắt mọi âm thanh đang phát (audio gốc, câu mẫu, giọng máy, mic) khi rời trang/tab */
+function stopAll(){shStop();const a=$('au');if(a)a.pause();try{speechSynthesis.cancel()}catch(e){}}
+window.addEventListener('beforeunload',stopAll);window.addEventListener('pagehide',stopAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='hub-hidden')stopAll()});
 
 /* ---- điền chỗ trống ---- */
 function renderFill(p){
@@ -249,12 +253,19 @@ function say(text,r,cb){
 }
 let segAu=null;
 /* phát câu mẫu: audio gốc từng câu nếu có (và khớp số câu), không thì giọng máy */
+let preSeg=[];
+function segUrl(p,i){return audioUrl('dictation-audio/seg/'+p.id+'/'+String(i+1).padStart(2,'0')+'.mp3')}
+/* tải trước audio câu hiện tại và câu kế để lần nghe đầu không bị trễ/ngắt */
+function preloadSeg(p,S,i){
+  if((window.DICTATION_SEG||{})[p.id]!==S.length||i<0||i>=S.length)return;
+  const a=new Audio();a.preload='auto';a.src=segUrl(p,i);preSeg.push(a);if(preSeg.length>6)preSeg.shift();
+}
 function playModel(p,S,i,r,cb){
   const n=(window.DICTATION_SEG||{})[p.id];
   if(n===S.length){
     let used=false;const fb=()=>{if(!used){used=true;say(S[i].text,r,cb)}};
-    const a=new Audio(audioUrl('dictation-audio/seg/'+p.id+'/'+String(i+1).padStart(2,'0')+'.mp3'));
-    segAu=a;a.preservesPitch=true;a.playbackRate=r;
+    const a=new Audio(segUrl(p,i));
+    segAu=a;a.volume=1;a.preservesPitch=true;a.playbackRate=r;
     a.onended=()=>{if(segAu===a){segAu=null;used=true;cb&&cb()}};
     a.onerror=()=>{if(segAu===a){segAu=null;fb()}};
     a.play().catch(()=>{if(segAu===a){segAu=null;fb()}});
@@ -283,9 +294,10 @@ function renderShadow0(p){
     </div>
     <div class="sh-list">${S.map((q,k)=>`<button class="sh-row ${k===sh.i?'cur':''}" data-k="${k}"><span class="n">${k+1}</span><span class="t">${q.spk?`<b>${esc(q.spk)}:</b> `:''}${esc(q.text)}</span><span class="b ${best[k]>=80?'done':''}">${best[k]!=null?best[k]+'%':''}</span></button>`).join('')}</div>`;
   {const L=$('body').querySelector('.sh-list'),R=L&&L.querySelector('.sh-row.cur');if(R)L.scrollTop=R.offsetTop-L.offsetTop-L.clientHeight/2+R.offsetHeight/2}
-  const go=k=>{shStop();sh.i=(k+S.length)%S.length;renderShadow(p)};
+  preloadSeg(p,S,sh.i);preloadSeg(p,S,sh.i+1);
+  const go=(k,auto)=>{shStop();sh.i=(k+S.length)%S.length;renderShadow(p);if(auto)$('shPlay').click()};
   $('shPrev').onclick=()=>go(sh.i-1);$('shNext').onclick=()=>go(sh.i+1);
-  $('body').querySelectorAll('.sh-row').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+  $('body').querySelectorAll('.sh-row').forEach(b=>b.onclick=()=>go(+b.dataset.k,true));
       $('shVi').onclick=()=>{sh.vi=!sh.vi;renderShadow(p)};
   $('shSlow').onclick=()=>{sh.slow=!sh.slow;$('shSlow').classList.toggle('on',sh.slow)};
   const play=()=>{shStop();$('shLive').textContent='🔊 Đang đọc mẫu…';playModel(p,S,sh.i,rate*(sh.slow?0.7:1),()=>{$('shLive').textContent='';})};
