@@ -45,27 +45,27 @@ const PARTS = {
     why: 'Danh từ của object (động từ): ý kiến phản đối.' },
   subject: { p: [['sub-', 'Tiền tố', 'dưới'], ['ject', 'Gốc', 'ném']], lit: 'bị ném xuống dưới, đặt bên dưới',
     why: 'Cái được đặt xuống làm nền để bàn tới thì thành chủ đề, môn học, chủ ngữ. Động từ: bắt ai chịu tác động, nên subject to = chịu sự chi phối của.' },
+  projection: { p: [['pro-', 'Tiền tố', 'về phía trước'], ['ject', 'Gốc', 'ném'], ['-ion', 'Hậu tố', 'sự, hành động']], lit: 'việc ném ra phía trước',
+    why: 'Ném hình ra màn thì là chiếu; ném con số ra tương lai thì là dự báo.' },
+  objective: { p: [['ob-', 'Tiền tố', 'trước mặt'], ['ject', 'Gốc', 'ném'], ['-ive', 'Hậu tố', 'có tính, thuộc loại']], lit: 'thứ đặt ra trước mặt để nhắm tới',
+    why: 'Danh từ: đích đặt trước mặt để nhắm tới là mục tiêu. Tính từ: nhìn sự việc như một vật đặt trước mặt, không pha cảm xúc, nên là khách quan.' },
   adjective: { p: [['ad-', 'Tiền tố', 'thêm vào'], ['ject', 'Gốc', 'ném'], ['-ive', 'Hậu tố', 'có tính, thuộc loại']], lit: 'thứ ném thêm vào (danh từ)',
     why: 'Tính từ là từ "ném thêm vào" danh từ để bổ nghĩa cho nó.' }
 };
 
 /* Họ từ ject, xếp nhánh theo hướng của tiền tố để thấy: gốc giống nhau, hướng khác nhau thì nghĩa khác nhau. */
 UNITS.push({ id: 'u96', no: 96, kind: 'Gốc từ', affix: 'ject', meaning: 'ném', origin: 'gốc Latinh jacere (ném)',
-  tip: 'Cùng gốc ject = ném, đổi tiền tố là đổi hướng ném: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
+  tip: 'Gốc ject chỉ có một nghĩa: ném. Mỗi nhánh là một tiền tố, vì chính tiền tố đổi hướng ném: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Còn có in- (inject, tiêm vào), e- (eject, đẩy ra), sub- (subject, đặt dưới), ad- (adjective, thêm vào). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
   branches: [
-    { id: 'out', name: 'Ném ra trước, ra ngoài', color: 'a', words: [
+    { id: 'pro', name: 'pro-: ném ra trước', color: 'a', words: [
       { w: 'project', ipa: '/ˈprɑːdʒekt/', pos: 'n, v', vi: 'dự án; chiếu, dự báo', short: 'dự án', ex: 'Each project has its own test plan.', exVi: 'Mỗi dự án có kế hoạch test riêng.', qa: 'Tên công việc bạn đang làm. Thêm tên dự án vào mọi bug report.' },
       { w: 'projector', ipa: '/prəˈdʒektər/', pos: 'n', vi: 'máy chiếu', short: 'máy chiếu', ex: 'Test the slides on the projector before the demo.', exVi: 'Hãy thử các slide trên máy chiếu trước buổi demo.', qa: 'Demo cho khách: kiểm tra độ phân giải và tỉ lệ màn hình trước.' },
-      { w: 'eject', ipa: '/iˈdʒekt/', pos: 'v', vi: 'đẩy ra, rút ra', short: 'đẩy ra', ex: 'The app crashes when you eject the SD card.', exVi: 'Ứng dụng bị crash khi bạn rút thẻ SD ra.', qa: 'Test rút thiết bị lúc đang ghi dữ liệu: có mất dữ liệu không.' },
-      { w: 'trajectory', ipa: '/trəˈdʒektəri/', pos: 'n', vi: 'quỹ đạo, hướng đi', short: 'quỹ đạo', ex: 'The chart shows the growth trajectory of crash reports.', exVi: 'Biểu đồ cho thấy xu hướng tăng của các báo cáo crash.', qa: 'Đọc biểu đồ xu hướng lỗi theo từng bản phát hành.' }] },
-    { id: 'back', name: 'Ném lại, ném vào', color: 'b', words: [
+      { w: 'projection', ipa: '/prəˈdʒekʃn/', pos: 'n', vi: 'sự dự báo; sự chiếu', short: 'dự báo', ex: 'The projection shows the bug count falling by half.', exVi: 'Bản dự báo cho thấy số lỗi giảm một nửa.', qa: 'Báo cáo tiến độ test: dự báo số lỗi còn lại trước ngày phát hành.' }] },
+    { id: 're', name: 're-: ném trả lại', color: 'b', words: [
       { w: 'reject', ipa: '/rɪˈdʒekt/', pos: 'v', vi: 'từ chối, bác bỏ', short: 'từ chối', ex: 'The form rejects a phone number that contains letters.', exVi: 'Form từ chối số điện thoại có chứa chữ cái.', qa: 'Test validation: dữ liệu sai phải bị từ chối kèm thông báo rõ ràng.' },
-      { w: 'rejection', ipa: '/rɪˈdʒekʃn/', pos: 'n', vi: 'sự từ chối', short: 'sự từ chối', ex: 'A clear rejection message helps users fix the input.', exVi: 'Thông báo từ chối rõ ràng giúp người dùng sửa lại dữ liệu.', qa: 'Đọc lại câu thông báo lỗi: có nói rõ lý do từ chối không.' },
-      { w: 'inject', ipa: '/ɪnˈdʒekt/', pos: 'v', vi: 'tiêm vào, chèn vào', short: 'tiêm vào', ex: 'Try to inject SQL into the search box.', exVi: 'Hãy thử tiêm SQL vào ô tìm kiếm.', qa: 'Test bảo mật: SQL injection, chèn script vào ô nhập liệu.' },
-      { w: 'injection', ipa: '/ɪnˈdʒekʃn/', pos: 'n', vi: 'sự tiêm, tấn công chèn mã', short: 'chèn mã', ex: 'Input sanitizing blocks injection attacks.', exVi: 'Việc làm sạch dữ liệu nhập chặn được các cuộc tấn công chèn mã.', qa: 'Danh sách test bảo mật cơ bản luôn có mục injection.' }] },
-    { id: 'face', name: 'Ném chắn, ném xuống', color: 'c', words: [
+      { w: 'rejection', ipa: '/rɪˈdʒekʃn/', pos: 'n', vi: 'sự từ chối', short: 'sự từ chối', ex: 'A clear rejection message helps users fix the input.', exVi: 'Thông báo từ chối rõ ràng giúp người dùng sửa lại dữ liệu.', qa: 'Đọc lại câu thông báo lỗi: có nói rõ lý do từ chối không.' }] },
+    { id: 'ob', name: 'ob-: ném chắn trước', color: 'c', words: [
       { w: 'object', ipa: '/ˈɑːbdʒekt/', pos: 'n, v', vi: 'vật thể; phản đối', short: 'vật thể; phản đối', ex: 'Developers may object to a bug report.', exVi: 'Lập trình viên có thể phản đối một báo cáo lỗi.', qa: 'Danh từ nhấn âm đầu (OB-ject), động từ nhấn âm sau (ob-JECT). Trong lập trình, object là đối tượng.' },
       { w: 'objection', ipa: '/əbˈdʒekʃn/', pos: 'n', vi: 'sự phản đối', short: 'sự phản đối', ex: 'Raise any objection before the release.', exVi: 'Hãy nêu mọi ý kiến phản đối trước khi phát hành.', qa: 'Họp quyết định phát hành: nói rõ lý do phản đối.' },
-      { w: 'subject', ipa: '/ˈsʌbdʒekt/', pos: 'n, adj, v', vi: 'chủ đề; đối tượng; chịu', short: 'chủ đề', ex: 'The subject of the email is missing.', exVi: 'Tiêu đề của email bị thiếu.', qa: 'Trường Subject của email. "Subject to change" = có thể thay đổi.' },
-      { w: 'adjective', ipa: '/ˈædʒektɪv/', pos: 'n', vi: 'tính từ', short: 'tính từ', ex: 'Use a precise adjective to describe the bug.', exVi: 'Hãy dùng tính từ chính xác để mô tả lỗi.', qa: 'Viết bug report: tránh tính từ mơ hồ như "weird", "bad".' }] }
+      { w: 'objective', ipa: '/əbˈdʒektɪv/', pos: 'n, adj', vi: 'mục tiêu; khách quan', short: 'mục tiêu', ex: 'State the objective of the test.', exVi: 'Hãy nêu mục tiêu của bài test.', qa: 'Báo lỗi cần khách quan: chỉ nêu sự thật, không đánh giá người viết code.' }] }
   ] });
