@@ -110,6 +110,20 @@ const PARTS = {
     why: 'Tính từ là từ "ném thêm vào" danh từ để bổ nghĩa cho nó.' }
 };
 
+
+/* Nạp nhanh phân tích từ dạng chữ. Mỗi dòng: từ | phần~phần~phần | hình ảnh (nghĩa đen) | vì sao (có thể để trống)
+   Mỗi phần viết: chữ=Vai trò=nghĩa, với vai trò P (tiền tố), G (gốc), H (hậu tố). Từ đã có sẵn trong PARTS thì giữ bản cũ. */
+function addParts(src) {
+  const R = { P: 'Tiền tố', G: 'Gốc', H: 'Hậu tố' };
+  src.split('\n').forEach(l => {
+    l = l.trim(); if (!l || l[0] === '#') return;
+    const f = l.split('|'), w = f[0].trim(); if (PARTS[w]) return;
+    const p = f[1].split('~').map(x => { const q = x.split('='); return [q[0].trim(), R[q[1].trim()], q.slice(2).join('=').trim()]; });
+    PARTS[w] = { p, lit: (f[2] || '').trim(), why: (f[3] || '').trim() };
+    if (!PARTS[w].why) delete PARTS[w].why;
+  });
+}
+
 /* Họ từ ject, xếp nhánh theo hướng của tiền tố để thấy: gốc giống nhau, hướng khác nhau thì nghĩa khác nhau. */
 UNITS.push({ id: 'u96', no: 96, kind: 'Gốc từ', affix: 'ject', meaning: 'ném', origin: 'gốc Latinh jacere (ném)',
   tip: 'Gốc ject chỉ có một nghĩa: ném. Tiền tố không đổi nghĩa của gốc, chỉ thêm hướng cho hành động ném, nên mỗi nhánh là một tiền tố: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Còn có in- (inject, tiêm vào), e- (eject, đẩy ra), sub- (subject, đặt dưới), ad- (adjective, thêm vào). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
