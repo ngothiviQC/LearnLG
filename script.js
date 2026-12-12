@@ -406,6 +406,7 @@ function render() {
         return withData(render, true);
     }
     trackRoute(route); renderHeader(); renderNav();
+    if (typeof shStop === 'function' && !/^bai-/.test(route)) shStop();   // rời trang bài học: tắt micro và âm thanh shadowing
     if (typeof noiActive === 'function' && !noiActive() && typeof noiStop === 'function') noiStop();   // rời tab Luyện nói: tắt micro và giọng đọc
     document.body.classList.toggle('nofuri', !pref.furi);
     const hello = !pref.ui || helloOn;
@@ -478,6 +479,7 @@ function gramBlock(no, i) {
         L.map(([p, d]) => '<li><span class="sg-p jp" lang="ja">' + rubyHtml(p) + '</span><span class="sg-d" lang="vi">' + esc(d) + '</span></li>').join('') + '</ul></details>';
 }
 function renderWrite(set) {
+    if (pref.wtab === 'shadow' && typeof renderShadowJa === 'function') return renderShadowJa(set);   // shadow.js
     const s = wsFor(set), n = s.order.length, i = s.order[s.pos], it = set.items[i], g = wgr[set.key] || {};
     const vj = pref.dir === 'vj', mc = pref.mode === 'mc', fixed = it[3] === 1;
     const ans = vj ? it[2] : it[0];
@@ -485,7 +487,7 @@ function renderWrite(set) {
     let h = lessonCrumbs(set.no) + '<section class="card"><div class="wtop"><div style="flex:1;min-width:0"><h2>' + esc(set.title) + '</h2>' +
         (set.jt ? '<div class="jt jp" lang="ja">' + rubyHtml(set.jt) + '</div>' : '') + (set.sub ? '<div class="sub" lang="vi">' + esc(set.sub) + '</div>' : '') + '</div>' +
         (set.audio ? '<a class="btn sm" href="https://drive.google.com/file/d/' + esc(set.audio) + '/view" target="_blank" rel="noopener">' + t('driveLink', dispNo(set.no)) + '</a>' : '') + '</div>' +
-        ctrlRow() +
+        '<div class="settings">' + shTabs() + '</div>' + ctrlRow() +
         '<div class="settings">' + seg(t('order'), 'data-wm', ['seq', 'rand', 'todo'].map(m => [m, t(m)]), pref.wmode) +
         '<span class="r">' + sw('', pref.furi, 'Furigana', 'furi') + '</span></div>' +
         '<div class="prog"><span class="num">' + t('reachedN', okN, set.items.length) + '</span><div class="bar"><i style="width:' + (okN / set.items.length * 100) + '%;background:var(--ok)"></i></div></div>' +
@@ -528,6 +530,7 @@ function renderWrite(set) {
     if (s.pos + 1 >= n && s.checked) h += '<p class="hint">' + t('lapDone', n) + '</p>';
     $('view').innerHTML = h;
 
+    $('view').querySelectorAll('[data-wtab]').forEach(b => b.onclick = () => { stopAudio(); pref.wtab = b.dataset.wtab; savePref(); render(); });
     const inp = $('wIn'), val = () => inp ? inp.value : '';
     if (inp) inp.oninput = () => { s.input = inp.value; };
     if (inp) inp.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!s.checked) check(); else nextW(); } };
