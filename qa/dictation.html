@@ -287,6 +287,7 @@ function viLine(S,i,V){
   const grp=S.map((q,k)=>[q,k]).filter(x=>x[0].pi===pi).map(x=>x[1]);
   const v=splitVi(para);
   if(v.length===grp.length)return `<p class="sh-vi">${esc(v[grp.indexOf(i)])}</p>`;
+  if(grp.length===1)return `<p class="sh-vi">${esc(para.replace(/^[A-Za-zÀ-ỹ ]{1,20}:\s*/,''))}</p>`;  // đoạn chỉ có 1 câu: bản dịch cả đoạn chính là nghĩa của câu, không cần nhãn
   return `<p class="sh-vi"><span class="note">Nghĩa cả đoạn:</span> ${esc(para)}</p>`;
 }
 function renderShadow(p){keepScroll(()=>renderShadow0(p))}
