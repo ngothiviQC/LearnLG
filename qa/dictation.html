@@ -88,6 +88,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:va
 <script src="dictation-data.js"></script>
 <script src="dictation-vi.js"></script>
 <script src="dictation-seg.js"></script>
+<script src="dictation-vi-sent.js"></script>
 <script>/* Audio nằm ở repo riêng LearnLG_audio (cùng nơi với audio các trang khác) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';const audioUrl=p=>/^https?:/.test(p)?p:AUDIO_BASE+p;</script>
 <script>
 (function(){
@@ -282,9 +283,11 @@ function splitVi(t){
   b.split(/(?<=[.!?…]["”')]?)\s+(?=\S)/).forEach(q=>{const pv=out[out.length-1];if(pv&&q.split(/\s+/).length<2)out[out.length-1]=pv+' '+q;else out.push(q)});
   return out;
 }
-function viLine(S,i,V){
+function viLine(S,i,V,id){
   const pi=S[i].pi,para=V.vi[pi];if(!para)return '';
   const grp=S.map((q,k)=>[q,k]).filter(x=>x[0].pi===pi).map(x=>x[1]);
+  const man=((window.DICTATION_VI_S||{})[id]||{})[pi];  // bản dịch viết riêng theo từng câu cho đoạn không tách được tự động
+  if(man&&man.length===grp.length)return `<p class="sh-vi">${esc(man[grp.indexOf(i)])}</p>`;
   const v=splitVi(para);
   if(v.length===grp.length)return `<p class="sh-vi">${esc(v[grp.indexOf(i)])}</p>`;
   if(grp.length===1)return `<p class="sh-vi">${esc(para.replace(/^[A-Za-zÀ-ỹ ]{1,20}:\s*/,''))}</p>`;  // đoạn chỉ có 1 câu: bản dịch cả đoạn chính là nghĩa của câu, không cần nhãn
@@ -302,7 +305,7 @@ function renderShadow0(p){
     <div class="sh-top"><span class="row"><button id="shPrev">‹ Câu trước</button><b>Câu ${sh.i+1}/${S.length}</b><button id="shNext">Câu sau ›</button></span></div>
     <div class="sh-cur">
       <div class="sh-text" id="shText">${cur.spk?`<span class="spk">${esc(cur.spk)}:</span>`:''}${esc(cur.text)}</div>
-      ${sh.vi&&V?viLine(S,sh.i,V):''}
+      ${sh.vi&&V?viLine(S,sh.i,V,p.id):''}
       <div class="row"><button class="primary" id="shPlay">▶ Nghe mẫu</button><button id="shSlow" class="${sh.slow?'on':''}">🐢 Chậm</button><button id="shMic">🎤 Nói theo</button><button id="shMine" class="hidden">▶ Nghe lại giọng tôi</button><button id="shVi" class="${sh.vi?'on':''}">🈯 Nghĩa</button></div>
       <div class="sh-live" id="shLive"></div><div class="diff" id="shRes"></div><div class="score" id="shSc"></div>
     </div>
