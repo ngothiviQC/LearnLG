@@ -135,6 +135,34 @@ svg.map{display:block;width:100%;height:auto}
 .exrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .exres b{font:700 34px var(--f-display)}
 .exwl{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+
+/* Thành phần từ: mini mindmap  [tiền tố] + [gốc] + [hậu tố] -> hình ảnh -> nghĩa dùng */
+.pt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;background:var(--paper)}
+.pt h3{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--graphite);margin:0}
+.ptrow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 8px}
+.ptn{background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-width:84px;text-align:center;display:grid;gap:1px}
+.ptn b{font:700 18px var(--f-display)}
+.ptn i{font:600 10.5px var(--f-mono);font-style:normal;text-transform:uppercase;letter-spacing:.05em}
+.ptn span{font-size:12.5px;color:var(--muted)}
+.ptn.px{border-color:var(--ai)}.ptn.px i,.ptn.px b{color:var(--ai)}
+.ptn.rt{border-color:var(--print);background:var(--print-soft)}.ptn.rt i,.ptn.rt b{color:var(--print)}
+.ptn.sx{border-color:var(--bad)}.ptn.sx i,.ptn.sx b{color:var(--bad)}
+.ptn.rs{border-style:dashed}
+.ptop{align-self:center;font:700 16px var(--f-mono);color:var(--muted)}
+.ptn.lit{border-color:var(--graphite);background:var(--sheet)}
+.ptn.use{border-color:var(--ok);background:var(--ok-soft)}.ptn.use i{color:var(--ok)}
+.ptn.lit,.ptn.use{text-align:left}.ptn.lit b,.ptn.use b{font:600 15px var(--f-body);color:var(--ink)}
+.ptwhy{font-size:13px;margin:0;color:var(--ink)}.ptwhy b{color:var(--graphite)}
+.ptnote{font-size:12px;color:var(--muted);margin:0}
+.how{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:14px}
+.how summary{cursor:pointer;font:600 15px var(--f-display)}
+.how .ht{display:grid;gap:8px;margin-top:10px}
+.how .hn{border-left:4px solid var(--c);background:var(--cs);border-radius:0 10px 10px 0;padding:6px 12px;font-size:13.5px}
+.how .hn b{font-weight:600}
+.how .hn small{display:block;color:var(--muted);font-size:12.5px}
+.how .hk{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.how .hk .hn b{display:block;margin-bottom:2px}
+.how h4{margin:6px 0 0;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="wrap">
@@ -152,6 +180,23 @@ svg.map{display:block;width:100%;height:auto}
     <button type="button" class="btn" id="exbtn" aria-pressed="false">Bài tập điền câu</button>
     <button type="button" class="btn plain" id="reset">Xoá tiến độ</button>
   </div>
+  <details class="how" id="how">
+    <summary>Cách đọc nghĩa một từ: tiền tố + gốc + hậu tố</summary>
+    <div class="ht">
+      <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>① Gốc</b> cho hành động hoặc hình ảnh nền<small>ject = ném · spect = nhìn · port = mang</small></div>
+      <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>② Tiền tố</b> cho hướng hoặc cách thực hiện<small>re- lại, ngược lại · pro- về phía trước · ob- chắn trước mặt, chống lại · in- vào trong</small></div>
+      <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>③ Hậu tố</b> cho loại từ<small>-ion danh từ chỉ hành động · -or người hoặc vật làm · -ive tính từ</small></div>
+      <div class="hn" style="--c:var(--graphite);--cs:var(--paper)"><b>④ Hình ảnh (nghĩa đen)</b> = ② ghép ① ghép ③<small>re + ject = ném trả lại · pro + ject = ném ra phía trước · ob + ject = ném ra chắn trước mặt</small></div>
+      <div class="hn" style="--c:var(--ok);--cs:var(--ok-soft)"><b>⑤ Nghĩa dùng</b> = hình ảnh được dùng theo nghĩa bóng, trong ngữ cảnh cụ thể<small>ném trả lại đề nghị → từ chối · ném ý tưởng về tương lai → dự án · ném lời chắn lại → phản đối</small></div>
+      <h4>Vì sao cùng gốc ject mà nghĩa khác nhau?</h4>
+      <div class="hk">
+        <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Khác tiền tố</b>Gốc vẫn là "ném", tiền tố chỉ thêm hướng: re- (lại), pro- (trước), ob- (chắn). Nghĩa của cả từ khác nhau, còn nghĩa của gốc không đổi.</div>
+        <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Nghĩa bóng</b>Người ta ném ý tưởng, lời nói, đề nghị chứ không chỉ ném vật. Hình ảnh giữ nguyên nhưng vật bị ném đổi khác.</div>
+        <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Từ loại</b>Cùng một từ có thể có hai nghĩa theo từ loại: object (n) vật thể, object (v) phản đối, khác trọng âm.</div>
+      </div>
+      <p class="ptnote">Dùng hình ảnh ④ để nhớ, dùng nghĩa ⑤ để dịch. Đừng cộng nghĩa máy móc: "ném trả lại" không phải là nghĩa tiếng Việt của reject.</p>
+    </div>
+  </details>
   <div id="rootcard"></div>
   <section class="excard" id="ex" hidden aria-live="polite"></section>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
@@ -162,6 +207,7 @@ svg.map{display:block;width:100%;height:auto}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="tuvung-data.js"></script>
+<script src="tuvung-parts.js"></script>
 <script src="tuvung-ex2.js"></script>
 <script>
 UNITS.forEach(u => u.branches.forEach(b => b.words.forEach(w => { const e = (typeof EX2 !== 'undefined' && EX2[u.id] || {})[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })));
@@ -233,6 +279,33 @@ function drawTree() {
       return '<li><button type="button" class="tw' + (hid ? ' hid' : '') + '" data-w="' + esc(w.w) + '"><b>' + esc(hid ? w.short : w.w) + (w.book ? ' ★' : '') + '</b><span>' + esc(hid ? 'bấm để xem từ' : w.ipa + ' · ' + w.vi) + '</span>' + (known[kid(w.w)] ? '<i aria-label="đã thuộc">✓</i>' : '') + '</button></li>';
     }).join('') + '</ul></div>').join('');
 }
+
+/* ===================== Thành phần từ: lấy bản phân tích đầy đủ, nếu chưa có thì tự tách theo unit ===================== */
+const stripAffix = a => a.replace(/\s*\(\d\)/, '').split('/').map(x => x.replace(/-/g, '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+function autoParts(w, u) {
+  const word = w.w.toLowerCase(); if (/[^a-z]/.test(word)) return null;
+  const vs = stripAffix(u.affix);
+  if (u.kind === 'Tiền tố') { const v = vs.find(x => word.startsWith(x) && word.length > x.length + 1); return v ? { auto: true, p: [[v + '-', 'Tiền tố', u.meaning], [word.slice(v.length), 'Phần còn lại', 'chưa chú nghĩa']] } : null; }
+  if (u.kind === 'Hậu tố') { const v = vs.find(x => word.endsWith(x) && word.length > x.length + 2); return v ? { auto: true, p: [[word.slice(0, -v.length), 'Phần còn lại', 'chưa chú nghĩa'], ['-' + v, 'Hậu tố', u.meaning]] } : null; }
+  let best = null; vs.forEach(v => { const i = word.indexOf(v); if (i >= 0 && (!best || v.length > best.v.length)) best = { v, i }; }); if (!best) return null;
+  const pre = word.slice(0, best.i), suf = word.slice(best.i + best.v.length), p = [];
+  if (pre) p.push([pre + '-', 'Tiền tố', PX[pre] || 'chưa chú nghĩa']);
+  p.push([best.v, 'Gốc', u.meaning]);
+  if (suf) p.push(['-' + suf, 'Hậu tố', SX[suf] || 'chưa chú nghĩa']);
+  return { auto: true, p };
+}
+const partsOf = w => PARTS[w.w] || autoParts(w, U());
+const ROLE = { 'Tiền tố': 'px', 'Gốc': 'rt', 'Hậu tố': 'sx', 'Phần còn lại': 'rs' };
+function partsHtml(w) {
+  const d = partsOf(w); if (!d) return '';
+  const node = x => '<div class="ptn ' + (ROLE[x[1]] || '') + '"><i>' + esc(x[1]) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[2]) + '</span></div>';
+  let s = '<div class="pt"><h3>Thành phần từ</h3><div class="ptrow">' + d.p.map(node).join('<span class="ptop">+</span>');
+  if (d.lit) s += '<span class="ptop">→</span><div class="ptn lit"><i>Hình ảnh</i><b>' + esc(d.lit) + '</b></div><span class="ptop">⇒</span><div class="ptn use"><i>Nghĩa dùng</i><b>' + esc(w.vi) + '</b></div>';
+  s += '</div>';
+  if (d.why) s += '<p class="ptwhy"><b>Vì sao:</b> ' + esc(d.why) + '</p>';
+  if (d.auto) s += '<p class="ptnote">Tách tự động theo unit, phần còn lại chưa chú nghĩa. Nghĩa dùng: ' + esc(w.vi) + '.</p>';
+  return s + '</div>';
+}
 function drawDetail() {
   const el = $('det');
   const w = ui.sel && findWord(ui.sel);
@@ -243,6 +316,7 @@ function drawDetail() {
     '<button type="button" class="ic" data-say="' + esc(w.w) + '" aria-label="Nghe từ ' + esc(w.w) + '">🔊</button></div>' +
     '<p class="dvi">' + esc(w.vi) + '</p>' +
     '<div class="exm"><p class="en">' + esc(w.ex) + ' <button type="button" class="ic" data-say="' + esc(w.ex) + '" aria-label="Nghe câu ví dụ" style="width:28px;height:28px;font-size:13px">🔊</button></p><p class="vi">' + esc(w.exVi) + '</p></div>' +
+    partsHtml(w) +
     '<div class="qa"><b>Trong QA</b>' + esc(w.qa) + '</div>' +
     '<p class="mem"><b>Mẹo nhớ:</b> ' + esc(U().tip) + '</p>' +
     '<div><button type="button" class="btn ' + (known[kid(w.w)] ? 'plain' : 'fill') + '" data-known="' + esc(w.w) + '">' + (known[kid(w.w)] ? 'Bỏ đánh dấu đã thuộc' : '✓ Đã thuộc') + '</button></div>';
