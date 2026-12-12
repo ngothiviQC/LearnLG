@@ -344,7 +344,8 @@ const cur = () => baseId(viewId);
 // Lịch sử các mục đã đi qua trong phiên này, để nút "Quay lại" về đúng lộ trình trước đó.
 let trail = [];
 const grpOpen = {};  // trạng thái xổ ra của các tab gộp (id -> true/false); chưa chạm thì tự xổ khi đang ở một mục con
-const grpIsOpen = id => id in grpOpen ? grpOpen[id] : (viewOf(cur()) || {}).parent === id;
+const grpIsOpen = id => id in grpOpen ? grpOpen[id] : (cur() === id || (viewOf(cur()) || {}).parent === id);
+const toggleGrp = id => { grpOpen[id] = !grpIsOpen(id); renderSide(); };
 const saveTrail = () => { trail = trail.slice(-20); };
 const viewOf = id => VIEWS.find(v => v.id === baseId(id));
 function backTarget(){
@@ -354,15 +355,19 @@ function backTarget(){
 function goBack(){ const t = backTarget(); if (!t) return; trail = t.k >= 0 ? trail.slice(0, t.k) : trail; saveTrail(); go(t.id, true); }
 function go(id, nopush){
   const BV = viewOf(id);
-  if (BV && BV.group){ grpOpen[BV.id] = !grpIsOpen(BV.id); renderSide();
+  if (BV && BV.group){ toggleGrp(BV.id);
     if (matchMedia('(max-width:860px)').matches){ const g = $('side').querySelector('.nav.grp'); if (g) try { $('side').scrollTo({ left:Math.max(0, g.offsetLeft - 24), behavior:'smooth' }); } catch(e) {} }  // điện thoại: cuộn thanh menu để thấy các mục vừa xổ
     return; }  // Học tiếng Anh: chạm để xổ ra / thu lại
+  if (BV && !BV.parent && cur() === BV.id && kids(BV.id).length){ toggleGrp(BV.id); return; }  // bấm lại vào lộ trình đang mở: thu gọn / xổ các mục con
   if (BV && BV.back){ if (PARENT_CLOSE) PARENT_CLOSE(); else location.href = '../index.html'; return; }  // Tiếng Nhật: về trang Học Việt - Nhật
-  if (BV && BV.parent && viewOf(BV.parent).group) grpOpen[BV.parent] = true;
+  { const PV = BV && (BV.parent ? viewOf(BV.parent) : (kids(BV.id).length ? BV : null)); if (PV && cur() !== BV.id) grpOpen[PV.id] = true; }  // vào một mục thì xổ nhóm của nó
   if (!nopush && baseId(id) !== cur()){ trail.push(viewId); saveTrail(); }
   viewId = id; try { if (location.hash.slice(1) !== id) location.hash = id; } catch(e) {} render(); $('main').scrollTop = 0; window.scrollTo(0, 0);
 }
-document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (VIEWS.some(v => v.id === baseId(id))){ e.preventDefault(); go(id); } });
+// Chạm mũi tên của mục có nhóm con: chỉ thu/xổ, không chuyển trang.
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1);
+  if (e.target.closest('.chev') && a.classList.contains('grp')){ e.preventDefault(); toggleGrp(baseId(id)); return; }
+   if (VIEWS.some(v => v.id === baseId(id))){ e.preventDefault(); go(id); } });
 // Bài luyện vẫn mở được qua link trong lộ trình, nhưng không hiện trên menu.
 const MENU = VIEWS.filter(x => !x.parent);
 const kids = id => VIEWS.filter(x => x.parent === id);
@@ -373,8 +378,8 @@ function renderSide(){
   MENU.forEach((x, k) => {
     if (x.grp && (MENU[k - 1] || {}).grp !== x.grp) h += '<div class="navsep">' + x.grp + '</div>';
     const on = x.id === v, parentOn = !on && x.id === top;
-    const open = x.group ? grpIsOpen(x.id) : x.id === top;
-    h += '<a class="nav' + (parentOn ? ' pon' : '') + (x.group ? ' grp' + (open ? ' open' : '') : '') + '" href="#' + x.id + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(x.i) + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span><span class="chev">›</span></a>';
+    const hasKids = x.group || kids(x.id).length, open = hasKids ? grpIsOpen(x.id) : false;
+    h += '<a class="nav' + (parentOn ? ' pon' : '') + (hasKids ? ' grp' + (open ? ' open' : '') : '') + '" href="#' + x.id + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(x.i) + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span><span class="chev">›</span></a>';
     if (open) kids(x.id).forEach(c => {
       h += '<a class="nav sub' + (x.group ? ' gk' : '') + '" href="#' + c.id + '"' + (c.id === v ? ' aria-current="page"' : '') + '><span></span><span><b>' + c.t + '</b></span></a>';
     });
