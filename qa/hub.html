@@ -354,7 +354,9 @@ function backTarget(){
 function goBack(){ const t = backTarget(); if (!t) return; trail = t.k >= 0 ? trail.slice(0, t.k) : trail; saveTrail(); go(t.id, true); }
 function go(id, nopush){
   const BV = viewOf(id);
-  if (BV && BV.group){ grpOpen[BV.id] = !grpIsOpen(BV.id); renderSide(); return; }  // Học tiếng Anh: chạm để xổ ra / thu lại
+  if (BV && BV.group){ grpOpen[BV.id] = !grpIsOpen(BV.id); renderSide();
+    if (matchMedia('(max-width:860px)').matches){ const g = $('side').querySelector('.nav.grp'); if (g) try { $('side').scrollTo({ left:Math.max(0, g.offsetLeft - 24), behavior:'smooth' }); } catch(e) {} }  // điện thoại: cuộn thanh menu để thấy các mục vừa xổ
+    return; }  // Học tiếng Anh: chạm để xổ ra / thu lại
   if (BV && BV.back){ if (PARENT_CLOSE) PARENT_CLOSE(); else location.href = '../index.html'; return; }  // Tiếng Nhật: về trang Học Việt - Nhật
   if (BV && BV.parent && viewOf(BV.parent).group) grpOpen[BV.parent] = true;
   if (!nopush && baseId(id) !== cur()){ trail.push(viewId); saveTrail(); }
