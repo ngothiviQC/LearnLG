@@ -148,6 +148,7 @@ svg.map{display:block;width:100%;height:auto}
 .ptn.rt{border-color:var(--print);background:var(--print-soft)}.ptn.rt i,.ptn.rt b{color:var(--print)}
 .ptn.sx{border-color:var(--bad)}.ptn.sx i,.ptn.sx b{color:var(--bad)}
 .ptn.rs{border-style:dashed}
+.ptg{display:inline-flex;align-items:stretch;gap:6px 8px;max-width:100%}
 .ptop{align-self:center;font:700 16px var(--f-mono);color:var(--muted)}
 .ptn.lit{border-color:var(--graphite);background:var(--sheet)}
 .ptn.use{border-color:var(--ok);background:var(--ok-soft)}.ptn.use i{color:var(--ok)}
@@ -313,8 +314,8 @@ const ROLE = { 'Tiền tố': 'px', 'Gốc': 'rt', 'Hậu tố': 'sx', 'Phần c
 function partsHtml(w) {
   const d = partsOf(w); if (!d) return '';
   const node = x => '<div class="ptn ' + (ROLE[x[1]] || '') + '"><i>' + esc(x[1]) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[2]) + '</span></div>';
-  let s = '<div class="pt"><h3>Thành phần từ</h3><div class="ptrow">' + d.p.map(node).join('<span class="ptop">+</span>');
-  if (d.lit) s += '<span class="ptop">→</span><div class="ptn lit"><i>Hình ảnh</i><b>' + esc(d.lit) + '</b></div><span class="ptop">⇒</span><div class="ptn use"><i>Nghĩa dùng</i><b>' + esc(w.vi) + '</b></div>';
+  let s = '<div class="pt"><h3>Thành phần từ</h3><div class="ptrow">' + d.p.map((x, i) => i ? '<span class="ptg"><span class="ptop">+</span>' + node(x) + '</span>' : node(x)).join('');
+  if (d.lit) s += '<span class="ptg"><span class="ptop">→</span><div class="ptn lit"><i>Hình ảnh</i><b>' + esc(d.lit) + '</b></div></span><span class="ptg"><span class="ptop">⇒</span><div class="ptn use"><i>Nghĩa dùng</i><b>' + esc(w.vi) + '</b></div></span>';
   s += '</div>';
   if (d.why) s += '<p class="ptwhy"><b>Vì sao:</b> ' + esc(d.why) + '</p>';
   if (d.auto) s += '<p class="ptnote">Tách tự động theo unit, phần còn lại chưa chú nghĩa. Nghĩa dùng: ' + esc(w.vi) + '.</p>';
