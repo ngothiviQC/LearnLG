@@ -45,6 +45,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .meter{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 .count{font:600 13px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.voicebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.voicebox label{display:inline-flex;align-items:center;gap:6px}
+.voicebox select{max-width:min(320px,70vw);border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit}
+.voicebox .vhint{font-size:12.5px}
 .btn{border:1px solid var(--print);color:var(--print);background:var(--sheet);border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:600}
 .btn:hover{background:var(--print-soft)}
 .btn.fill{background:var(--print);color:var(--sheet)}
@@ -136,6 +140,16 @@ svg.map{display:block;width:100%;height:auto}
 .exres b{font:700 34px var(--f-display)}
 .exwl{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
 
+
+.tip{position:absolute;z-index:30;width:min(460px,calc(100vw - 24px));background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(24,33,47,.2);padding:10px 12px 12px}
+.tip[hidden]{display:none}
+.tip .th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tip .th b{font:700 16px var(--f-display)}
+.tip .th button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1}
+.tip .th button:hover{border-color:var(--print)}
+.tip .pt{border:0;background:transparent;padding:0}
+.tip .pt h3{display:none}
+.tip .tipvi{margin:0 0 6px;font-size:13px;color:var(--muted)}
 /* Thành phần từ: mini mindmap  [tiền tố] + [gốc] + [hậu tố] -> hình ảnh -> nghĩa dùng */
 .pt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;background:var(--paper)}
 .pt h3{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--graphite);margin:0}
@@ -148,6 +162,7 @@ svg.map{display:block;width:100%;height:auto}
 .ptn.rt{border-color:var(--print);background:var(--print-soft)}.ptn.rt i,.ptn.rt b{color:var(--print)}
 .ptn.sx{border-color:var(--bad)}.ptn.sx i,.ptn.sx b{color:var(--bad)}
 .ptn.rs{border-style:dashed}
+.ptg{display:inline-flex;align-items:stretch;gap:6px 8px;max-width:100%}
 .ptop{align-self:center;font:700 16px var(--f-mono);color:var(--muted)}
 .ptn.lit{border-color:var(--graphite);background:var(--sheet)}
 .ptn.use{border-color:var(--ok);background:var(--ok-soft)}.ptn.use i{color:var(--ok)}
@@ -188,15 +203,23 @@ svg.map{display:block;width:100%;height:auto}
       <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>③ Hậu tố</b> cho loại từ<small>-ion danh từ chỉ hành động · -or người hoặc vật làm · -ive tính từ</small></div>
       <div class="hn" style="--c:var(--graphite);--cs:var(--paper)"><b>④ Hình ảnh (nghĩa đen)</b> = ② ghép ① ghép ③<small>re + ject = ném trả lại · pro + ject = ném ra phía trước · ob + ject = ném ra chắn trước mặt</small></div>
       <div class="hn" style="--c:var(--ok);--cs:var(--ok-soft)"><b>⑤ Nghĩa dùng</b> = hình ảnh được dùng theo nghĩa bóng, trong ngữ cảnh cụ thể<small>ném trả lại đề nghị → từ chối · ném ý tưởng về tương lai → dự án · ném lời chắn lại → phản đối</small></div>
-      <h4>Vì sao cùng gốc ject mà nghĩa khác nhau?</h4>
+      <h4>Vì sao nghĩa khác nhau? Cùng gốc, khác tiền tố (ví dụ ject)</h4>
       <div class="hk">
         <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Khác tiền tố</b>Gốc vẫn là "ném", tiền tố chỉ thêm hướng: re- (lại), pro- (trước), ob- (chắn). Nghĩa của cả từ khác nhau, còn nghĩa của gốc không đổi.</div>
         <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Nghĩa bóng</b>Người ta ném ý tưởng, lời nói, đề nghị chứ không chỉ ném vật. Hình ảnh giữ nguyên nhưng vật bị ném đổi khác.</div>
         <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Từ loại</b>Cùng một từ có thể có hai nghĩa theo từ loại: object (n) vật thể, object (v) phản đối, khác trọng âm.</div>
       </div>
+      <h4>Cùng chữ, khác nghĩa (ví dụ a-, un-, port)</h4>
+      <div class="hk">
+        <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Cùng chữ, khác nguồn gốc</b>a- Hy Lạp = không (asymmetric), a- Anh cổ = đang ở (asleep). port: portare = mang (import), portus = cổng, bến (airport). Hai thứ khác nhau tình cờ viết giống nhau, nên phải xem từ thuộc nguồn nào.</div>
+        <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Khác loại gốc đi kèm</b>Cùng a- Anh cổ: gốc chỉ trạng thái cho "đang ở trạng thái" (alive), gốc chỉ chỗ cho "ở vị trí" (ahead). un- + tính từ = không (unstable), un- + động từ = làm ngược lại (undo).</div>
+        <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Biến thể hình thức</b>Đứng trước nguyên âm, a- thành an- (anonymous). Gặp một từ lạ, thử tách phần còn lại có nghĩa trước rồi mới đoán tiền tố.</div>
+      </div>
+      <p class="ptnote">Không phải chữ nào ở đầu từ cũng là tiền tố: aware, apple hay animal chỉ bắt đầu bằng a. Chỉ tách khi phần còn lại là một từ hoặc một gốc có nghĩa.</p>
       <p class="ptnote">Dùng hình ảnh ④ để nhớ, dùng nghĩa ⑤ để dịch. Đừng cộng nghĩa máy móc: "ném trả lại" không phải là nghĩa tiếng Việt của reject.</p>
     </div>
   </details>
+  <div class="voicebox" id="voicebox"></div>
   <div id="rootcard"></div>
   <section class="excard" id="ex" hidden aria-live="polite"></section>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
@@ -205,9 +228,17 @@ svg.map{display:block;width:100%;height:auto}
   <div class="tree" id="tree"></div>
   <p class="foot">Danh sách từ, ví dụ và mẹo nhớ ở đây được soạn mới theo ngữ cảnh kiểm thử phần mềm. Dấu ★ chỉ từ trùng với flashcard của sách Word Formation, chỉ gắn khi đã đối chiếu thật với bảng từ của sách, hiện mới có Unit 1, 2 và 62. Các unit khác chưa có ★ vì chưa kiểm tra, không có nghĩa là không trùng. Nội dung sách không được chép lại. Tiến độ "đã thuộc" lưu ngay trên trình duyệt này.</p>
 </div>
+<div class="tip" id="tip" role="dialog" aria-label="Thành phần từ" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="tuvung-data.js"></script>
 <script src="tuvung-parts.js"></script>
+<script src="tuvung-parts-a.js"></script>
+<script src="tuvung-parts-b.js"></script>
+<script src="tuvung-parts-c.js"></script>
+<script src="tuvung-parts-d.js"></script>
+<script src="tuvung-parts-e.js"></script>
+<script src="tuvung-parts-f.js"></script>
+<script src="tuvung-parts-g.js"></script>
 <script src="tuvung-ex2.js"></script>
 <script>
 UNITS.forEach(u => u.branches.forEach(b => b.words.forEach(w => { const e = (typeof EX2 !== 'undefined' && EX2[u.id] || {})[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })));
@@ -229,12 +260,40 @@ const findWord = w => allWords().find(x => x.w === w);
 const hidden = w => ui.recall && !ui.shown[kid(w)];
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+/* ===================== Giọng đọc: tự chọn giọng tốt nhất, cho phép đổi giọng và tốc độ ===================== */
+const VOICE_KEY = 'qa.vocab.voice', RATE_KEY = 'qa.vocab.rate';
+const GOOD = [/natural|neural|online/i, /google us english/i, /\b(samantha|ava|allison|aria|jenny|guy|zoe|evan|nova)\b/i, /google uk english/i, /\b(daniel|karen|serena|moira|tessa)\b/i, /google/i];
+const enVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
+function voiceScore(v) {
+  let sc = 0; GOOD.forEach((re, i) => { if (re.test(v.name)) sc = Math.max(sc, 100 - i * 10); });
+  if (/^en[-_]US/i.test(v.lang)) sc += 5; else if (/^en[-_]GB/i.test(v.lang)) sc += 3;
+  if (v.localService === false) sc += 2;
+  return sc;
+}
+const bestVoice = () => enVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+function pickedVoice() {
+  const vs = enVoices(); let name = null; try { name = localStorage.getItem(VOICE_KEY); } catch (e) { }
+  return (name && vs.find(v => v.name === name)) || bestVoice();
+}
 function speak(text) {
   if (!('speechSynthesis' in window)) { toast('Trình duyệt này không có giọng đọc.'); return; }
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (v) u.voice = v;
+  const u = new SpeechSynthesisUtterance(text), v = pickedVoice(); let rate = 0.9; try { rate = parseFloat(localStorage.getItem(RATE_KEY)) || 0.9; } catch (e) { }
+  u.lang = v ? v.lang : 'en-US'; u.rate = rate; if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+function drawVoice() {
+  const box = $('voicebox'); if (!box) return;
+  const vs = enVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+  if (!vs.length) { box.innerHTML = '<span class="vhint">Máy này chưa có giọng tiếng Anh. Hãy cài giọng tiếng Anh trong cài đặt hệ thống.</span>'; return; }
+  const cur = pickedVoice(); let rate = '0.9'; try { rate = localStorage.getItem(RATE_KEY) || '0.9'; } catch (e) { }
+  box.innerHTML = '<label>Giọng đọc <select id="vsel" aria-label="Chọn giọng đọc">' + vs.map((v, i) => '<option value="' + esc(v.name) + '"' + (cur && v.name === cur.name ? ' selected' : '') + '>' + (i === 0 ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>').join('') + '</select></label>' +
+    '<label>Tốc độ <select id="vrate" aria-label="Tốc độ đọc">' + [['0.7', 'Chậm'], ['0.9', 'Vừa'], ['1', 'Bình thường']].map(r => '<option value="' + r[0] + '"' + (r[0] === rate ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></label>' +
+    '<button type="button" class="btn" id="vtest">🔊 Nghe thử</button>';
+  $('vsel').onchange = e => { try { localStorage.setItem(VOICE_KEY, e.target.value); } catch (x) { } speak('Hello, this is how I sound.'); };
+  $('vrate').onchange = e => { try { localStorage.setItem(RATE_KEY, e.target.value); } catch (x) { } speak('Reject, project, object.'); };
+  $('vtest').onclick = () => speak('Reject, project, object.');
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = drawVoice; }
 
 /* ===================== Dàn sơ đồ: gốc ở giữa, 3 nhánh cách nhau 120°, mỗi nhánh toả 4 từ ===================== */
 const CX = 480, CY = 360, RL = 335, LW = 124, LH = 42, RBS = [150, 170, 170];
@@ -255,7 +314,7 @@ function drawMap() {
     s += '<path class="edge b" style="' + cstyle(g.b.color) + '" d="M' + CX + ',' + CY + 'L' + g.bp[0] + ',' + g.bp[1] + '"/>';
     g.leaves.forEach(l => { s += '<path class="edge b" style="' + cstyle(g.b.color) + '" d="M' + g.bp[0] + ',' + g.bp[1] + 'L' + l.p[0] + ',' + l.p[1] + '"/>'; });
   });
-  s += '<g class="core"><circle cx="' + CX + '" cy="' + CY + '" r="70"/><text class="t1" style="font-size:' + (u.affix.length <= 4 ? 34 : u.affix.length <= 6 ? 30 : u.affix.length <= 9 ? 24 : 19) + 'px" x="' + CX + '" y="' + (CY + 6) + '">' + esc(u.affix) + '</text><text class="t2" x="' + CX + '" y="' + (CY + 30) + '">' + esc(u.meaning) + '</text></g>';
+  s += '<g class="core"><circle cx="' + CX + '" cy="' + CY + '" r="70"/><text class="t1" style="font-size:' + (u.affix.length <= 4 ? 34 : u.affix.length <= 6 ? 30 : u.affix.length <= 9 ? 24 : 19) + 'px" x="' + CX + '" y="' + (CY + 6) + '">' + esc(u.affix) + '</text><text class="t2" x="' + CX + '" y="' + (CY + 30) + '">' + esc(u.core || u.meaning) + '</text></g>';
   L.forEach(g => {
     const w = 170, h = 40;
     s += '<g class="br" style="' + cstyle(g.b.color) + '"><rect x="' + (g.bp[0] - w / 2) + '" y="' + (g.bp[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="20"/><text x="' + g.bp[0] + '" y="' + (g.bp[1] + 5) + '">' + esc(g.b.name.length > 22 ? g.b.name.split(' & ')[0] : g.b.name) + '</text></g>';
@@ -282,25 +341,26 @@ function drawTree() {
 
 /* ===================== Thành phần từ: lấy bản phân tích đầy đủ, nếu chưa có thì tự tách theo unit ===================== */
 const stripAffix = a => a.replace(/\s*\(\d\)/, '').split('/').map(x => x.replace(/-/g, '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);
-function autoParts(w, u) {
+function autoParts(w, u, b) {
   const word = w.w.toLowerCase(); if (/[^a-z]/.test(word)) return null;
-  const vs = stripAffix(u.affix);
-  if (u.kind === 'Tiền tố') { const v = vs.find(x => word.startsWith(x) && word.length > x.length + 1); return v ? { auto: true, p: [[v + '-', 'Tiền tố', u.meaning], [word.slice(v.length), 'Phần còn lại', 'chưa chú nghĩa']] } : null; }
-  if (u.kind === 'Hậu tố') { const v = vs.find(x => word.endsWith(x) && word.length > x.length + 2); return v ? { auto: true, p: [[word.slice(0, -v.length), 'Phần còn lại', 'chưa chú nghĩa'], ['-' + v, 'Hậu tố', u.meaning]] } : null; }
+  const um = (b && b.m) || u.meaning, main = stripAffix(u.affix), vs = main.concat(u.forms || []).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => b.length - a.length);
+  const note = v => main.indexOf(v) < 0 ? ' · dạng "' + v + '-" của ' + u.affix : '';
+  if (u.kind === 'Tiền tố') { const v = vs.find(x => word.startsWith(x) && word.length > x.length + 1); return v ? { auto: true, p: [[v + '-', 'Tiền tố', um + note(v)], [word.slice(v.length), 'Phần còn lại', 'chưa chú nghĩa']] } : null; }
+  if (u.kind === 'Hậu tố') { const v = vs.find(x => word.endsWith(x) && word.length > x.length + 2); return v ? { auto: true, p: [[word.slice(0, -v.length), 'Phần còn lại', 'chưa chú nghĩa'], ['-' + v, 'Hậu tố', um]] } : null; }
   let best = null; vs.forEach(v => { const i = word.indexOf(v); if (i >= 0 && (!best || v.length > best.v.length)) best = { v, i }; }); if (!best) return null;
   const pre = word.slice(0, best.i), suf = word.slice(best.i + best.v.length), p = [];
   if (pre) p.push([pre + '-', 'Tiền tố', PX[pre] || 'chưa chú nghĩa']);
-  p.push([best.v, 'Gốc', u.meaning]);
+  p.push([best.v, 'Gốc', um]);
   if (suf) p.push(['-' + suf, 'Hậu tố', SX[suf] || 'chưa chú nghĩa']);
   return { auto: true, p };
 }
-const partsOf = w => PARTS[w.w] || autoParts(w, U());
+const partsOf = w => PARTS[w.w] || autoParts(w, U(), w.br);
 const ROLE = { 'Tiền tố': 'px', 'Gốc': 'rt', 'Hậu tố': 'sx', 'Phần còn lại': 'rs' };
 function partsHtml(w) {
   const d = partsOf(w); if (!d) return '';
   const node = x => '<div class="ptn ' + (ROLE[x[1]] || '') + '"><i>' + esc(x[1]) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[2]) + '</span></div>';
-  let s = '<div class="pt"><h3>Thành phần từ</h3><div class="ptrow">' + d.p.map(node).join('<span class="ptop">+</span>');
-  if (d.lit) s += '<span class="ptop">→</span><div class="ptn lit"><i>Hình ảnh</i><b>' + esc(d.lit) + '</b></div><span class="ptop">⇒</span><div class="ptn use"><i>Nghĩa dùng</i><b>' + esc(w.vi) + '</b></div>';
+  let s = '<div class="pt"><h3>Thành phần từ</h3><div class="ptrow">' + d.p.map((x, i) => i ? '<span class="ptg"><span class="ptop">+</span>' + node(x) + '</span>' : node(x)).join('');
+  if (d.lit) s += '<span class="ptg"><span class="ptop">→</span><div class="ptn lit"><i>Hình ảnh</i><b>' + esc(d.lit) + '</b></div></span><span class="ptg"><span class="ptop">⇒</span><div class="ptn use"><i>Nghĩa dùng</i><b>' + esc(w.vi) + '</b></div></span>';
   s += '</div>';
   if (d.why) s += '<p class="ptwhy"><b>Vì sao:</b> ' + esc(d.why) + '</p>';
   if (d.auto) s += '<p class="ptnote">Tách tự động theo unit, phần còn lại chưa chú nghĩa. Nghĩa dùng: ' + esc(w.vi) + '.</p>';
@@ -316,7 +376,6 @@ function drawDetail() {
     '<button type="button" class="ic" data-say="' + esc(w.w) + '" aria-label="Nghe từ ' + esc(w.w) + '">🔊</button></div>' +
     '<p class="dvi">' + esc(w.vi) + '</p>' +
     '<div class="exm"><p class="en">' + esc(w.ex) + ' <button type="button" class="ic" data-say="' + esc(w.ex) + '" aria-label="Nghe câu ví dụ" style="width:28px;height:28px;font-size:13px">🔊</button></p><p class="vi">' + esc(w.exVi) + '</p></div>' +
-    partsHtml(w) +
     '<div class="qa"><b>Trong QA</b>' + esc(w.qa) + '</div>' +
     '<p class="mem"><b>Mẹo nhớ:</b> ' + esc(U().tip) + '</p>' +
     '<div><button type="button" class="btn ' + (known[kid(w.w)] ? 'plain' : 'fill') + '" data-known="' + esc(w.w) + '">' + (known[kid(w.w)] ? 'Bỏ đánh dấu đã thuộc' : '✓ Đã thuộc') + '</button></div>';
@@ -332,7 +391,27 @@ function drawTop() {
   $('mode').textContent = ui.recall ? 'Thoát tự kiểm tra' : 'Chế độ tự kiểm tra';
   $('rootcard').innerHTML = '<div class="rootcard"><span class="big">' + esc(u.affix) + '</span><b>' + esc(u.kind) + ' · ' + esc(u.meaning) + '</b><span>' + esc(u.origin) + '. Unit ' + u.no + ' · ' + n + ' từ</span></div>';
 }
+
+/* ===================== Tooltip thành phần từ: hiện khi bấm một từ trên sơ đồ hoặc danh sách ===================== */
+let tipFrom = 'map';
+function hideTip() { const t = $('tip'); if (t) t.hidden = true; }
+function showTip(wd, from) {
+  const w = findWord(wd), box = $('tip'); if (!w) return hideTip();
+  const html = partsHtml(w); if (!html) return hideTip();
+  box.innerHTML = '<div class="th"><b>' + esc(hidden(w.w) ? w.short : w.w) + '</b><button type="button" data-tipclose aria-label="Đóng">✕</button></div>' + html;
+  box.hidden = false;
+  const el = document.querySelector((from === 'tree' ? '#tree .tw' : '#map g.lf') + '[data-w="' + (window.CSS && CSS.escape ? CSS.escape(wd) : wd) + '"]') || document.querySelector('[data-w="' + wd + '"]');
+  if (!el) return;
+  const r = el.getBoundingClientRect(), sx = window.scrollX, sy = window.scrollY, W = document.documentElement.clientWidth, bw = box.offsetWidth, bh = box.offsetHeight;
+  let left = r.left + r.width / 2 - bw / 2; left = Math.max(12, Math.min(left, W - bw - 12));
+  let top = r.bottom + 8; if (r.bottom + 8 + bh > window.innerHeight && r.top - 8 - bh > 0) top = r.top - 8 - bh;
+  box.style.left = (left + sx) + 'px'; box.style.top = (top + sy) + 'px';
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-tipclose]')) { hideTip(); return; } if (!e.target.closest('#tip,[data-w]')) hideTip(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('resize', hideTip);
 function render() {
+  hideTip();
   drawTop();
   document.body.classList.toggle('exmode', !!ui.ex);
   $('ex').hidden = !ui.ex;
@@ -340,12 +419,12 @@ function render() {
   if (ui.ex) drawEx(); else { drawMap(); drawTree(); drawDetail(); }
 }
 
-function pick(w) {
+function pick(w, from) {
   ui.sel = w;
   if (!ui.recall) ui.vi[kid(w)] = !ui.vi[kid(w)];   // chạm lần 1: nghĩa tiếng Việt, lần 2: về tiếng Anh
   if (ui.recall) ui.shown[kid(w)] = true;
   render();
-  if (window.matchMedia('(max-width:820px)').matches) $('det').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  showTip(w, from);
   if (!ui.recall) speak(w);
 }
 document.addEventListener('click', e => {
@@ -354,12 +433,12 @@ document.addEventListener('click', e => {
   if (t.dataset.say) { speak(t.dataset.say); return; }
   if (t.dataset.known) { const k = kid(t.dataset.known); if (known[k]) delete known[k]; else { known[k] = true; toast('Đã đánh dấu đã thuộc'); } save(); render(); return; }
   if (t.dataset.unit) { ui.unit = +t.dataset.unit; ui.sel = null; ui.shown = {}; render(); return; }
-  if (t.dataset.w) pick(t.dataset.w);
+  if (t.dataset.w) pick(t.dataset.w, t.closest('#tree') ? 'tree' : 'map');
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const g = e.target.closest && e.target.closest('g.lf'); if (!g) return;
-  e.preventDefault(); pick(g.dataset.w);
+  e.preventDefault(); pick(g.dataset.w, 'map');
 });
 $('mode').onclick = () => { ui.recall = !ui.recall; ui.shown = {}; if (ui.recall) ui.sel = null; render(); toast(ui.recall ? 'Chỉ hiện nghĩa. Bấm vào ô để lật ra từ tiếng Anh.' : 'Đã thoát chế độ tự kiểm tra'); };
 $('reset').onclick = () => { if (!confirm('Xoá toàn bộ tiến độ "đã thuộc" của các unit?')) return; known = {}; save(); render(); };
@@ -488,6 +567,6 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 try { const k = localStorage.getItem(KIND_KEY); if (k === 'all' || KINDS.indexOf(k) >= 0) ui.kind = k; } catch (e) { }
 if (ui.kind !== 'all' && U().kind !== ui.kind) ui.unit = Math.max(0, UNITS.findIndex(u => u.kind === ui.kind));
 try { const n = +new URLSearchParams(location.search).get('unit'); const i = UNITS.findIndex(u => u.no === n); if (i >= 0) { ui.unit = i; if (ui.kind !== 'all' && UNITS[i].kind !== ui.kind) ui.kind = 'all'; } } catch (e) { }
-render();
+render(); drawVoice();
 </script>
 </body></html>
