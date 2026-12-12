@@ -106,22 +106,22 @@ const MORE = [
         W('rework', '/ˌriːˈwɜːrk/', 'v, n', 'làm lại', 'làm lại', 'Poor requirements lead to a lot of rework.', 'Yêu cầu kém dẫn tới phải làm lại nhiều.', 'Một chỉ số chất lượng: bao nhiêu việc phải rework.'),
         W('reopen', '/ˌriːˈoʊpən/', 'v', 'mở lại', 'mở lại', 'I reopened the ticket because the bug is still there.', 'Tôi mở lại ticket vì lỗi vẫn còn.', 'Trạng thái Reopened trong Jira.')] }
     ] },
-  { id: 'u39', no: 39, kind: 'Tiền tố', affix: 'un-', meaning: 'không, làm ngược lại', origin: 'tiếng Anh cổ un-',
-    tip: 'un- phủ định hoặc đảo ngược: able → unable (không thể), do → undo (hoàn tác), lock → unlock (mở khoá).',
+  { id: 'u39', no: 39, kind: 'Tiền tố', affix: 'un-', meaning: 'không (đi với tính từ, phân từ) · ngược lại (đi với động từ)', core: 'không / ngược', origin: 'tiếng Anh cổ: un- (không) và on-/un- (đảo ngược) là hai tiền tố khác nguồn',
+    tip: 'un- viết giống nhau nhưng có hai nghĩa tuỳ gốc đi kèm. (1) un- + tính từ hoặc phân từ = không: unstable (không ổn định), unknown (không được biết). (2) un- + động từ = làm ngược lại: undo (làm lại từ đầu thành chưa làm), unlock (mở khoá). Gặp từ un-, hãy xem phần còn lại là tính từ hay động từ trước.',
     branches: [
-      { id: 'bad', name: 'Không thể & bất ổn', color: 'a', words: [
+      { id: 'adj', name: 'Không: + tính từ', color: 'a', m: 'không', words: [
         W('unable', '/ʌnˈeɪbəl/', 'adj', 'không thể', 'không thể', 'Users are unable to upload files larger than 5 MB.', 'Người dùng không thể tải lên tệp lớn hơn 5 MB.', 'Mẫu câu hay gặp: Unable to log in.'),
-        W('unexpected', '/ˌʌnɪkˈspektɪd/', 'adj', 'bất ngờ, không mong đợi', 'bất ngờ', 'An unexpected error occurred.', 'Đã xảy ra một lỗi không mong đợi.', 'Thông báo lỗi chung: test xem có kèm hướng xử lý không.'),
         W('unstable', '/ʌnˈsteɪbəl/', 'adj', 'không ổn định', 'không ổn định', 'The build is unstable, so we paused the testing.', 'Bản build không ổn định nên chúng tôi tạm dừng test.', 'Smoke test hỏng nghĩa là build không ổn định.'),
-        W('unresponsive', '/ˌʌnrɪˈspɑːnsɪv/', 'adj', 'không phản hồi', 'không phản hồi', 'The screen becomes unresponsive after three taps.', 'Màn hình không phản hồi sau ba lần chạm.', 'Ứng dụng bị treo, đơ.')] },
-      { id: 'undo', name: 'Hoàn tác & gỡ bỏ', color: 'b', words: [
+        W('unresponsive', '/ˌʌnrɪˈspɑːnsɪv/', 'adj', 'không phản hồi', 'không phản hồi', 'The screen becomes unresponsive after three taps.', 'Màn hình không phản hồi sau ba lần chạm.', 'Ứng dụng bị treo, đơ.'),
+        W('unavailable', '/ˌʌnəˈveɪləbəl/', 'adj', 'không khả dụng', 'không khả dụng', 'The service is temporarily unavailable.', 'Dịch vụ tạm thời không khả dụng.', 'Mã 503 Service Unavailable.')] },
+      { id: 'verb', name: 'Ngược: + động từ', color: 'b', m: 'làm ngược lại', words: [
         W('undo', '/ʌnˈduː/', 'v', 'hoàn tác', 'hoàn tác', 'The undo button should restore the deleted item.', 'Nút hoàn tác phải khôi phục mục đã xoá.', 'Test Ctrl+Z và hoàn tác nhiều bước.'),
         W('unlock', '/ʌnˈlɑːk/', 'v', 'mở khoá', 'mở khoá', 'The account stays locked even after the admin unlocks it.', 'Tài khoản vẫn bị khoá sau khi quản trị viên mở khoá.', 'Đăng nhập sai nhiều lần thì khoá, nhớ test cả bước mở khoá.'),
         W('uninstall', '/ˌʌnɪnˈstɔːl/', 'v', 'gỡ cài đặt', 'gỡ cài đặt', 'Uninstall the old version before you install the new one.', 'Hãy gỡ phiên bản cũ trước khi cài bản mới.', 'Test cài mới, nâng cấp, gỡ rồi cài lại.'),
         W('unsubscribe', '/ˌʌnsəbˈskraɪb/', 'v', 'huỷ đăng ký', 'huỷ đăng ký', 'The unsubscribe link in the email does not work.', 'Liên kết huỷ đăng ký trong email không hoạt động.', 'Kiểm tra mọi link trong email marketing.')] },
-      { id: 'blocked', name: 'Không rõ & bị chặn', color: 'c', words: [
+      { id: 'ed', name: 'Không: + phân từ -ed', color: 'c', m: 'không', words: [
+        W('unexpected', '/ˌʌnɪkˈspektɪd/', 'adj', 'bất ngờ, không mong đợi', 'bất ngờ', 'An unexpected error occurred.', 'Đã xảy ra một lỗi không mong đợi.', 'Thông báo lỗi chung: test xem có kèm hướng xử lý không.'),
         W('unknown', '/ʌnˈnoʊn/', 'adj', 'không rõ', 'không rõ', 'The log shows an unknown error code.', 'Log hiện mã lỗi không xác định.', 'Gặp ở Unknown error và trạng thái Unknown.'),
-        W('unavailable', '/ˌʌnəˈveɪləbəl/', 'adj', 'không khả dụng', 'không khả dụng', 'The service is temporarily unavailable.', 'Dịch vụ tạm thời không khả dụng.', 'Mã 503 Service Unavailable.'),
         W('unsupported', '/ˌʌnsəˈpɔːrtɪd/', 'adj', 'không được hỗ trợ', 'không hỗ trợ', 'The file format is unsupported.', 'Định dạng tệp không được hỗ trợ.', 'Test tải tệp sai định dạng như exe, rar.'),
         W('unauthorized', '/ʌnˈɔːθəraɪzd/', 'adj', 'không được phép', 'không được phép', 'The API returns 401 Unauthorized without a token.', 'API trả về 401 Unauthorized khi thiếu token.', 'Test API: không token, token hết hạn, sai quyền.')] }
     ] },
@@ -281,24 +281,24 @@ const MORE2 = [
         W('platform', '/ˈplætfɔːrm/', 'n', 'nền tảng', 'nền tảng', 'The bug appears only on the Android platform.', 'Lỗi chỉ xuất hiện trên nền tảng Android.', 'Luôn ghi rõ nền tảng trong bug report.'),
         W('uniform', '/ˈjuːnɪfɔːrm/', 'adj', 'đồng nhất', 'đồng nhất', 'Buttons should have a uniform style across pages.', 'Các nút nên có kiểu dáng đồng nhất giữa các trang.', 'Kiểm tra tính nhất quán của giao diện.')] }
     ] },
-  { id: 'u64', no: 64, kind: 'Gốc từ', affix: 'port', meaning: 'mang, chuyển, cổng', origin: 'gốc Latinh portare',
-    tip: 'port = mang: im- (vào) + port = mang vào, tức nhập; ex- (ra) + port = mang ra, tức xuất; trans- (qua) + port = mang qua, tức vận chuyển; sup- (từ dưới) + port = đỡ lên, tức hỗ trợ.',
+  { id: 'u64', no: 64, kind: 'Gốc từ', affix: 'port', meaning: 'mang (portare) · cổng, bến (porta, portus)', core: 'mang / cổng', origin: 'hai gốc Latinh khác nhau: portare (mang) và porta, portus (cổng, bến)',
+    tip: 'port có hai gốc Latinh khác nhau dù viết giống nhau. (1) portare = mang: import (mang vào), export (mang ra), transport (mang qua), support (mang từ dưới lên đỡ), portable (có thể mang đi). (2) porta, portus = cổng, bến: port (cổng kết nối, bến cảng), portal (cổng thông tin), passport (đi qua cổng), airport (bến bay). Hãy tự hỏi: từ này nói về mang đi hay về cái cổng?',
     branches: [
-      { id: 'move', name: 'Nhập, xuất & hỗ trợ', color: 'a', words: [
+      { id: 'carry', name: 'Mang: đưa qua lại', color: 'a', m: 'mang', words: [
         W('import', '/ɪmˈpɔːrt/', 'v', 'nhập (dữ liệu)', 'nhập dữ liệu', 'The import fails when the CSV file has empty rows.', 'Việc nhập thất bại khi tệp CSV có dòng trống.', 'Test import: sai định dạng, tệp rỗng, tệp lớn.'),
         W('export', '/ɪkˈspɔːrt/', 'v', 'xuất (dữ liệu)', 'xuất dữ liệu', 'Export the report as PDF or Excel.', 'Hãy xuất báo cáo ra PDF hoặc Excel.', 'Kiểm tra dữ liệu xuất ra có khớp với màn hình không.'),
         W('transport', '/trænˈspɔːrt/', 'v', 'vận chuyển, truyền đi', 'truyền đi', 'HTTPS protects data during transport.', 'HTTPS bảo vệ dữ liệu trong lúc truyền đi.', 'Liên quan bảo mật tầng truyền tải.'),
         W('support', '/səˈpɔːrt/', 'v, n', 'hỗ trợ', 'hỗ trợ', 'The browser does not support this feature.', 'Trình duyệt không hỗ trợ tính năng này.', 'Lập ma trận hệ điều hành và trình duyệt được hỗ trợ.')] },
-      { id: 'say', name: 'Báo cáo & hồ sơ', color: 'b', words: [
+      { id: 'fig', name: 'Mang: nghĩa bóng', color: 'b', m: 'mang', words: [
         W('report', '/rɪˈpɔːrt/', 'v, n', 'báo cáo', 'báo cáo', 'Report the bug with logs and screenshots.', 'Hãy báo lỗi kèm log và ảnh chụp màn hình.', 'Bug report là sản phẩm hằng ngày của QA.'),
-        W('reporter', '/rɪˈpɔːrtər/', 'n', 'người báo cáo', 'người báo lỗi', 'The reporter attached a video of the issue.', 'Người báo lỗi đã đính kèm video của sự cố.', 'Trường Reporter trong Jira.'),
         W('important', '/ɪmˈpɔːrtənt/', 'adj', 'quan trọng', 'quan trọng', 'Fix the important bugs first.', 'Hãy sửa các lỗi quan trọng trước.', 'Liên quan độ ưu tiên của bug.'),
+        W('portable', '/ˈpɔːrtəbəl/', 'adj', 'mang đi được, chuyển được', 'mang đi được', 'A portable test suite runs on any machine.', 'Bộ test mang đi được chạy trên máy nào cũng được.', 'Nên tránh đường dẫn cứng trong script.'),
         W('portfolio', '/pɔːrtˈfoʊlioʊ/', 'n', 'hồ sơ năng lực', 'hồ sơ năng lực', 'Add your automation projects to your portfolio.', 'Hãy thêm các dự án automation vào hồ sơ năng lực.', 'Dành cho QA khi xin việc.')] },
-      { id: 'gate', name: 'Cổng & khả chuyển', color: 'c', words: [
+      { id: 'gate', name: 'Cổng, bến (gốc khác)', color: 'c', m: 'cổng, bến', words: [
         W('port', '/pɔːrt/', 'n', 'cổng', 'cổng', 'The service listens on port 8080.', 'Dịch vụ lắng nghe ở cổng 8080.', 'Test API: sai cổng, cổng bị chặn bởi tường lửa.'),
         W('portal', '/ˈpɔːrtəl/', 'n', 'cổng thông tin', 'cổng thông tin', 'The customer portal times out after ten minutes.', 'Cổng khách hàng hết phiên sau mười phút.', 'Test hết phiên đăng nhập (session timeout).'),
-        W('portable', '/ˈpɔːrtəbəl/', 'adj', 'mang đi được, chuyển được', 'mang đi được', 'A portable test suite runs on any machine.', 'Bộ test mang đi được chạy trên máy nào cũng được.', 'Nên tránh đường dẫn cứng trong script.'),
-        W('portability', '/ˌpɔːrtəˈbɪləti/', 'n', 'tính khả chuyển', 'khả chuyển', 'Portability is a software quality characteristic.', 'Tính khả chuyển là một đặc tính chất lượng phần mềm.', 'Một đặc tính trong ISO 25010.')] }
+        W('passport', '/ˈpæspɔːrt/', 'n', 'hộ chiếu', 'hộ chiếu', 'Test the form with a passport number.', 'Hãy test form với số hộ chiếu.', 'Test trường số giấy tờ tuỳ thân.'),
+        W('airport', '/ˈerpɔːrt/', 'n', 'sân bay', 'sân bay', 'Test the app on slow airport Wi-Fi.', 'Hãy test ứng dụng trên Wi-Fi chậm ở sân bay.', 'Test mạng yếu, mạng công cộng.')] }
     ] },
   { id: 'u81', no: 81, kind: 'Hậu tố', affix: '-ful', meaning: 'đầy, có nhiều', origin: 'tiếng Anh cổ full',
     tip: '-ful = đầy: help + ful = helpful (đầy sự giúp đỡ), care + ful = careful (đầy sự cẩn thận). Khác với -less, hai hậu tố này thường tạo cặp trái nghĩa: helpful / useless.',
@@ -361,7 +361,7 @@ const MORE2 = [
 UNITS.push(...MORE2);
 /* ===================== Đợt 3 ===================== */
 const MORE3 = [
-  { id: 'u3', no: 3, kind: 'Tiền tố', affix: 'anti-', meaning: 'chống lại, đối lập', origin: 'gốc Hy Lạp anti',
+  { id: 'u3', no: 3, kind: 'Tiền tố', affix: 'anti-', forms: ['anti','ant'], meaning: 'chống lại, đối lập', origin: 'gốc Hy Lạp anti',
     tip: 'anti- = chống lại: virus → antivirus (chống virus), spam → antispam (chống thư rác), clockwise → anticlockwise (ngược chiều kim đồng hồ).',
     branches: [
       { id: 'sec', name: 'Bảo mật & chống', color: 'a', words: [
@@ -517,24 +517,24 @@ const MORE3 = [
 UNITS.push(...MORE3);
 /* ===================== Đợt 4 ===================== */
 const MORE4 = [
-  { id: 'u12', no: 12, kind: 'Tiền tố', affix: 'de-', meaning: 'bỏ đi, ngược lại, giảm', origin: 'gốc Latinh de',
-    tip: 'de- = bỏ đi, làm ngược lại: activate → deactivate (tắt kích hoạt), code → decode (giải mã), bug → debug (gỡ lỗi).',
+  { id: 'u12', no: 12, kind: 'Tiền tố', affix: 'de-', meaning: 'đảo ngược · đi xuống · bỏ đi, hoàn toàn', core: 'ngược / xuống / bỏ', origin: 'gốc Latinh de',
+    tip: 'de- có ba nghĩa gốc Latinh: (1) đảo ngược một việc: encode → decode, activate → deactivate. (2) đi xuống: decrease (giảm xuống), degrade (hạ cấp bậc), decline (nghiêng xuống rồi nghĩa bóng là từ chối). (3) bỏ đi hoặc làm đến cùng: detect (bỏ lớp che để thấy), detach (tách ra), define (vạch giới hạn trọn vẹn). Lưu ý deploy không phải de-: nó đến từ dis- (mở ra, trải ra).',
     branches: [
-      { id: 'undo', name: 'Gỡ & làm ngược', color: 'a', words: [
+      { id: 'rev', name: 'de-: đảo ngược', color: 'a', m: 'đảo ngược', words: [
         W('debug', '/diːˈbʌɡ/', 'v', 'gỡ lỗi', 'gỡ lỗi', 'Debug the script with a breakpoint.', 'Hãy gỡ lỗi script bằng một điểm dừng.', 'Việc hằng ngày của tester có biết code.'),
         W('deactivate', '/diːˈæktɪveɪt/', 'v', 'vô hiệu hoá', 'vô hiệu hoá', 'A deactivated account cannot log in.', 'Tài khoản bị vô hiệu hoá không đăng nhập được.', 'Test trạng thái tài khoản.'),
         W('decode', '/diːˈkoʊd/', 'v', 'giải mã', 'giải mã', 'Decode the token to read its claims.', 'Hãy giải mã token để đọc nội dung của nó.', 'Kiểm tra JWT khi test API.'),
         W('decrypt', '/diːˈkrɪpt/', 'v', 'giải mã hoá', 'giải mã hoá', 'Only the server can decrypt this field.', 'Chỉ máy chủ mới giải mã hoá được trường này.', 'Test bảo mật dữ liệu nhạy cảm.')] },
-      { id: 'less', name: 'Giảm & loại bỏ', color: 'b', words: [
+      { id: 'down', name: 'de-: đi xuống', color: 'b', m: 'đi xuống', words: [
         W('decrease', '/dɪˈkriːs/', 'v, n', 'giảm', 'giảm', 'Response time decreased after the fix.', 'Thời gian phản hồi giảm sau khi sửa.', 'So sánh số liệu hiệu năng trước và sau.'),
-        W('delete', '/dɪˈliːt/', 'v', 'xoá', 'xoá', 'Confirm before you delete a record.', 'Hãy xác nhận trước khi xoá một bản ghi.', 'Test xoá và khôi phục dữ liệu.'),
+        W('degrade', '/dɪˈɡreɪd/', 'v', 'suy giảm', 'suy giảm', 'Performance degrades under heavy load.', 'Hiệu năng suy giảm khi tải nặng.', 'Test tải và độ ổn định.'),
+        W('demote', '/ˌdiːˈmoʊt/', 'v', 'hạ cấp, giáng quyền', 'hạ cấp', 'Demote the user to read-only access.', 'Hãy hạ người dùng xuống quyền chỉ đọc.', 'Test thu hồi quyền khi đổi vai trò.'),
+        W('decline', '/dɪˈklaɪn/', 'v, n', 'từ chối; suy giảm', 'từ chối', 'The bank declined the payment.', 'Ngân hàng từ chối khoản thanh toán.', 'Test thanh toán bị từ chối và thông báo cho người dùng.')] },
+      { id: 'away', name: 'de-: bỏ đi, hoàn toàn', color: 'c', m: 'bỏ đi, trọn vẹn', words: [
         W('deprecate', '/ˈdeprəkeɪt/', 'v', 'khai tử dần', 'khai tử dần', 'The old API will be deprecated next year.', 'API cũ sẽ bị khai tử dần vào năm sau.', 'Test tương thích ngược khi API cũ còn dùng.'),
-        W('degrade', '/dɪˈɡreɪd/', 'v', 'suy giảm', 'suy giảm', 'Performance degrades under heavy load.', 'Hiệu năng suy giảm khi tải nặng.', 'Test tải và độ ổn định.')] },
-      { id: 'dev', name: 'Triển khai & thiết kế', color: 'c', words: [
-        W('deploy', '/dɪˈplɔɪ/', 'v', 'triển khai', 'triển khai', 'We deploy to staging every evening.', 'Chúng tôi triển khai lên staging mỗi tối.', 'Biết môi trường nào đang được test.'),
-        W('define', '/dɪˈfaɪn/', 'v', 'định nghĩa', 'định nghĩa', 'Define the expected result before you run it.', 'Hãy định nghĩa kết quả mong đợi trước khi chạy.', 'Mỗi test case cần kết quả rõ ràng.'),
         W('detect', '/dɪˈtekt/', 'v', 'phát hiện', 'phát hiện', 'Automation can detect a layout shift.', 'Automation có thể phát hiện việc bố cục bị xê dịch.', 'Mục tiêu của kiểm thử là phát hiện lỗi.'),
-        W('default', '/dɪˈfɔːlt/', 'n, adj', 'mặc định', 'mặc định', 'The default language is English.', 'Ngôn ngữ mặc định là tiếng Anh.', 'Test giá trị mặc định của biểu mẫu.')] }
+        W('detach', '/dɪˈtætʃ/', 'v', 'tách ra, gỡ ra', 'tách ra', 'Detach the debugger before you measure performance.', 'Hãy gỡ trình gỡ lỗi ra trước khi đo hiệu năng.', 'Test rút hoặc ngắt giữa chừng.'),
+        W('define', '/dɪˈfaɪn/', 'v', 'định nghĩa', 'định nghĩa', 'Define the expected result before you run it.', 'Hãy định nghĩa kết quả mong đợi trước khi chạy.', 'Mỗi test case cần kết quả rõ ràng.')] }
     ] },
   { id: 'u35', no: 35, kind: 'Tiền tố', affix: 'sub-', meaning: 'dưới, phụ', origin: 'gốc Latinh sub',
     tip: 'sub- = dưới, phụ: way (đường) → subway (đường hầm dưới đất), folder → subfolder (thư mục con), total → subtotal (tổng phụ).',
@@ -645,7 +645,7 @@ const MORE4 = [
         W('biography', '/baɪˈɑːɡrəfi/', 'n', 'tiểu sử', 'tiểu sử', 'The biography field accepts 500 characters.', 'Trường tiểu sử nhận tối đa 500 ký tự.', 'Test giới hạn độ dài.'),
         W('calligraphy', '/kəˈlɪɡrəfi/', 'n', 'thư pháp', 'thư pháp', 'The calligraphy font looks blurred at small sizes.', 'Phông thư pháp bị mờ ở cỡ nhỏ.', 'Test hiển thị phông chữ.')] },
       { id: 'data', name: 'Dữ liệu & địa lý', color: 'c', words: [
-        W('database', '/ˈdeɪtəbeɪs/', 'n', 'cơ sở dữ liệu', 'cơ sở dữ liệu', 'Check the record in the database.', 'Hãy kiểm tra bản ghi trong cơ sở dữ liệu.', 'Học thêm SQL.'),
+        W('telegraph', '/ˈteləɡræf/', 'n, v', 'điện báo', 'điện báo', 'The telegraph sent text over wires.', 'Điện báo gửi chữ qua dây.', 'Ví dụ lịch sử về truyền tin.'),
         W('geography', '/dʒiˈɑːɡrəfi/', 'n', 'địa lý', 'địa lý', 'Prices differ by geography.', 'Giá khác nhau theo vùng địa lý.', 'Test theo quốc gia.'),
         W('demographic', '/ˌdeməˈɡræfɪk/', 'adj, n', 'thuộc nhân khẩu học', 'nhân khẩu học', 'Choose test users from different demographic groups.', 'Chọn người dùng test từ nhiều nhóm nhân khẩu học.', 'Chọn người dùng đại diện.'),
         W('stenography', '/stəˈnɑːɡrəfi/', 'n', 'tốc ký', 'tốc ký', 'Stenography is a fast way to record speech.', 'Tốc ký là cách ghi nhanh lời nói.', 'Từ hiếm, nhưng giúp nhớ gốc graph.')] }
@@ -663,9 +663,9 @@ const MORE4 = [
         W('coverage', '/ˈkʌvərɪdʒ/', 'n', 'độ bao phủ', 'độ bao phủ', 'Test coverage reached eighty percent.', 'Độ bao phủ test đạt tám mươi phần trăm.', 'Chỉ số quen thuộc của QA.'),
         W('percentage', '/pərˈsentɪdʒ/', 'n', 'tỉ lệ phần trăm', 'phần trăm', 'The pass percentage dropped to ninety.', 'Tỉ lệ đạt giảm xuống chín mươi phần trăm.', 'Báo cáo kết quả test.'),
         W('average', '/ˈævərɪdʒ/', 'n, adj', 'trung bình', 'trung bình', 'The average load time is under two seconds.', 'Thời gian tải trung bình dưới hai giây.', 'Số liệu hiệu năng.')] },
-      { id: 'info', name: 'Thông tin & truyền đạt', color: 'c', words: [
+      { id: 'info', name: 'Truyền đạt & rò rỉ', color: 'c', words: [
         W('message', '/ˈmesɪdʒ/', 'n', 'thông báo', 'thông báo', 'The error message is cut off on small screens.', 'Thông báo lỗi bị cắt trên màn hình nhỏ.', 'Test chữ dài trên màn hình nhỏ.'),
-        W('image', '/ˈɪmɪdʒ/', 'n', 'hình ảnh', 'hình ảnh', 'The image fails to load over a slow network.', 'Hình ảnh không tải được khi mạng chậm.', 'Test mạng chậm.'),
+        W('leakage', '/ˈliːkɪdʒ/', 'n', 'sự rò rỉ', 'rò rỉ', 'Memory leakage slows the app down over time.', 'Rò rỉ bộ nhớ làm ứng dụng chậm dần theo thời gian.', 'Test chạy lâu để phát hiện rò rỉ bộ nhớ.'),
         W('voltage', '/ˈvoʊltɪdʒ/', 'n', 'điện áp', 'điện áp', 'Low voltage resets the device.', 'Điện áp thấp làm thiết bị khởi động lại.', 'Test thiết bị nhúng.'),
         W('damage', '/ˈdæmɪdʒ/', 'n, v', 'thiệt hại', 'thiệt hại', 'A corrupt file can damage user data.', 'Một tệp hỏng có thể làm hư dữ liệu người dùng.', 'Đánh giá mức độ nghiêm trọng của lỗi.')] }
     ] }
@@ -702,14 +702,14 @@ const MORE5 = [
         W('proceed', '/prəˈsiːd/', 'v', 'tiếp tục', 'tiếp tục', 'Do not proceed until the test passes.', 'Đừng tiếp tục cho đến khi test đạt.', 'Cổng chất lượng trước khi phát hành.')] },
       { id: 'guard', name: 'Bảo vệ & nghề nghiệp', color: 'b', words: [
         W('protect', '/prəˈtekt/', 'v', 'bảo vệ', 'bảo vệ', 'Protect the admin page with a login.', 'Hãy bảo vệ trang quản trị bằng đăng nhập.', 'Test truy cập trái phép.'),
-        W('protocol', '/ˈproʊtəkɔːl/', 'n', 'giao thức', 'giao thức', 'HTTPS is a secure protocol.', 'HTTPS là một giao thức an toàn.', 'Kiến thức mạng cơ bản.'),
+        W('provide', '/prəˈvaɪd/', 'v', 'cung cấp', 'cung cấp', 'The API provides a list of orders.', 'API cung cấp danh sách đơn hàng.', 'Test dữ liệu API trả về.'),
         W('professional', '/prəˈfeʃənl/', 'adj, n', 'chuyên nghiệp', 'chuyên nghiệp', 'Keep the bug report professional and clear.', 'Giữ báo cáo lỗi chuyên nghiệp và rõ ràng.', 'Cách viết báo cáo lỗi.'),
         W('profile', '/ˈproʊfaɪl/', 'n', 'hồ sơ cá nhân', 'hồ sơ', 'Test the profile photo upload.', 'Hãy test việc tải ảnh hồ sơ lên.', 'Test trang hồ sơ người dùng.')] },
       { id: 'make', name: 'Tạo & trình bày', color: 'c', words: [
         W('program', '/ˈproʊɡræm/', 'n', 'chương trình', 'chương trình', 'The program exits without an error message.', 'Chương trình thoát mà không có thông báo lỗi.', 'Lỗi thoát âm thầm.'),
         W('process', '/ˈprɑːses/', 'n, v', 'quy trình, xử lý', 'quy trình', 'Describe the test process in your report.', 'Hãy mô tả quy trình test trong báo cáo.', 'Làm rõ cách bạn test.'),
         W('project', '/ˈprɑːdʒekt/', 'n', 'dự án', 'dự án', 'Each project has its own test plan.', 'Mỗi dự án có kế hoạch test riêng.', 'Tên của công việc bạn đang làm.'),
-        W('prototype', '/ˈproʊtətaɪp/', 'n', 'bản mẫu', 'bản mẫu', 'Test the prototype before design is final.', 'Hãy test bản mẫu trước khi chốt thiết kế.', 'Phát hiện lỗi sớm.')] }
+        W('produce', '/prəˈduːs/', 'v', 'sản xuất, tạo ra', 'tạo ra', 'The test produces a log file.', 'Bài test tạo ra một tệp nhật ký.', 'Kiểm tra tệp đầu ra.')] }
     ] },
   { id: 'u46', no: 46, kind: 'Gốc từ', affix: 'cred', meaning: 'tin', origin: 'gốc Latinh credere',
     tip: 'cred = tin: in- + cred + ible = không thể tin nổi; credit = niềm tin cho vay; credentials = thứ để người khác tin bạn là ai.',
@@ -750,12 +750,12 @@ const MORE5 = [
         W('generous', '/ˈdʒenərəs/', 'adj', 'hào phóng', 'hào phóng', 'A generous timeout avoids false failures.', 'Thời gian chờ dư dả giúp tránh các lần fail giả.', 'Cấu hình thời gian chờ.')] }
     ] },
   { id: 'u57', no: 57, kind: 'Gốc từ', affix: 'log', meaning: 'lời nói, lý lẽ, khoa học', origin: 'gốc Hy Lạp logos',
-    tip: 'log/logy = lời nói, lý lẽ: dia + log = trò chuyện, cata + log = danh mục, techno + logy = khoa học về kỹ thuật.',
+    tip: 'log (gốc Hy Lạp logos) = lời nói, lý lẽ, nên dialog (lời qua lại), logic (lý lẽ), technology (lý lẽ về kỹ thuật). Lưu ý: log (nhật ký) và login không thuộc họ này. Đó là chữ log nghĩa khúc gỗ, vì ngày xưa thuỷ thủ ghi hành trình bằng cách thả một khúc gỗ xuống nước.',
     branches: [
-      { id: 'talk', name: 'Hội thoại & ghi', color: 'a', words: [
+      { id: 'talk', name: 'Hội thoại & lời nói', color: 'a', words: [
         W('dialog', '/ˈdaɪəlɔːɡ/', 'n', 'hộp thoại', 'hộp thoại', 'The dialog covers the Save button.', 'Hộp thoại che mất nút Lưu.', 'Test hộp thoại trên màn hình nhỏ.'),
-        W('log', '/lɔːɡ/', 'n, v', 'nhật ký, ghi lại', 'nhật ký', 'Attach the log file to the bug report.', 'Hãy đính kèm tệp log vào báo cáo lỗi.', 'Bằng chứng quan trọng khi báo lỗi.'),
-        W('login', '/ˈlɔːɡɪn/', 'n', 'đăng nhập', 'đăng nhập', 'The login fails after three attempts.', 'Đăng nhập thất bại sau ba lần thử.', 'Test khoá tài khoản.'),
+        W('monologue', '/ˈmɑːnəlɔːɡ/', 'n', 'độc thoại', 'độc thoại', 'The tutorial is a monologue with no way to ask questions.', 'Bài hướng dẫn là một độc thoại, không có chỗ hỏi.', 'Test nội dung hướng dẫn trong app.'),
+        W('prologue', '/ˈproʊlɔːɡ/', 'n', 'lời mở đầu', 'mở đầu', 'The prologue explains how to run the tests.', 'Phần mở đầu giải thích cách chạy các bài test.', 'Đọc phần mở đầu của tài liệu hướng dẫn.'),
         W('catalog', '/ˈkætəlɔːɡ/', 'n', 'danh mục', 'danh mục', 'The catalog shows ten items per page.', 'Danh mục hiện mười mục trên mỗi trang.', 'Test phân trang.')] },
       { id: 'logic', name: 'Lý lẽ & logic', color: 'b', words: [
         W('logic', '/ˈlɑːdʒɪk/', 'n', 'logic', 'logic', 'The discount logic has a hidden bug.', 'Logic tính giảm giá có một lỗi ngầm.', 'Test các nhánh điều kiện.'),
@@ -893,16 +893,16 @@ const MORE6 = [
         W('postpone', '/poʊstˈpoʊn/', 'v', 'hoãn lại', 'hoãn lại', 'We postponed the release by one day.', 'Chúng tôi hoãn việc phát hành một ngày.', 'Báo cáo trễ lịch.'),
         W('postmortem', '/poʊstˈmɔːrtəm/', 'n', 'phân tích sau sự cố', 'phân tích sự cố', 'Write a postmortem after every outage.', 'Hãy viết bản phân tích sau mỗi sự cố ngừng dịch vụ.', 'Học từ sự cố.'),
         W('postcondition', '/ˌpoʊstkənˈdɪʃn/', 'n', 'điều kiện sau', 'điều kiện sau', 'State the postcondition after each test step.', 'Hãy nêu điều kiện sau mỗi bước test.', 'Phần trong test case.'),
-        W('postmark', '/ˈpoʊstmɑːrk/', 'n', 'dấu bưu điện', 'dấu bưu điện', 'The postmark shows the date of sending.', 'Dấu bưu điện cho biết ngày gửi.', 'Nhớ bằng hình ảnh.')] },
+        W('postrelease', '/ˌpoʊstrɪˈliːs/', 'adj', 'sau phát hành', 'sau phát hành', 'Postrelease monitoring catches crashes in production.', 'Giám sát sau phát hành bắt được các lỗi crash trên môi trường thật.', 'Theo dõi lỗi sau khi phát hành.')] },
       { id: 'dev', name: 'Giai đoạn sau', color: 'b', words: [
         W('postproduction', '/ˌpoʊstprəˈdʌkʃn/', 'n', 'hậu kỳ', 'hậu kỳ', 'Video postproduction adds subtitles.', 'Hậu kỳ video thêm phụ đề.', 'Test ứng dụng chỉnh sửa video.'),
         W('postgraduate', '/ˌpoʊstˈɡrædʒuət/', 'adj, n', 'sau đại học', 'sau đại học', 'The course is for postgraduate students.', 'Khoá học dành cho sinh viên sau đại học.', 'Test bộ lọc đối tượng.'),
         W('postwar', '/ˌpoʊstˈwɔːr/', 'adj', 'sau chiến tranh', 'sau chiến tranh', 'The game is set in a postwar city.', 'Trò chơi lấy bối cảnh một thành phố sau chiến tranh.', 'Test game.'),
         W('postdate', '/ˌpoʊstˈdeɪt/', 'v', 'đề ngày sau', 'đề ngày sau', 'Do not allow a postdated invoice.', 'Không cho phép hoá đơn đề ngày về sau.', 'Test kiểm tra ngày.')] },
-      { id: 'send', name: 'Gửi & đăng', color: 'c', words: [
-        W('postman', '/ˈpoʊstmən/', 'n', 'người đưa thư', 'người đưa thư', 'Postman is a popular tool for API testing.', 'Postman là công cụ phổ biến để test API.', 'Công cụ bạn nên biết.'),
+      { id: 'send', name: 'Sau, đứng sau', color: 'c', words: [
+        W('postfix', '/ˈpoʊstfɪks/', 'n', 'hậu tố; ký hiệu đặt sau', 'đặt sau', 'Add a postfix such as _v2 to the file name.', 'Hãy thêm hậu tố như _v2 vào tên tệp.', 'Quy ước đặt tên.'),
         W('postscript', '/ˈpoʊstskrɪpt/', 'n', 'tái bút', 'tái bút', 'The email has a postscript at the end.', 'Email có một dòng tái bút ở cuối.', 'Test nội dung email.'),
-        W('postbox', '/ˈpoʊstbɑːks/', 'n', 'hòm thư', 'hòm thư', 'The postbox icon opens the inbox.', 'Biểu tượng hòm thư mở hộp thư đến.', 'Test điều hướng.'),
+        W('postpaid', '/ˌpoʊstˈpeɪd/', 'adj', 'trả sau', 'trả sau', 'A postpaid plan bills you after the month ends.', 'Gói trả sau tính tiền sau khi hết tháng.', 'Test thanh toán trả trước và trả sau.'),
         W('postsecondary', '/ˌpoʊstˈsekənderi/', 'adj', 'sau trung học', 'sau trung học', 'Postsecondary programs include colleges.', 'Các chương trình sau trung học gồm cả cao đẳng.', 'Từ trong tài liệu giáo dục.')] }
     ] },
   { id: 'u54', no: 54, kind: 'Gốc từ', affix: 'grad/gress', meaning: 'bước, đi', origin: 'gốc Latinh gradi, gressus',
@@ -965,11 +965,11 @@ const MORE6 = [
   { id: 'u71', no: 71, kind: 'Gốc từ', affix: 'vid/vis', meaning: 'nhìn, thấy', origin: 'gốc Latinh videre, visum',
     tip: 'vid/vis = nhìn: video (tôi nhìn), vision (thị giác), visible (có thể thấy), revise (nhìn lại, sửa lại).',
     branches: [
-      { id: 'see', name: 'Thấy & hiển thị', color: 'a', words: [
+      { id: 'see', name: 'Nhìn thấy', color: 'a', words: [
         W('visible', '/ˈvɪzəbl/', 'adj', 'nhìn thấy được', 'nhìn thấy được', 'The button is not visible on small screens.', 'Nút không hiển thị được trên màn hình nhỏ.', 'Test responsive.'),
         W('invisible', '/ɪnˈvɪzəbl/', 'adj', 'vô hình', 'vô hình', 'An invisible element can still be clicked.', 'Một phần tử vô hình vẫn có thể bị bấm trúng.', 'Lỗi giao diện hay gặp.'),
         W('visual', '/ˈvɪʒuəl/', 'adj', 'thuộc thị giác', 'thị giác', 'Visual testing compares screenshots.', 'Test thị giác so sánh các ảnh chụp màn hình.', 'Kiểm thử giao diện bằng ảnh.'),
-        W('display', '/dɪˈspleɪ/', 'v, n', 'hiển thị', 'hiển thị', 'The page displays an error banner.', 'Trang hiển thị một biểu ngữ lỗi.', 'Từ rất hay dùng khi mô tả lỗi.')] },
+        W('vision', '/ˈvɪʒn/', 'n', 'thị lực; tầm nhìn', 'tầm nhìn', 'Test the layout for users with low vision.', 'Hãy test bố cục cho người thị lực kém.', 'Test khả năng tiếp cận.')] },
       { id: 'review', name: 'Xem lại & cung cấp', color: 'b', words: [
         W('review', '/rɪˈvjuː/', 'v, n', 'xem xét lại', 'xem xét lại', 'Review the test cases before the sprint.', 'Hãy xem lại các test case trước khi sprint bắt đầu.', 'Review tài liệu và code.'),
         W('revise', '/rɪˈvaɪz/', 'v', 'sửa đổi', 'sửa đổi', 'Revise the plan after the scope changes.', 'Hãy sửa kế hoạch sau khi phạm vi thay đổi.', 'Cập nhật test plan.'),
@@ -985,7 +985,7 @@ const MORE6 = [
 UNITS.push(...MORE6);
 /* ===================== Đợt 7 ===================== */
 const MORE7 = [
-  { id: 'u2', no: 2, kind: 'Tiền tố', affix: 'ad-', meaning: 'hướng tới, thêm vào', origin: 'gốc Latinh ad',
+  { id: 'u2', no: 2, kind: 'Tiền tố', affix: 'ad-', forms: ['ad','ac','af','ag','al','an','ap','ar','as','at'], meaning: 'hướng tới, thêm vào', origin: 'gốc Latinh ad',
     tip: 'ad- = hướng tới, thêm vào (đổi thành ac-, ap-, at- tuỳ chữ sau): add (thêm), adapt (thích nghi), access (đường tới).',
     branches: [
       { id: 'add', name: 'Thêm & gắn vào', color: 'a', words: [
@@ -1030,7 +1030,7 @@ const MORE7 = [
         W('semicolon', '/ˈsemikoʊlən/', 'n', 'dấu chấm phẩy', 'dấu chấm phẩy', 'A missing semicolon breaks the script.', 'Thiếu dấu chấm phẩy làm hỏng đoạn script.', 'Lỗi cú pháp quen thuộc.'),
         W('semicircle', '/ˈsemisɜːrkl/', 'n', 'hình bán nguyệt', 'bán nguyệt', 'The gauge is drawn as a semicircle.', 'Đồng hồ đo được vẽ hình bán nguyệt.', 'Test biểu đồ.'),
         W('semifinal', '/ˌsemiˈfaɪnl/', 'n', 'bán kết', 'bán kết', 'The semifinal score does not update live.', 'Điểm bán kết không cập nhật trực tiếp.', 'Test ứng dụng thể thao.'),
-        W('semester', '/səˈmestər/', 'n', 'học kỳ', 'học kỳ', 'Each semester has its own schedule.', 'Mỗi học kỳ có lịch riêng.', 'Test lịch và thời gian.')] },
+        W('semitransparent', '/ˌsemitrænsˈperənt/', 'adj', 'nửa trong suốt', 'nửa trong suốt', 'The semitransparent overlay hides the buttons.', 'Lớp phủ nửa trong suốt che mất các nút.', 'Test lớp phủ và độ mờ.')] },
       { id: 'part', name: 'Phần nào & bán', color: 'b', words: [
         W('semiautomatic', '/ˌsemiɔːtəˈmætɪk/', 'adj', 'bán tự động', 'bán tự động', 'A semiautomatic test needs a manual step.', 'Một bài test bán tự động cần một bước thủ công.', 'Kết hợp test tay và máy.'),
         W('semistructured', '/ˌsemiˈstrʌktʃərd/', 'adj', 'bán cấu trúc', 'bán cấu trúc', 'JSON is a semistructured format.', 'JSON là một định dạng bán cấu trúc.', 'Kiến thức dữ liệu.'),
@@ -1329,8 +1329,8 @@ const MORE9 = [
         W('confidence', '/ˈkɑːnfɪdəns/', 'n', 'sự tự tin', 'sự tự tin', 'More coverage gives more confidence.', 'Độ bao phủ cao hơn mang lại nhiều tự tin hơn.', 'Mục tiêu của kiểm thử.'),
         W('condition', '/kənˈdɪʃn/', 'n', 'điều kiện', 'điều kiện', 'State the condition in each test case.', 'Hãy nêu điều kiện trong mỗi test case.', 'Phần của test case.'),
         W('consistent', '/kənˈsɪstənt/', 'adj', 'nhất quán', 'nhất quán', 'Button labels must be consistent.', 'Nhãn nút phải nhất quán.', 'Test tính nhất quán giao diện.')] },
-      { id: 'ctrl', name: 'Kiểm soát & quy ước', color: 'c', words: [
-        W('control', '/kənˈtroʊl/', 'v, n', 'kiểm soát', 'kiểm soát', 'Version control tracks every change.', 'Quản lý phiên bản theo dõi mọi thay đổi.', 'Học Git.'),
+      { id: 'ctrl', name: 'Tiếp diễn & ràng buộc', color: 'c', words: [
+        W('continue', '/kənˈtɪnjuː/', 'v', 'tiếp tục', 'tiếp tục', 'Press Continue to go to the next step.', 'Bấm Tiếp tục để sang bước kế.', 'Test nút Continue và quay lại.'),
         W('convention', '/kənˈvenʃn/', 'n', 'quy ước', 'quy ước', 'Follow the naming convention.', 'Hãy theo quy ước đặt tên.', 'Đặt tên test case.'),
         W('constraint', '/kənˈstreɪnt/', 'n', 'ràng buộc', 'ràng buộc', 'A database constraint blocks duplicates.', 'Một ràng buộc trong cơ sở dữ liệu chặn dữ liệu trùng.', 'Test dữ liệu trùng.'),
         W('consequence', '/ˈkɑːnsɪkwens/', 'n', 'hậu quả', 'hậu quả', 'Describe the consequence of the bug.', 'Hãy mô tả hậu quả của lỗi.', 'Đánh giá mức độ ảnh hưởng.')] }
@@ -1381,11 +1381,11 @@ const MORE9 = [
         W('aquatic', '/əˈkwætɪk/', 'adj', 'thuộc về nước', 'dưới nước', 'Aquatic plants live in water.', 'Thực vật thuỷ sinh sống trong nước.', 'Nhớ gốc aqua.'),
         W('aqua', '/ˈækwə/', 'n', 'màu xanh nước', 'xanh nước', 'Check the aqua color on the dark theme.', 'Hãy kiểm tra màu xanh nước trên giao diện tối.', 'Test màu sắc.'),
         W('aquaculture', '/ˈækwəkʌltʃər/', 'n', 'nuôi trồng thuỷ sản', 'nuôi thuỷ sản', 'An aquaculture app tracks pond sensors.', 'Ứng dụng nuôi thuỷ sản theo dõi cảm biến ao.', 'Test thiết bị IoT.')] },
-      { id: 'flow', name: 'Dẫn & chống nước', color: 'b', words: [
+      { id: 'flow', name: 'Dẫn nước & dung dịch', color: 'b', words: [
         W('aqueduct', '/ˈækwɪdʌkt/', 'n', 'cầu dẫn nước', 'cầu dẫn nước', 'The aqueduct carries water to the city.', 'Cầu dẫn nước đưa nước vào thành phố.', 'Gốc duct là dẫn.'),
-        W('waterproof', '/ˈwɔːtərpruːf/', 'adj', 'chống nước', 'chống nước', 'The smartwatch must be waterproof.', 'Đồng hồ thông minh phải chống nước.', 'Test thiết bị đeo.'),
+        W('aqueous', '/ˈeɪkwiəs/', 'adj', 'thuộc nước, dạng nước', 'dạng nước', 'Clean the screen with an aqueous solution.', 'Hãy lau màn hình bằng dung dịch nước.', 'Test độ bền phần cứng.'),
         W('aquifer', '/ˈækwɪfər/', 'n', 'tầng ngậm nước', 'tầng ngậm nước', 'An aquifer stores water underground.', 'Tầng ngậm nước chứa nước dưới lòng đất.', 'Từ khoa học, nhớ gốc.'),
-        W('submarine', '/ˌsʌbməˈriːn/', 'n', 'tàu ngầm', 'tàu ngầm', 'The submarine game has a depth meter.', 'Game tàu ngầm có đồng hồ đo độ sâu.', 'Test game mô phỏng.')] },
+        W('aquanaut', '/ˈækwənɔːt/', 'n', 'nhà thám hiểm dưới nước', 'dưới nước', 'An aquanaut lives underwater for weeks.', 'Một aquanaut sống dưới nước nhiều tuần.', 'Ít gặp trong công việc QA.')] },
       { id: 'drink', name: 'Nước uống & dịch vụ', color: 'c', words: [
         W('aquarius', '/əˈkweriəs/', 'n', 'cung Bảo Bình', 'Bảo Bình', 'The horoscope app shows Aquarius first.', 'Ứng dụng tử vi hiện cung Bảo Bình trước.', 'Test sắp xếp danh sách.'),
         W('aquamarine', '/ˌækwəməˈriːn/', 'n', 'màu xanh biển', 'xanh biển', 'Aquamarine is a blue green shade.', 'Aquamarine là một sắc xanh lam pha lục.', 'Test hiển thị màu.'),
@@ -1456,17 +1456,17 @@ const MORE10 = [
   { id: 'u1', no: 1, kind: 'Tiền tố', affix: 'a-', meaning: 'không (Hy Lạp) · đang ở (Anh cổ)', core: 'không / đang ở', origin: 'hai nguồn khác nhau: Hy Lạp a-/an- và Anh cổ a- (= on)',
     tip: 'Chữ a- giống nhau nhưng có hai nguồn gốc khác nhau. (1) Hy Lạp a-/an- = không: asymmetric là không đối xứng. (2) Anh cổ a- = on, in, tức là đang ở: asleep = on sleep (đang ngủ), alive = on life (đang sống), ahead = on head (ở phía đầu, phía trước). Trong nhóm (2), a- cộng với một danh từ hay động từ chỉ trạng thái thì thành "đang ở trạng thái đó", cộng với danh từ chỉ hình dạng hay chỗ thì thành "ở vị trí, hướng đó".',
     branches: [
-      { id: 'not', name: 'a- Hy Lạp: không', color: 'a', words: [
+      { id: 'not', name: 'a- Hy Lạp: không', color: 'a', m: 'không (Hy Lạp)', words: [
         W('asynchronous', '/eɪˈsɪŋkrənəs/', 'adj', 'không đồng bộ', 'bất đồng bộ', 'An asynchronous call does not block the page.', 'Một lời gọi bất đồng bộ không chặn trang.', 'Test chức năng tải dữ liệu nền.'),
         W('anonymous', '/əˈnɑːnɪməs/', 'adj', 'ẩn danh', 'ẩn danh', 'An anonymous user cannot post.', 'Người dùng ẩn danh không thể đăng bài.', 'Test quyền khách.'),
         W('atypical', '/eɪˈtɪpɪkl/', 'adj', 'không điển hình', 'không điển hình', 'An atypical input can expose a bug.', 'Dữ liệu vào không điển hình có thể phơi bày một lỗi.', 'Test dữ liệu bất thường.'),
         W('asymmetric', '/ˌeɪsɪˈmetrɪk/', 'adj', 'không đối xứng', 'không đối xứng', 'Asymmetric encryption uses two keys.', 'Mã hoá bất đối xứng dùng hai khoá.', 'Kiến thức bảo mật.')] },
-      { id: 'state', name: 'a- Anh cổ: trạng thái', color: 'b', words: [
+      { id: 'state', name: 'a- Anh cổ: trạng thái', color: 'b', m: 'đang ở (Anh cổ on)', words: [
         W('alive', '/əˈlaɪv/', 'adj', 'còn sống, còn chạy', 'còn chạy', 'The server is still alive after the restart.', 'Máy chủ vẫn còn chạy sau khi khởi động lại.', 'Test heartbeat của dịch vụ.'),
         W('asleep', '/əˈsliːp/', 'adj', 'đang ngủ', 'đang ngủ', 'The app was asleep in the background.', 'Ứng dụng đã ngủ ở chế độ nền.', 'Test chế độ chạy nền.'),
         W('afloat', '/əˈfloʊt/', 'adj', 'nổi, đứng vững', 'nổi, đứng vững', 'A fallback keeps the service afloat.', 'Một phương án dự phòng giúp dịch vụ đứng vững.', 'Test dự phòng.'),
         W('ablaze', '/əˈbleɪz/', 'adj', 'bừng cháy, rực sáng', 'rực sáng', 'The screen is ablaze with red error banners.', 'Màn hình rực lên với các biểu ngữ lỗi màu đỏ.', 'Màn hình tràn lỗi: chụp ảnh lại trước khi đóng.')] },
-      { id: 'dir', name: 'a- Anh cổ: vị trí', color: 'c', words: [
+      { id: 'dir', name: 'a- Anh cổ: vị trí', color: 'c', m: 'ở, trên (Anh cổ on)', words: [
         W('ahead', '/əˈhed/', 'adv', 'phía trước', 'phía trước', 'Plan the test ahead of the release.', 'Hãy lên kế hoạch test trước đợt phát hành.', 'Lập kế hoạch sớm.'),
         W('abroad', '/əˈbrɔːd/', 'adv', 'ở nước ngoài', 'nước ngoài', 'Test the app from abroad with a VPN.', 'Hãy test ứng dụng từ nước ngoài bằng VPN.', 'Test theo vùng.'),
         W('across', '/əˈkrɔːs/', 'prep', 'xuyên qua', 'xuyên qua', 'Test across browsers and devices.', 'Hãy test trên nhiều trình duyệt và thiết bị.', 'Cross-browser testing.'),
@@ -1510,7 +1510,7 @@ const MORE10 = [
         W('insecure', '/ˌɪnsɪˈkjʊr/', 'adj', 'không an toàn', 'không an toàn', 'An insecure connection shows a warning.', 'Kết nối không an toàn hiện một cảnh báo.', 'Test HTTP và HTTPS.'),
         W('independent', '/ˌɪndɪˈpendənt/', 'adj', 'độc lập', 'độc lập', 'Each test must be independent.', 'Mỗi bài test phải độc lập.', 'Nguyên tắc viết test tốt.')] }
     ] },
-  { id: 'u26', no: 26, kind: 'Tiền tố', affix: 'ob-', meaning: 'chống lại, hướng tới', origin: 'gốc Latinh ob',
+  { id: 'u26', no: 26, kind: 'Tiền tố', affix: 'ob-', forms: ['ob','oc','of','op'], meaning: 'chống lại, hướng tới', origin: 'gốc Latinh ob',
     tip: 'ob- = hướng tới hoặc chống lại: object (vật bị nhắm tới, hoặc phản đối), observe (nhìn tới), obstacle (đứng chắn trước).',
     branches: [
       { id: 'look', name: 'Quan sát & thu nhận', color: 'a', words: [
@@ -1589,11 +1589,11 @@ const MORE10 = [
   { id: 'u86', no: 86, kind: 'Hậu tố', affix: '-ism', meaning: 'hệ thống, quan điểm', origin: 'gốc Hy Lạp -ismos',
     tip: '-ism tạo danh từ chỉ hệ thống, quan điểm hoặc hiện tượng: professional → professionalism, mechanism (cơ chế), criticism (sự phê bình).',
     branches: [
-      { id: 'sys', name: 'Cơ chế & hệ thống', color: 'a', words: [
+      { id: 'sys', name: 'Hệ thống & hành vi', color: 'a', words: [
         W('mechanism', '/ˈmekənɪzəm/', 'n', 'cơ chế', 'cơ chế', 'The retry mechanism has a bug.', 'Cơ chế thử lại có một lỗi.', 'Test thử lại.'),
         W('organism', '/ˈɔːrɡənɪzəm/', 'n', 'sinh vật', 'sinh vật', 'A living organism needs water.', 'Một sinh vật sống cần có nước.', 'Từ khoa học.'),
-        W('algorithm', '/ˈælɡərɪðəm/', 'n', 'thuật toán', 'thuật toán', 'The sort algorithm fails on empty lists.', 'Thuật toán sắp xếp lỗi khi danh sách rỗng.', 'Test danh sách rỗng.'),
-        W('rhythm', '/ˈrɪðəm/', 'n', 'nhịp điệu', 'nhịp điệu', 'The team keeps a steady release rhythm.', 'Nhóm giữ nhịp phát hành đều đặn.', 'Nhịp sprint.')] },
+        W('minimalism', '/ˈmɪnɪməlɪzəm/', 'n', 'chủ nghĩa tối giản', 'tối giản', 'Minimalism in design puts less on the screen.', 'Thiết kế tối giản đặt ít thứ hơn trên màn hình.', 'Test giao diện tối giản có đủ dấu hiệu dẫn đường không.'),
+        W('vandalism', '/ˈvændəlɪzəm/', 'n', 'hành vi phá hoại', 'phá hoại', 'Vandalism on a wiki page needs a quick rollback.', 'Việc phá hoại trang wiki cần khôi phục nhanh.', 'Test khôi phục phiên bản cũ.')] },
       { id: 'view', name: 'Quan điểm & thái độ', color: 'b', words: [
         W('pragmatism', '/ˈpræɡmətɪzəm/', 'n', 'tính thực dụng', 'thực dụng', 'Pragmatism helps you pick which bugs to fix first.', 'Tính thực dụng giúp bạn chọn lỗi nào cần sửa trước.', 'Ưu tiên lỗi theo giá trị.'),
         W('criticism', '/ˈkrɪtɪsɪzəm/', 'n', 'sự phê bình', 'sự phê bình', 'Take criticism of your test cases calmly.', 'Hãy đón nhận phê bình về test case một cách bình tĩnh.', 'Peer review.'),
@@ -1666,7 +1666,7 @@ const MORE11 = [
         W('midlife', '/ˈmɪdlaɪf/', 'n', 'tuổi trung niên', 'trung niên', 'The health app has a midlife plan.', 'Ứng dụng sức khoẻ có kế hoạch cho tuổi trung niên.', 'Test nhóm tuổi.'),
         W('midair', '/ˌmɪdˈer/', 'n', 'giữa không trung', 'giữa không trung', 'The drone stops in midair.', 'Máy bay không người lái dừng giữa không trung.', 'Test thiết bị điều khiển.')] }
     ] },
-  { id: 'u37', no: 37, kind: 'Tiền tố', affix: 'syn-', meaning: 'cùng nhau, cùng lúc', origin: 'gốc Hy Lạp syn',
+  { id: 'u37', no: 37, kind: 'Tiền tố', affix: 'syn-', forms: ['syn','sym','syl'], meaning: 'cùng nhau, cùng lúc', origin: 'gốc Hy Lạp syn',
     tip: 'syn- = cùng nhau: sync/synchronize (làm cùng nhịp), synonym (từ cùng nghĩa), synthesis (đặt lại với nhau).',
     branches: [
       { id: 'together', name: 'Đồng bộ & cùng lúc', color: 'a', words: [
@@ -1796,12 +1796,12 @@ const MORE12 = [
         W('correspond', '/ˌkɔːrəˈspɑːnd/', 'v', 'tương ứng', 'tương ứng', 'Each row must correspond to one order.', 'Mỗi dòng phải tương ứng với một đơn hàng.', 'Test dữ liệu khớp nhau.'),
         W('correlate', '/ˈkɔːrəleɪt/', 'v', 'có tương quan', 'tương quan', 'Crashes correlate with low memory.', 'Sự cố sập có tương quan với bộ nhớ thấp.', 'Phân tích nguyên nhân.'),
         W('correlation', '/ˌkɔːrəˈleɪʃn/', 'n', 'sự tương quan', 'sự tương quan', 'Find the correlation between bugs and releases.', 'Hãy tìm mối tương quan giữa lỗi và các lần phát hành.', 'Phân tích chỉ số.'),
-        W('corridor', '/ˈkɔːrɪdɔːr/', 'n', 'hành lang', 'hành lang', 'The indoor map shows each corridor.', 'Bản đồ trong nhà hiện từng hành lang.', 'Test bản đồ trong nhà.')] },
-      { id: 'bad', name: 'Hỏng & tập đoàn', color: 'c', words: [
+        W('correspondence', '/ˌkɔːrəˈspɑːndəns/', 'n', 'sự tương ứng; thư từ', 'tương ứng', 'Check the correspondence between the ID and the record.', 'Hãy kiểm tra sự tương ứng giữa mã và bản ghi.', 'Test khớp dữ liệu giữa hai hệ thống.')] },
+      { id: 'bad', name: 'Hỏng & ăn mòn', color: 'c', words: [
         W('corrupt', '/kəˈrʌpt/', 'adj, v', 'bị hỏng', 'bị hỏng', 'A corrupt file cannot be opened.', 'Một tệp bị hỏng không mở được.', 'Test tệp hỏng.'),
         W('corruption', '/kəˈrʌpʃn/', 'n', 'sự hỏng dữ liệu', 'hỏng dữ liệu', 'Data corruption can follow a power loss.', 'Dữ liệu có thể bị hỏng sau khi mất điện.', 'Test mất điện giữa lúc ghi.'),
-        W('corporate', '/ˈkɔːrpərət/', 'adj', 'thuộc công ty', 'thuộc công ty', 'Corporate users log in with single sign-on.', 'Người dùng công ty đăng nhập bằng đăng nhập một lần.', 'Test đăng nhập SSO.'),
-        W('corporation', '/ˌkɔːrpəˈreɪʃn/', 'n', 'tập đoàn', 'tập đoàn', 'A large corporation needs audit logs.', 'Một tập đoàn lớn cần nhật ký kiểm toán.', 'Test yêu cầu doanh nghiệp.')] }
+        W('corrode', '/kəˈroʊd/', 'v', 'ăn mòn', 'ăn mòn', 'Salt water can corrode the device.', 'Nước mặn có thể ăn mòn thiết bị.', 'Test độ bền phần cứng.'),
+        W('corrosion', '/kəˈroʊʒn/', 'n', 'sự ăn mòn', 'sự ăn mòn', 'Corrosion on the charging port stops the battery from charging.', 'Sự ăn mòn ở cổng sạc làm pin không sạc được.', 'Test phần cứng cũ.')] }
     ] },
   { id: 'u19', no: 19, kind: 'Tiền tố', affix: 'il-/ir-', meaning: 'không, phủ định', origin: 'gốc Latinh in- (đứng trước l, r)',
     tip: 'il-/ir- là dạng phủ định của in- trước chữ l và r: legal → illegal (bất hợp pháp), regular → irregular (không đều), relevant → irrelevant (không liên quan).',
@@ -1819,7 +1819,7 @@ const MORE12 = [
       { id: 'imm', name: 'Không thể & không đủ', color: 'c', words: [
         W('irreplaceable', '/ˌɪrɪˈpleɪsəbl/', 'adj', 'không thể thay thế', 'không thay thế', 'User data is irreplaceable.', 'Dữ liệu người dùng không thể thay thế.', 'Test sao lưu và khôi phục.'),
         W('irrational', '/ɪˈræʃənl/', 'adj', 'phi lý', 'phi lý', 'An irrational limit annoys users.', 'Một giới hạn phi lý làm người dùng khó chịu.', 'Test quy tắc kiểm tra.'),
-        W('irritate', '/ˈɪrɪteɪt/', 'v', 'làm khó chịu', 'làm khó chịu', 'Too many pop-ups irritate users.', 'Quá nhiều cửa sổ bật lên làm người dùng khó chịu.', 'Test trải nghiệm.'),
+        W('irrecoverable', '/ˌɪrɪˈkʌvərəbl/', 'adj', 'không thể khôi phục', 'không khôi phục được', 'Deleted data is irrecoverable after thirty days.', 'Dữ liệu đã xoá không thể khôi phục sau ba mươi ngày.', 'Test chính sách xoá và khôi phục.'),
         W('irresistible', '/ˌɪrɪˈzɪstəbl/', 'adj', 'không cưỡng nổi', 'khó cưỡng lại', 'An irresistible offer needs a clear button.', 'Ưu đãi khó cưỡng lại cần một nút rõ ràng.', 'Test nút kêu gọi hành động.')] }
     ] },
   { id: 'u74', no: 74, kind: 'Hậu tố', affix: '-al/-ial/-ual', meaning: 'thuộc về, liên quan đến', origin: 'gốc Latinh -alis',

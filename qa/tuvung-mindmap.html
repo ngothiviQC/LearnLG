@@ -194,10 +194,10 @@ svg.map{display:block;width:100%;height:auto}
         <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Nghĩa bóng</b>Người ta ném ý tưởng, lời nói, đề nghị chứ không chỉ ném vật. Hình ảnh giữ nguyên nhưng vật bị ném đổi khác.</div>
         <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Từ loại</b>Cùng một từ có thể có hai nghĩa theo từ loại: object (n) vật thể, object (v) phản đối, khác trọng âm.</div>
       </div>
-      <h4>Cùng tiền tố, khác nghĩa (ví dụ a-)</h4>
+      <h4>Cùng chữ, khác nghĩa (ví dụ a-, un-, port)</h4>
       <div class="hk">
-        <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Cùng chữ, khác nguồn gốc</b>a- Hy Lạp = không (asymmetric). a- Anh cổ = on, in, tức là đang ở (asleep). Hai tiền tố khác nhau tình cờ viết giống nhau, nên phải xem từ thuộc nguồn nào.</div>
-        <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Khác loại gốc đi kèm</b>Cùng a- Anh cổ: gốc chỉ trạng thái cho nghĩa "đang ở trạng thái" (alive, asleep), gốc chỉ hình dạng hoặc chỗ cho nghĩa "ở vị trí, hướng" (ahead, around).</div>
+        <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Cùng chữ, khác nguồn gốc</b>a- Hy Lạp = không (asymmetric), a- Anh cổ = đang ở (asleep). port: portare = mang (import), portus = cổng, bến (airport). Hai thứ khác nhau tình cờ viết giống nhau, nên phải xem từ thuộc nguồn nào.</div>
+        <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Khác loại gốc đi kèm</b>Cùng a- Anh cổ: gốc chỉ trạng thái cho "đang ở trạng thái" (alive), gốc chỉ chỗ cho "ở vị trí" (ahead). un- + tính từ = không (unstable), un- + động từ = làm ngược lại (undo).</div>
         <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Biến thể hình thức</b>Đứng trước nguyên âm, a- thành an- (anonymous). Gặp một từ lạ, thử tách phần còn lại có nghĩa trước rồi mới đoán tiền tố.</div>
       </div>
       <p class="ptnote">Không phải chữ nào ở đầu từ cũng là tiền tố: aware, apple hay animal chỉ bắt đầu bằng a. Chỉ tách khi phần còn lại là một từ hoặc một gốc có nghĩa.</p>
@@ -289,19 +289,20 @@ function drawTree() {
 
 /* ===================== Thành phần từ: lấy bản phân tích đầy đủ, nếu chưa có thì tự tách theo unit ===================== */
 const stripAffix = a => a.replace(/\s*\(\d\)/, '').split('/').map(x => x.replace(/-/g, '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);
-function autoParts(w, u) {
+function autoParts(w, u, b) {
   const word = w.w.toLowerCase(); if (/[^a-z]/.test(word)) return null;
-  const vs = stripAffix(u.affix);
-  if (u.kind === 'Tiền tố') { const v = vs.find(x => word.startsWith(x) && word.length > x.length + 1); return v ? { auto: true, p: [[v + '-', 'Tiền tố', u.meaning], [word.slice(v.length), 'Phần còn lại', 'chưa chú nghĩa']] } : null; }
-  if (u.kind === 'Hậu tố') { const v = vs.find(x => word.endsWith(x) && word.length > x.length + 2); return v ? { auto: true, p: [[word.slice(0, -v.length), 'Phần còn lại', 'chưa chú nghĩa'], ['-' + v, 'Hậu tố', u.meaning]] } : null; }
+  const um = (b && b.m) || u.meaning, main = stripAffix(u.affix), vs = main.concat(u.forms || []).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => b.length - a.length);
+  const note = v => main.indexOf(v) < 0 ? ' · dạng "' + v + '-" của ' + u.affix : '';
+  if (u.kind === 'Tiền tố') { const v = vs.find(x => word.startsWith(x) && word.length > x.length + 1); return v ? { auto: true, p: [[v + '-', 'Tiền tố', um + note(v)], [word.slice(v.length), 'Phần còn lại', 'chưa chú nghĩa']] } : null; }
+  if (u.kind === 'Hậu tố') { const v = vs.find(x => word.endsWith(x) && word.length > x.length + 2); return v ? { auto: true, p: [[word.slice(0, -v.length), 'Phần còn lại', 'chưa chú nghĩa'], ['-' + v, 'Hậu tố', um]] } : null; }
   let best = null; vs.forEach(v => { const i = word.indexOf(v); if (i >= 0 && (!best || v.length > best.v.length)) best = { v, i }; }); if (!best) return null;
   const pre = word.slice(0, best.i), suf = word.slice(best.i + best.v.length), p = [];
   if (pre) p.push([pre + '-', 'Tiền tố', PX[pre] || 'chưa chú nghĩa']);
-  p.push([best.v, 'Gốc', u.meaning]);
+  p.push([best.v, 'Gốc', um]);
   if (suf) p.push(['-' + suf, 'Hậu tố', SX[suf] || 'chưa chú nghĩa']);
   return { auto: true, p };
 }
-const partsOf = w => PARTS[w.w] || autoParts(w, U());
+const partsOf = w => PARTS[w.w] || autoParts(w, U(), w.br);
 const ROLE = { 'Tiền tố': 'px', 'Gốc': 'rt', 'Hậu tố': 'sx', 'Phần còn lại': 'rs' };
 function partsHtml(w) {
   const d = partsOf(w); if (!d) return '';
