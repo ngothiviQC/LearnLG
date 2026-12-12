@@ -276,6 +276,19 @@ function shStop(){
   try{speechSynthesis.cancel()}catch(e){}
   if(mic){const m=mic;mic=null;try{m.rec&&m.rec.abort()}catch(e){}try{m.mr&&m.mr.state!=='inactive'&&m.mr.stop()}catch(e){}if(m.stream)m.stream.getTracks().forEach(t=>t.stop())}
 }
+/* bản dịch theo câu: tách đoạn tiếng Việt theo dấu câu; chỉ dùng khi số câu khớp với tiếng Anh, không thì hiện cả đoạn */
+function splitVi(t){
+  const m=t.match(/^([A-Za-zÀ-ỹ ]{1,20}:)\s*/);const b=(m?t.slice(m[0].length):t).replace(/\s+/g,' ').trim();const out=[];
+  b.split(/(?<=[.!?…]["”')]?)\s+(?=\S)/).forEach(q=>{const pv=out[out.length-1];if(pv&&q.split(/\s+/).length<2)out[out.length-1]=pv+' '+q;else out.push(q)});
+  return out;
+}
+function viLine(S,i,V){
+  const pi=S[i].pi,para=V.vi[pi];if(!para)return '';
+  const grp=S.map((q,k)=>[q,k]).filter(x=>x[0].pi===pi).map(x=>x[1]);
+  const v=splitVi(para);
+  if(v.length===grp.length)return `<p class="sh-vi">${esc(v[grp.indexOf(i)])}</p>`;
+  return `<p class="sh-vi"><span class="note">Nghĩa cả đoạn:</span> ${esc(para)}</p>`;
+}
 function renderShadow(p){keepScroll(()=>renderShadow0(p))}
 function renderShadow0(p){
   if(sh.id!==p.id){sh.id=p.id;sh.i=0}
@@ -288,7 +301,7 @@ function renderShadow0(p){
     <div class="sh-top"><span class="row"><button id="shPrev">‹ Câu trước</button><b>Câu ${sh.i+1}/${S.length}</b><button id="shNext">Câu sau ›</button></span></div>
     <div class="sh-cur">
       <div class="sh-text" id="shText">${cur.spk?`<span class="spk">${esc(cur.spk)}:</span>`:''}${esc(cur.text)}</div>
-      ${sh.vi&&V&&V.vi[cur.pi]?`<p class="sh-vi">${esc(V.vi[cur.pi])}</p>`:''}
+      ${sh.vi&&V?viLine(S,sh.i,V):''}
       <div class="row"><button class="primary" id="shPlay">▶ Nghe mẫu</button><button id="shSlow" class="${sh.slow?'on':''}">🐢 Chậm</button><button id="shMic">🎤 Nói theo</button><button id="shMine" class="hidden">▶ Nghe lại giọng tôi</button><button id="shVi" class="${sh.vi?'on':''}">🈯 Nghĩa</button></div>
       <div class="sh-live" id="shLive"></div><div class="diff" id="shRes"></div><div class="score" id="shSc"></div>
     </div>
