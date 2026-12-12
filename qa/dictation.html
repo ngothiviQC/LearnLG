@@ -87,6 +87,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:va
 
 <script src="dictation-data.js"></script>
 <script src="dictation-vi.js"></script>
+<script src="dictation-seg.js"></script>
 <script>/* Audio nằm ở repo riêng LearnLG_audio (cùng nơi với audio các trang khác) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';const audioUrl=p=>/^https?:/.test(p)?p:AUDIO_BASE+p;</script>
 <script>
 (function(){
@@ -239,7 +240,21 @@ function say(text,r,cb){
   let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};u.onend=fin;u.onerror=fin;
   speechSynthesis.speak(u);
 }
+let segAu=null;
+/* phát câu mẫu: audio gốc từng câu nếu có (và khớp số câu), không thì giọng máy */
+function playModel(p,S,i,r,cb){
+  const n=(window.DICTATION_SEG||{})[p.id];
+  if(n===S.length){
+    let used=false;const fb=()=>{if(!used){used=true;say(S[i].text,r,cb)}};
+    const a=new Audio(audioUrl('dictation-audio/seg/'+p.id+'/'+String(i+1).padStart(2,'0')+'.mp3'));
+    segAu=a;a.preservesPitch=true;a.playbackRate=r;
+    a.onended=()=>{if(segAu===a){segAu=null;used=true;cb&&cb()}};
+    a.onerror=()=>{if(segAu===a){segAu=null;fb()}};
+    a.play().catch(()=>{if(segAu===a){segAu=null;fb()}});
+  }else say(S[i].text,r,cb);
+}
 function shStop(){
+  if(segAu){const a=segAu;segAu=null;try{a.pause()}catch(e){}}
   try{speechSynthesis.cancel()}catch(e){}
   if(mic){const m=mic;mic=null;try{m.rec&&m.rec.abort()}catch(e){}try{m.mr&&m.mr.state!=='inactive'&&m.mr.stop()}catch(e){}if(m.stream)m.stream.getTracks().forEach(t=>t.stop())}
 }
@@ -250,7 +265,7 @@ function renderShadow(p){
   const best=(store[p.id]&&store[p.id].sh)||{};
   const done=S.filter((_,k)=>best[k]>=80).length;
   const cur=S[sh.i];
-  $('body').innerHTML=`<p class="note">Nghe câu mẫu rồi nói lại <b>ngay sau</b> giọng đọc, bắt chước nhịp điệu và ngữ điệu. Máy nhận dạng giọng bạn (Chrome / Edge / Safari) và tô từ đúng, thiếu, thừa. Cần cho phép micro. Đã đạt ≥80%: <b>${done}/${S.length}</b> câu.</p>
+  $('body').innerHTML=`<p class="note">Nghe câu mẫu (${(window.DICTATION_SEG||{})[p.id]===S.length?'audio gốc từng câu':'giọng máy'}) rồi nói lại <b>ngay sau</b> giọng đọc, bắt chước nhịp điệu và ngữ điệu. Máy nhận dạng giọng bạn (Chrome / Edge / Safari) và tô từ đúng, thiếu, thừa. Cần cho phép micro. Đã đạt ≥80%: <b>${done}/${S.length}</b> câu.</p>
     <div class="sh-top"><span class="row"><button id="shPrev">‹ Câu trước</button><b>Câu ${sh.i+1}/${S.length}</b><button id="shNext">Câu sau ›</button></span>
       <span class="row"><label class="chk"><input type="checkbox" id="shAuto" ${sh.auto?'checked':''}> Tự bật mic sau khi nghe mẫu</label></span></div>
     <div class="sh-cur">
@@ -269,7 +284,7 @@ function renderShadow(p){
   $('shText').onclick=()=>{if(sh.hide){sh.hide=false;renderShadow(p)}};
   $('shVi').onclick=()=>{sh.vi=!sh.vi;renderShadow(p)};
   $('shSlow').onclick=()=>{sh.slow=!sh.slow;$('shSlow').classList.toggle('on',sh.slow)};
-  const play=(auto)=>{shStop();$('shLive').textContent='🔊 Đang đọc mẫu…';say(cur.text,rate*(sh.slow?0.7:1),()=>{$('shLive').textContent='';if(auto&&sh.auto&&SR)startMic()})};
+  const play=(auto)=>{shStop();$('shLive').textContent='🔊 Đang đọc mẫu…';playModel(p,S,sh.i,rate*(sh.slow?0.7:1),()=>{$('shLive').textContent='';if(auto&&sh.auto&&SR)startMic()})};
   $('shPlay').onclick=()=>play(true);
   $('shMic').onclick=()=>{if(mic){stopMic()}else{shStop();startMic()}};
   function finish(heard,ok){
