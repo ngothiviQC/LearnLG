@@ -397,13 +397,18 @@ function head(sub){
 const allReady = () => !db || (ready.settings && ready.courses && ready.autos && ready.istq);
 // Trang luyện chạy trong iframe cùng origin: giữ nguyên iframe khi chuyển mục để không mất bài đang làm.
 const frames = {};
+// Khi một iframe bị ẩn thì báo cho trang bên trong để nó tắt âm thanh đang phát (iframe ẩn vẫn chạy ngầm).
+function setFrameHidden(f, hide){
+  if (hide && !f.hidden){ try { f.contentWindow.postMessage({ type:'hub-hidden' }, '*'); } catch(e){} }
+  f.hidden = hide;
+}
 function showFrame(V){
   const sub = viewId.indexOf('/') > 0 ? viewId.slice(viewId.indexOf('/') + 1) : '';
   $('main').classList.add('framed');
   let fr = frames[V.id];
   if (!fr){ fr = document.createElement('iframe'); fr.className = 'pframe'; fr.title = V.t; fr.src = V.p + (sub ? '#' + sub : ''); $('main').appendChild(fr); frames[V.id] = fr; }
   else if (sub){ try { fr.contentWindow.location.hash = sub; } catch(e) {} }
-  Object.values(frames).forEach(f => { f.hidden = f !== fr; });
+  Object.values(frames).forEach(f => setFrameHidden(f, f !== fr));
 }
 // Link tới artifact cũ của bài luyện -> mở mục tương ứng ngay trong trang này.
 const PAGE_OF = { '2kvvuqBZQFg8RipuUKwpPe':'luyen-sql', 'SjkaU5hz7dHfEJrDGLyfAw':'luyen-api', 'UEyyLXfD54P1DxKUjVyGEN':'luyen-java', 'BnjTWDD4PMrHT31KFUc7vQ':'luyen-istqb', '9pY1yZGBaw9WWrctYjzksk':'luyen-toeic' };
@@ -418,7 +423,7 @@ function render(){
   renderSide(); renderTop();
   const v = cur(), V = VIEWS.find(x => x.id === v);
   if (V && V.p){ showFrame(V); return; }
-  $('main').classList.remove('framed'); Object.values(frames).forEach(f => { f.hidden = true; });
+  $('main').classList.remove('framed'); Object.values(frames).forEach(f => setFrameHidden(f, true));
   if (!allReady()){ $('view').innerHTML = head('Đang tải') + '<div class="empty">Đang tải kế hoạch…</div>'; return; }
   ({ 'automation': vAuto, 'istqb': vIstqb })[v]();
   localLinks();
