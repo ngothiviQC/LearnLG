@@ -188,12 +188,19 @@ svg.map{display:block;width:100%;height:auto}
       <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>③ Hậu tố</b> cho loại từ<small>-ion danh từ chỉ hành động · -or người hoặc vật làm · -ive tính từ</small></div>
       <div class="hn" style="--c:var(--graphite);--cs:var(--paper)"><b>④ Hình ảnh (nghĩa đen)</b> = ② ghép ① ghép ③<small>re + ject = ném trả lại · pro + ject = ném ra phía trước · ob + ject = ném ra chắn trước mặt</small></div>
       <div class="hn" style="--c:var(--ok);--cs:var(--ok-soft)"><b>⑤ Nghĩa dùng</b> = hình ảnh được dùng theo nghĩa bóng, trong ngữ cảnh cụ thể<small>ném trả lại đề nghị → từ chối · ném ý tưởng về tương lai → dự án · ném lời chắn lại → phản đối</small></div>
-      <h4>Vì sao cùng gốc ject mà nghĩa khác nhau?</h4>
+      <h4>Vì sao nghĩa khác nhau? Cùng gốc, khác tiền tố (ví dụ ject)</h4>
       <div class="hk">
         <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Khác tiền tố</b>Gốc vẫn là "ném", tiền tố chỉ thêm hướng: re- (lại), pro- (trước), ob- (chắn). Nghĩa của cả từ khác nhau, còn nghĩa của gốc không đổi.</div>
         <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Nghĩa bóng</b>Người ta ném ý tưởng, lời nói, đề nghị chứ không chỉ ném vật. Hình ảnh giữ nguyên nhưng vật bị ném đổi khác.</div>
         <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Từ loại</b>Cùng một từ có thể có hai nghĩa theo từ loại: object (n) vật thể, object (v) phản đối, khác trọng âm.</div>
       </div>
+      <h4>Cùng tiền tố, khác nghĩa (ví dụ a-)</h4>
+      <div class="hk">
+        <div class="hn" style="--c:var(--ai);--cs:var(--ai-soft)"><b>Cùng chữ, khác nguồn gốc</b>a- Hy Lạp = không (asymmetric). a- Anh cổ = on, in, tức là đang ở (asleep). Hai tiền tố khác nhau tình cờ viết giống nhau, nên phải xem từ thuộc nguồn nào.</div>
+        <div class="hn" style="--c:var(--bad);--cs:var(--bad-soft)"><b>Khác loại gốc đi kèm</b>Cùng a- Anh cổ: gốc chỉ trạng thái cho nghĩa "đang ở trạng thái" (alive, asleep), gốc chỉ hình dạng hoặc chỗ cho nghĩa "ở vị trí, hướng" (ahead, around).</div>
+        <div class="hn" style="--c:var(--print);--cs:var(--print-soft)"><b>Biến thể hình thức</b>Đứng trước nguyên âm, a- thành an- (anonymous). Gặp một từ lạ, thử tách phần còn lại có nghĩa trước rồi mới đoán tiền tố.</div>
+      </div>
+      <p class="ptnote">Không phải chữ nào ở đầu từ cũng là tiền tố: aware, apple hay animal chỉ bắt đầu bằng a. Chỉ tách khi phần còn lại là một từ hoặc một gốc có nghĩa.</p>
       <p class="ptnote">Dùng hình ảnh ④ để nhớ, dùng nghĩa ⑤ để dịch. Đừng cộng nghĩa máy móc: "ném trả lại" không phải là nghĩa tiếng Việt của reject.</p>
     </div>
   </details>
@@ -255,7 +262,7 @@ function drawMap() {
     s += '<path class="edge b" style="' + cstyle(g.b.color) + '" d="M' + CX + ',' + CY + 'L' + g.bp[0] + ',' + g.bp[1] + '"/>';
     g.leaves.forEach(l => { s += '<path class="edge b" style="' + cstyle(g.b.color) + '" d="M' + g.bp[0] + ',' + g.bp[1] + 'L' + l.p[0] + ',' + l.p[1] + '"/>'; });
   });
-  s += '<g class="core"><circle cx="' + CX + '" cy="' + CY + '" r="70"/><text class="t1" style="font-size:' + (u.affix.length <= 4 ? 34 : u.affix.length <= 6 ? 30 : u.affix.length <= 9 ? 24 : 19) + 'px" x="' + CX + '" y="' + (CY + 6) + '">' + esc(u.affix) + '</text><text class="t2" x="' + CX + '" y="' + (CY + 30) + '">' + esc(u.meaning) + '</text></g>';
+  s += '<g class="core"><circle cx="' + CX + '" cy="' + CY + '" r="70"/><text class="t1" style="font-size:' + (u.affix.length <= 4 ? 34 : u.affix.length <= 6 ? 30 : u.affix.length <= 9 ? 24 : 19) + 'px" x="' + CX + '" y="' + (CY + 6) + '">' + esc(u.affix) + '</text><text class="t2" x="' + CX + '" y="' + (CY + 30) + '">' + esc(u.core || u.meaning) + '</text></g>';
   L.forEach(g => {
     const w = 170, h = 40;
     s += '<g class="br" style="' + cstyle(g.b.color) + '"><rect x="' + (g.bp[0] - w / 2) + '" y="' + (g.bp[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="20"/><text x="' + g.bp[0] + '" y="' + (g.bp[1] + 5) + '">' + esc(g.b.name.length > 22 ? g.b.name.split(' & ')[0] : g.b.name) + '</text></g>';

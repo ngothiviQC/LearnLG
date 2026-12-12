@@ -1453,20 +1453,20 @@ const MORE9 = [
 UNITS.push(...MORE9);
 /* ===================== Đợt 10 ===================== */
 const MORE10 = [
-  { id: 'u1', no: 1, kind: 'Tiền tố', affix: 'a-', meaning: 'không, ở trạng thái', origin: 'gốc Hy Lạp a-, tiếng Anh cổ a-',
-    tip: 'a- = không hoặc đang ở trạng thái: symmetric → asymmetric (không đối xứng), sleep → asleep (đang ngủ), live → alive (còn sống).',
+  { id: 'u1', no: 1, kind: 'Tiền tố', affix: 'a-', meaning: 'không (Hy Lạp) · đang ở (Anh cổ)', core: 'không / đang ở', origin: 'hai nguồn khác nhau: Hy Lạp a-/an- và Anh cổ a- (= on)',
+    tip: 'Chữ a- giống nhau nhưng có hai nguồn gốc khác nhau. (1) Hy Lạp a-/an- = không: asymmetric là không đối xứng. (2) Anh cổ a- = on, in, tức là đang ở: asleep = on sleep (đang ngủ), alive = on life (đang sống), ahead = on head (ở phía đầu, phía trước). Trong nhóm (2), a- cộng với một danh từ hay động từ chỉ trạng thái thì thành "đang ở trạng thái đó", cộng với danh từ chỉ hình dạng hay chỗ thì thành "ở vị trí, hướng đó".',
     branches: [
-      { id: 'not', name: 'Không, thiếu', color: 'a', words: [
+      { id: 'not', name: 'a- Hy Lạp: không', color: 'a', words: [
         W('asynchronous', '/eɪˈsɪŋkrənəs/', 'adj', 'không đồng bộ', 'bất đồng bộ', 'An asynchronous call does not block the page.', 'Một lời gọi bất đồng bộ không chặn trang.', 'Test chức năng tải dữ liệu nền.'),
         W('anonymous', '/əˈnɑːnɪməs/', 'adj', 'ẩn danh', 'ẩn danh', 'An anonymous user cannot post.', 'Người dùng ẩn danh không thể đăng bài.', 'Test quyền khách.'),
         W('atypical', '/eɪˈtɪpɪkl/', 'adj', 'không điển hình', 'không điển hình', 'An atypical input can expose a bug.', 'Dữ liệu vào không điển hình có thể phơi bày một lỗi.', 'Test dữ liệu bất thường.'),
         W('asymmetric', '/ˌeɪsɪˈmetrɪk/', 'adj', 'không đối xứng', 'không đối xứng', 'Asymmetric encryption uses two keys.', 'Mã hoá bất đối xứng dùng hai khoá.', 'Kiến thức bảo mật.')] },
-      { id: 'state', name: 'Đang ở trạng thái', color: 'b', words: [
+      { id: 'state', name: 'a- Anh cổ: trạng thái', color: 'b', words: [
         W('alive', '/əˈlaɪv/', 'adj', 'còn sống, còn chạy', 'còn chạy', 'The server is still alive after the restart.', 'Máy chủ vẫn còn chạy sau khi khởi động lại.', 'Test heartbeat của dịch vụ.'),
         W('asleep', '/əˈsliːp/', 'adj', 'đang ngủ', 'đang ngủ', 'The app was asleep in the background.', 'Ứng dụng đã ngủ ở chế độ nền.', 'Test chế độ chạy nền.'),
-        W('aware', '/əˈwer/', 'adj', 'nhận biết', 'nhận biết', 'Be aware of the time zone difference.', 'Hãy lưu ý sự khác biệt về múi giờ.', 'Test múi giờ.'),
-        W('afloat', '/əˈfloʊt/', 'adj', 'nổi, đứng vững', 'nổi, đứng vững', 'A fallback keeps the service afloat.', 'Một phương án dự phòng giúp dịch vụ đứng vững.', 'Test dự phòng.')] },
-      { id: 'dir', name: 'Hướng & vị trí', color: 'c', words: [
+        W('afloat', '/əˈfloʊt/', 'adj', 'nổi, đứng vững', 'nổi, đứng vững', 'A fallback keeps the service afloat.', 'Một phương án dự phòng giúp dịch vụ đứng vững.', 'Test dự phòng.'),
+        W('ablaze', '/əˈbleɪz/', 'adj', 'bừng cháy, rực sáng', 'rực sáng', 'The screen is ablaze with red error banners.', 'Màn hình rực lên với các biểu ngữ lỗi màu đỏ.', 'Màn hình tràn lỗi: chụp ảnh lại trước khi đóng.')] },
+      { id: 'dir', name: 'a- Anh cổ: vị trí', color: 'c', words: [
         W('ahead', '/əˈhed/', 'adv', 'phía trước', 'phía trước', 'Plan the test ahead of the release.', 'Hãy lên kế hoạch test trước đợt phát hành.', 'Lập kế hoạch sớm.'),
         W('abroad', '/əˈbrɔːd/', 'adv', 'ở nước ngoài', 'nước ngoài', 'Test the app from abroad with a VPN.', 'Hãy test ứng dụng từ nước ngoài bằng VPN.', 'Test theo vùng.'),
         W('across', '/əˈkrɔːs/', 'prep', 'xuyên qua', 'xuyên qua', 'Test across browsers and devices.', 'Hãy test trên nhiều trình duyệt và thiết bị.', 'Cross-browser testing.'),
