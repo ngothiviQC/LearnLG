@@ -13,20 +13,19 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans",sans-serif}
 .app{max-width:420px;margin:0 auto;padding:0 0 90px;background:#fffaf2;min-height:100vh}
-/* sơ đồ đường cong */
+/* sơ đồ đường thẳng */
 .map{position:relative;padding:18px 0 40px}
-.curve{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
-.row{position:relative;z-index:1;margin-bottom:14px}
+.map:before{content:"";position:absolute;left:27px;width:6px;top:0;bottom:0;border-radius:3px;background:#e6d1b3}
+.row{position:relative;z-index:1;margin-bottom:16px}
 .stage{display:block;position:relative;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.row.r .txt{margin-left:34%;margin-right:8px}
-.row.l .txt{margin-right:34%;margin-left:8px}
+.stage:before{content:"";position:absolute;top:50%;margin-top:-1.5px;left:50px;width:12px;height:3px;background:var(--d)}
+.row .txt,.row.r .txt,.row.l .txt{margin-left:62px;margin-right:10px}
+.row .num,.row.r .num,.row.l .num{left:10px;right:auto}
 .stage:active .txt{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.stage:active .num{transform:scale(.94)}
 .num{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;background:var(--p);color:#3b2114;font-weight:800;font-size:17px;display:grid;place-items:center;border:2px solid var(--d);box-shadow:0 2px 0 var(--d);z-index:2}
 .row:first-of-type .num:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--d);opacity:0;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){.row:first-of-type .num:after{animation:none}}
-.row.r .num{left:calc(17% - 20px)}
-.row.l .num{right:calc(17% - 20px)}
 .txt{display:block;position:relative;background:#fffaf2;border:2px solid var(--d);border-radius:12px;padding:7px 8px 8px;box-shadow:0 3px 0 var(--d);transition:transform .08s,box-shadow .08s}
 .txt h3{margin:0 0 3px;padding-right:22px;font-size:12.5px;line-height:1.25;font-weight:700;color:#14141c}
 .txt ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:6px;font-size:10.5px;line-height:1.3;color:#6b6b78}
@@ -71,6 +70,25 @@ table.t tr:last-child td{border-bottom:0}
 .donebtn.on{background:var(--ok-soft);color:var(--ok)}
 .warn{font-size:13px;background:var(--warn-soft);color:#6b4a0c;border-radius:12px;padding:10px 12px;margin:12px 0}
 .pill8{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
+@media(min-width:760px){
+ .app{max-width:980px}
+ .map{padding:28px 24px 50px}
+ .map:before{left:calc(50% - 3px)}
+ .row{margin-bottom:26px}
+ .row.r .txt{margin-left:calc(50% + 44px);margin-right:0}
+ .row.l .txt{margin-right:calc(50% + 44px);margin-left:0}
+ .row.r .num{left:calc(50% - 24px);right:auto}.row.l .num{right:calc(50% - 24px);left:auto}
+ .row.r .stage:before{left:calc(50% + 24px);width:20px}
+ .row.l .stage:before{left:auto;right:calc(50% + 24px);width:20px}
+ .num{width:48px;height:48px;margin-top:-24px;font-size:20px}
+ .txt{padding:14px 18px 16px;border-radius:16px}
+ .txt h3{font-size:18px;margin-bottom:8px}
+ .txt ul{font-size:14px;line-height:1.45;grid-template-columns:repeat(3,1fr);column-gap:14px}
+ .txt li{gap:7px;margin:3px 0}.txt li:before{flex-basis:9px;height:9px;margin-top:5px}
+ .go{top:12px;right:12px}.go i{width:26px;height:26px;font-size:18px}
+ .tag{font-size:12px;margin-top:8px}
+}
+
 </style>
 </head>
 <body>
@@ -229,26 +247,7 @@ function renderPath(){
       '<button class="stage" data-stage="'+s.n+'"><span class="num">'+s.n+'</span><span class="txt"><h3>'+esc(TITLE[i])+'</h3><ul>'+
       BUL[i].map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+tag+'<span class="go"><i>›</i></span></span></button></div>';
   }).join('');
-  drawCurve();
 }
-function drawCurve(){
-  const m=$('#path');const old=m.querySelector('.curve');if(old)old.remove();
-  const nums=[...m.querySelectorAll('.num')];if(!nums.length)return;
-  const mr=m.getBoundingClientRect();
-  const P=nums.map(n=>{const r=n.getBoundingClientRect();return[r.left+r.width/2-mr.left,r.top+r.height/2-mr.top]});
-  let h='<svg class="curve" aria-hidden="true">';
-  const seg=(d,i)=>'<path d="'+d+'" fill="none" stroke="'+DARK[i]+'" stroke-opacity=".28" stroke-width="16"/>'+
-    '<path d="'+d+'" fill="none" stroke="'+DARK[i]+'" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>';
-  h+=seg('M'+P[0][0]+' 0L'+P[0][0]+' '+P[0][1],0);
-  for(let i=0;i<P.length-1;i++){
-    const k=(P[i+1][1]-P[i][1])*.55;
-    h+=seg('M'+P[i][0]+' '+P[i][1]+'C'+P[i][0]+' '+(P[i][1]+k)+' '+P[i+1][0]+' '+(P[i+1][1]-k)+' '+P[i+1][0]+' '+P[i+1][1],i);
-  }
-  const L=P[P.length-1];h+=seg('M'+L[0]+' '+L[1]+'L'+L[0]+' '+(mr.height-20),P.length-1);
-  m.insertAdjacentHTML('afterbegin',h+'</svg>');
-}
-addEventListener('resize',drawCurve);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCurve);
 /* ===== sheet chi tiết ===== */
 const sheet=$('#sheet');let stack=[];
 function openSheet(title,html,color,push=true){
