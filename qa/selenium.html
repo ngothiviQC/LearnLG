@@ -41,25 +41,25 @@ code.cblock{display:block;width:fit-content;max-width:100%;box-sizing:border-box
 /* Cùng bố cục với các bài luyện khác: danh sách bài bên trái, đề bài ở giữa, khu làm bài bên phải
    (Locator Lab trên trang ShopDemo mô phỏng, trình soạn code có chấm theo tiêu chí, câu hỏi, bài review). */
 :root{
-  --bg:#f3f7f6; --surface:#ffffff; --sunken:#e7efed; --ink:#14201e; --muted:#566663; --line:#d6e2df;
-  --accent:#00796b; --accent-ink:#ffffff; --accent-soft:#dff2ef;
+  --bg:#f7ecdc; --surface:#ffffff; --sunken:#f1e2cc; --ink:#3b2114; --muted:#7a5a44; --line:#e6d1b3;
+  --accent:#b5441d; --accent-ink:#ffffff; --accent-soft:#fbe3d2;
   --pass:#1d7a46; --pass-soft:#e1f3e7; --fail:#b3261e; --fail-soft:#fbe7e5; --warn:#8a5a00; --warn-soft:#fbf0d6;
-  --code-bg:#f8fbfa; --kw:#7b1fa2; --str:#9a4b00; --num:#1f5fae; --cmt:#7d8a87; --ann:#00796b;
+  --code-bg:#fffaf2; --kw:#7b1fa2; --str:#9a4b00; --num:#1f5fae; --cmt:#a58b72; --ann:#b5441d;
   --f-display:"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
   --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0f1514; --surface:#161e1d; --sunken:#0b100f; --ink:#e4eeec; --muted:#93a6a2; --line:#283432;
-  --accent:#4db6ac; --accent-ink:#06201d; --accent-soft:#16312e;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --code-bg:#121918; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#73827f; --ann:#4db6ac; color-scheme:dark;
+  --code-bg:#23130a; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#a58b72; --ann:#eba15a; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0f1514; --surface:#161e1d; --sunken:#0b100f; --ink:#e4eeec; --muted:#93a6a2; --line:#283432;
-  --accent:#4db6ac; --accent-ink:#06201d; --accent-soft:#16312e;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --code-bg:#121918; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#73827f; --ann:#4db6ac; color-scheme:dark;
+  --code-bg:#23130a; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#a58b72; --ann:#eba15a; color-scheme:dark;
 }
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;display:flex;flex-direction:column}
@@ -304,18 +304,18 @@ const PAGE_CSS = `
 :host{all:initial;display:block;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#222;background:#fff}
 *{box-sizing:border-box}
 .root{padding:16px;min-height:260px}
-.logo{font:700 22px "Segoe UI",sans-serif;color:#00796b}
+.logo{font:700 22px "Segoe UI",sans-serif;color:#b5441d}
 .login-wrap{max-width:320px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
 .form{display:flex;flex-direction:column;gap:8px}
 .input{border:1px solid #ccc;border-radius:6px;padding:8px 10px;font:inherit}
 .error-message{margin:0;font:500 13px "Segoe UI",sans-serif;color:#b3261e;background:#fbe7e5;border-radius:6px;padding:6px}
 .btn{border:0;border-radius:6px;padding:8px 12px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
-.btn-primary{background:#00796b;color:#fff}
-.btn-add{background:#fff;border:1px solid #00796b;color:#00796b}
+.btn-primary{background:#b5441d;color:#fff}
+.btn-add{background:#fff;border:1px solid #b5441d;color:#b5441d}
 .btn-remove{background:#fff;border:1px solid #b3261e;color:#b3261e}
 .hint-box{background:#f3f3f3;border-radius:6px;padding:6px 10px;font-size:12px;color:#555}
 .hint-box h4{margin:0 0 2px}.hint-box p{margin:0}
-.link{color:#00796b;font-size:13px}
+.link{color:#b5441d;font-size:13px}
 .app-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:8px}
 .cart-link{color:#222;text-decoration:none;font-size:13px}
 .cart-badge{background:#b3261e;color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}

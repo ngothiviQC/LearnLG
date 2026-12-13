@@ -6,20 +6,20 @@
 <style>
 /* Layout: an answer-sheet notebook. Narrow reading column, OMR-style bubbles for every choice, printed "drop-out" red lines for structure. */
 :root{
-  --paper:#f6f7fa; --sheet:#ffffff; --ink:#18212f; --muted:#5b6475; --line:#dfe2ea;
-  --print:#c33f55; --print-soft:#f8e3e7; --graphite:#2b3340;
+  --paper:#f7ecdc; --sheet:#ffffff; --ink:#3b2114; --muted:#7a5a44; --line:#e6d1b3;
+  --print:#b5441d; --print-soft:#fbe3d2; --graphite:#3b2114;
   --ok:#17804f; --ok-soft:#e1f3ea; --bad:#b4531a; --bad-soft:#fbeadf;
   --f-display:"Space Grotesk",system-ui,sans-serif;
   --f-body:"Be Vietnam Pro",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
-  --print:#ec7a8c; --print-soft:#3a2229; --graphite:#d9dee7;
+  --paper:#2a170d; --sheet:#3b2114; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --print:#eba15a; --print-soft:#4c2b15; --graphite:#fff1d5;
   --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
-  --print:#ec7a8c; --print-soft:#3a2229; --graphite:#d9dee7;
+  --paper:#2a170d; --sheet:#3b2114; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --print:#eba15a; --print-soft:#4c2b15; --graphite:#fff1d5;
   --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body)}
@@ -87,7 +87,7 @@ section>h2{font-size:20px;margin-bottom:12px}
 .q-vi{display:block;margin-top:6px;color:var(--muted);font-style:italic}
 .q-vi b{font-style:normal}
 .p-vi{margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:8px}
-.p-vi summary{cursor:pointer;font-weight:600;color:var(--accent,#c2185b)}
+.p-vi summary{cursor:pointer;font-weight:600;color:var(--accent,#b5441d)}
 .p-vi p{color:var(--muted);font-style:italic}
 .th .ex b{color:var(--print);font-weight:600}
 .th .tip{font-size:13.5px;color:var(--muted)}

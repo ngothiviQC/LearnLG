@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lộ trình học tiếng Hàn · 8 chặng</title>
+<style>
+:root{
+  --bg:#f7ecdc;--card:#fff;--ink:#3b2114;--mute:#7a5a44;--line:#e6d1b3;
+  --brand:#b5441d;--brand-soft:#fbe3d2;--accent:#d18a45;--ok:#2e7d4f;--ok-soft:#dff2e6;--warn:#9a6a14;--warn-soft:#fbefd2;
+  --s1:#b5441d;--s2:#7a5ea8;--s3:#c2562f;--s4:#3a6ea5;--s5:#a8447a;--s6:#4d8a3f;--s7:#b07a1a;--s8:#4a5568;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans",sans-serif}
+.app{max-width:420px;margin:0 auto;padding:0 0 90px;background:#fff;min-height:100vh}
+/* sơ đồ zigzag */
+.map{position:relative;padding:16px 0 40px}
+.row{position:relative;height:116px}
+.seg{position:absolute;left:calc(50% - 5px);width:10px;top:0;bottom:-2px;border-radius:5px;background:var(--p)}
+.hline{position:absolute;top:17px;height:2px;background:var(--p)}
+.row.r .hline{left:50%;right:0}
+.row.l .hline{left:0;right:50%}
+.stage{position:absolute;top:0;height:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.stage:active .txt{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.stage:active .num{transform:scale(.94)}
+.row.r .stage{left:calc(50% + 16px);right:8px}
+.row.l .stage{left:8px;right:calc(50% + 12px)}
+.num{position:absolute;top:0;width:36px;height:36px;border-radius:50%;background:var(--p);color:#3b2114;font-weight:800;font-size:17px;display:grid;place-items:center;border:2px solid var(--d);box-shadow:0 2px 0 var(--d);z-index:2}
+.row:first-child .num:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--d);opacity:0;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.row:first-child .num:after{animation:none}}
+.row.r .num{left:0}
+.row.l .num{right:5px;left:auto}
+.txt{position:absolute;top:42px;left:0;right:0;background:#fff;border:2px solid var(--d);border-radius:12px;padding:7px 8px 8px;box-shadow:0 3px 0 var(--d);transition:transform .08s,box-shadow .08s}
+.txt h3{margin:0 0 4px;font-size:12.5px;line-height:1.25;font-weight:700;color:#14141c}
+.txt ul{list-style:none;margin:0;padding:0;font-size:10.5px;line-height:1.3;color:#6b6b78}
+.txt li{display:flex;gap:4px;margin:1px 0;align-items:flex-start}
+.txt li:before{content:"";flex:0 0 7px;height:7px;margin-top:3px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#e0414b 20% 42%,#fff 44% 60%,#e0414b 62%)}
+.go{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:3px 3px 3px 8px;border-radius:99px;background:var(--d);color:#3b2114;font-size:10.5px;font-weight:800}
+.go i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fff;font-style:normal;font-size:12px;line-height:1;padding-bottom:1px}
+.tag{display:inline-block;margin-top:5px;font-size:10px;padding:1px 8px;border-radius:99px;background:#dff2e6;color:#2e7d4f;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:#f0ece4;color:#4b5563;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.chip.wait{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.chip.stream{background:color-mix(in srgb,var(--c) 14%,white);color:var(--c);font-weight:600}
+.arrow{float:right;color:var(--mute);font-size:20px;line-height:1}
+/* sheet */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;transform:translateY(100%);transition:transform .28s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet .bar-top{position:sticky;top:0;background:color-mix(in srgb,var(--c) 92%,#000);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:2}
+.back{white-space:nowrap;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;font:inherit;font-size:15px;padding:7px 12px;cursor:pointer}
+.bar-top .t{font-weight:700;font-size:16px;line-height:1.25}
+.body{max-width:640px;margin:0 auto;padding:16px 16px 70px}
+.body h2{font-size:15px;margin:22px 0 8px;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.body h2:first-child{margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.box p{margin:0 0 6px}.box p:last-child{margin:0}
+.goal{background:color-mix(in srgb,var(--c) 10%,white);border-color:color-mix(in srgb,var(--c) 30%,white)}
+ul.l{margin:0;padding-left:20px}ul.l li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{background:#f0ece4;font-size:12px}
+table.t tr:last-child td{border-bottom:0}
+.kr{font-size:19px;font-weight:600;white-space:nowrap}
+.status{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.status .box{flex:1 1 220px;margin:0;font-size:14px}
+.status b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.have b{color:var(--ok)}.miss b{color:var(--warn)}
+.sess{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;color:inherit;margin-bottom:8px;cursor:pointer}
+.sess .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700}
+.sess.done .n{background:var(--ok);color:#fff}
+.sess .tx{flex:1}.sess .tx b{display:block;line-height:1.3}.sess .tx span{font-size:13px;color:var(--mute)}
+.donebtn{display:block;width:100%;padding:13px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:18px}
+.donebtn.on{background:var(--ok-soft);color:var(--ok)}
+.warn{font-size:13px;background:var(--warn-soft);color:#6b4a0c;border-radius:12px;padding:10px 12px;margin:12px 0}
+.pill8{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="map" id="path"></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="bar-top"><button class="back" id="back">‹ Quay lại</button><div class="t" id="sheetTitle"></div></div>
+  <div class="body" id="sheetBody"></div>
+</div>
+
+<script>
+/* ===== DỮ LIỆU: lấy từ korean/lo-trinh-v3.md và korean/chang-1-hangul.md ===== */
+const STAGES=[
+{n:1,c:'var(--s1)',name:'Bảng chữ cái Hangul',sub:'Đọc và viết được mọi chữ Hàn',stream:'Nền tảng',has:true,
+ goal:'Đọc được và viết được mọi chữ Hàn.',
+ items:[['Bảng chữ cái','10 nguyên âm cơ bản, 14 phụ âm cơ bản, các chữ đôi'],['Ghép âm','Cấu trúc khối âm tiết, phụ âm cuối (patchim)'],['Quy tắc biến âm','Nối âm, âm hóa, căng hóa (chỉ những quy tắc thường gặp)'],['Luyện phát âm','Nhại lại giọng bản xứ, cặp đối lập ㄱ/ㅋ/ㄲ'],['Luyện đọc','Đọc từ, biển hiệu, thực đơn'],['Luyện viết','Viết tay đúng thứ tự nét']],
+ milestone:'Đọc đúng 15/20 từ ngẫu nhiên, không nhìn phiên âm.',
+ have:'10 buổi học đầy đủ (Buổi 1–10) kèm bài tập và kiểm tra.',
+ miss:'Audio, hình động thứ tự nét, phiếu tập viết, người bản ngữ soát phát âm.'},
+{n:2,c:'var(--s2)',name:'Xây dựng từ vựng',sub:'500–1.000 từ cơ bản, học kèm hình',stream:'Chạy dọc',
+ goal:'Có 500–1.000 từ cơ bản, học kèm hình minh họa.',
+ bullets:['Cách học: mỗi ngày 8–10 từ theo chủ đề, mỗi từ có hình, phát âm và một câu ví dụ.','Ôn tập: thẻ nhớ cách quãng (ngày 1, 3, 7, 14).','Chủ đề gợi ý: gia đình, đồ ăn thức uống, số và giờ, địa điểm, đồ vật, động từ thường dùng, tính từ cơ bản, thời gian.'],
+ milestones:[['Giai đoạn đầu','~250 từ'],['Giai đoạn giữa','~500 từ'],['Cuối lộ trình','~800–1.000 từ']],
+ have:'Chưa có danh sách từ vựng nào, chỉ có từ mới rải rác trong các bài nháp.',
+ miss:'Toàn bộ bộ từ vựng, hình minh họa, audio.'},
+{n:3,c:'var(--s3)',name:'Cụm từ thông dụng',sub:'100 mẫu câu, luyện nghe, shadowing',stream:'Chạy dọc',
+ goal:'100 mẫu câu thông dụng, luyện nghe và shadowing.',
+ bullets:['Cách học: 5 câu mỗi buổi, nghe 3 lần, nhại lại 3 lần, rồi nói theo ngữ cảnh.','Nhóm câu gợi ý: chào hỏi, cảm ơn và xin lỗi, gọi món, hỏi giá, hỏi đường, tự giới thiệu, nhờ giúp đỡ.','Học thuộc cả cụm trước khi hiểu ngữ pháp, giúp nói được sớm.'],
+ have:'Khoảng 10 câu chào hỏi cơ bản (bản nháp).',
+ miss:'Danh sách 100 câu và audio.'},
+{n:4,c:'var(--s4)',name:'Cấu trúc câu S + O + V',sub:'Động từ luôn đứng cuối câu',stream:'Nền tảng',
+ goal:'Hiểu thứ tự câu tiếng Hàn (chủ ngữ, tân ngữ, động từ cuối câu) và tự đặt được câu đơn.',
+ bullets:['Động từ luôn đứng cuối câu.','Trật tự: Tôi – cơm – ăn, thay vì "Tôi ăn cơm".','Luyện đặt câu với từ vựng đã học ở chặng 2.','Mở rộng nhẹ: thêm trạng từ chỉ thời gian và nơi chốn vào câu.'],
+ have:'Nháp rải rác trong các bản cũ.',
+ miss:'Một bài riêng giải thích S+O+V cho người mới và bộ bài tập sắp xếp lại câu.'},
+{n:5,c:'var(--s5)',name:'Đuôi câu thông dụng',sub:'8 hậu tố ngữ pháp cơ bản',stream:'Nền tảng',
+ goal:'Nắm 8 hậu tố ngữ pháp cơ bản và dùng với vốn từ đã học.',suffix:true,
+ have:'Nháp cho cả 8 hậu tố.',
+ miss:'Bài tập luyện theo vốn từ đã học, audio.'},
+{n:6,c:'var(--s6)',name:'Chia động từ',sub:'100 động từ, bất quy tắc, luyện chia',stream:'Nền tảng',
+ goal:'100 động từ cơ bản, nắm các trường hợp bất quy tắc, luyện chia thành thạo.',
+ bullets:['100 động từ cơ bản, chia thành 5 nhóm 20 từ: hành động hằng ngày, di chuyển, giao tiếp, cảm xúc và trạng thái, công việc và học tập.','Quy tắc chia: nhóm ~아요, nhóm ~어요, nhóm 하다.','Bất quy tắc: ㅡ, 르, ㄷ, ㅂ (và ㅅ, ㅎ ở mức nhận biết).','Luyện chia: bảng chia theo ngày, trò chơi chia động từ.'],
+ have:'Quy tắc chia và bất quy tắc (bản nháp).',
+ miss:'Danh sách 100 động từ và bài tập luyện chia.'},
+{n:7,c:'var(--s7)',name:'Tiểu từ',sub:'Phân biệt 이/가 và 은/는',stream:'Nền tảng',
+ goal:'Dùng đúng các tiểu từ chủ ngữ và vị ngữ, phân biệt 이/가 với 은/는.',
+ table:{head:['Nhóm','Tiểu từ','Bản nháp'],rows:[['Chủ ngữ','~이/가','Có'],['Chủ đề','~은/는','Chưa có bài riêng'],['Tân ngữ','~을/를','Có'],['Vị ngữ (nơi chốn, thời gian, phương tiện, đối tượng)','~에, ~에서, ~(으)로, ~에게/한테, ~와/과','Có']]},
+ warn:'Ở chặng 4–5 ví dụ đã chứa tiểu từ (như 저는, 학생이에요). Giải pháp: coi chúng là "mẩu nhỏ dùng sẵn", học nguyên cụm. Đến chặng 7 mới giải thích quy tắc đầy đủ.',
+ have:'Phần lớn tiểu từ đã có bản nháp.',
+ miss:'Bài ~은/는 và bài đối chiếu 이/가 với 은/는.'},
+{n:8,c:'var(--s8)',name:'Luyện nghe',sub:'Tốc độ chậm → ngữ điệu → shadowing → hội thoại',stream:'Xuyên suốt',
+ goal:'Nghe hiểu và phản xạ hội thoại ngắn.',
+ table:{head:['Bước','Việc làm'],rows:[['Bước 1','Nghe với tốc độ chậm (từ đơn, câu ngắn)'],['Bước 2','Làm quen ngữ điệu: nghe câu hỏi, câu khẳng định, câu cảm thán'],['Bước 3','Shadowing câu ngắn (nghe và nói theo ngay)'],['Bước 4','Tự đặt câu duy trì hội thoại (đáp lại, hỏi lại)']]},
+ have:'Chưa có gì, các tài liệu đã đọc không kèm audio.',
+ miss:'Audio cho mọi chặng, kịch bản hội thoại.'}
+];
+const SUFFIX=[['~이에요 / 예요','là'],['~아요 / 어요 / 해요','đuôi hiện tại lịch sự'],['~았어요 / 었어요 / 했어요','quá khứ'],['~(으)ㄹ 거예요','tương lai, dự định'],['~고 싶어요','muốn'],['~(으)세요','xin hãy, kính ngữ'],['~지 마세요','đừng'],['~(으)ㄹ까요?','rủ rê, hỏi ý']];
+
+/* Chặng 1: 10 buổi */
+const L=(t,r)=>({t,r});
+const SESS=[
+{n:1,title:'Hangul là gì và 6 nguyên âm đầu tiên',goal:'Hiểu cấu trúc khối âm tiết, đọc và viết 6 nguyên âm.',
+ intro:['Hangul là chữ ghi âm, mỗi ký tự là một âm (giống chữ quốc ngữ).','Ký tự gộp thành khối âm tiết hình vuông: phụ âm + nguyên âm (+ phụ âm cuối).','Nguyên âm đứng bên phải (ㅏ ㅓ ㅣ) hoặc bên dưới (ㅗ ㅜ ㅡ) phụ âm.','Phụ âm ㅇ đứng đầu khối thì không đọc, chỉ giữ chỗ. Vì vậy 아 chỉ đọc là "a".'],
+ tables:[{h:'6 nguyên âm',head:['Chữ','Đọc','Ghi chú'],rows:[['ㅏ','a','gần "a" tiếng Việt'],['ㅓ','ơ (mở)','miệng mở rộng hơn "ơ", hơi giống "o" trong "ho"'],['ㅗ','ô','môi tròn'],['ㅜ','u','môi tròn, nhỏ'],['ㅡ','ư','môi dẹt, không tròn'],['ㅣ','i','']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['아이','đứa trẻ','a-i'],['오이','dưa leo','ô-i'],['우유','sữa','u-yu'],['이','răng / số 2 / này','i'],['오','số 5','ô'],['아야','ái chà (kêu đau)','a-ya']]}],
+ ex:['Đọc to và viết từng chữ 5 lần: 아, 어, 오, 우, 으, 이.','Che phiên âm và đọc: 이, 우, 으, 어, 오, 아.','Phân biệt cặp ㅗ / ㅓ: đọc 오 và 어 liên tiếp 5 lần, chú ý hình môi.'],
+ note:'Bài đọc, không có đáp án. Tự kiểm tra bằng audio (chưa có).'},
+{n:2,title:'9 phụ âm cơ bản và ghép âm tiết',goal:'Đọc được âm tiết "phụ âm + nguyên âm".',
+ tables:[{h:'9 phụ âm',head:['Chữ','Đọc','Ghi chú'],rows:[['ㄱ','g / k','đầu từ đọc nhẹ như "g"'],['ㄴ','n',''],['ㄷ','đ / t','đầu từ đọc nhẹ như "đ"'],['ㄹ','r / l','giữa hai nguyên âm như "r" nhẹ, cuối âm đọc "l"'],['ㅁ','m',''],['ㅂ','b / p','đầu từ đọc nhẹ như "b"'],['ㅅ','x / s','trước ㅣ gần "xi"'],['ㅇ','(câm)','đứng đầu khối thì không đọc'],['ㅈ','ch (nhẹ)','gần "ch" nhưng không bật hơi']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['나','tôi (thân mật)','na'],['나무','cây','na-mu'],['가수','ca sĩ','ka-su'],['모자','mũ','mô-cha'],['구두','giày da','ku-đu'],['다리','chân / cầu','ta-ri'],['바다','biển','pa-ta'],['고기','thịt','kô-gi'],['지도','bản đồ','chi-đô'],['라디오','radio','ra-đi-ô'],['바나나','chuối','pa-na-na']]}],
+ intro:['Bảng ghép: ghép từng phụ âm với 6 nguyên âm. Ví dụ ㄱ: 가 거 고 구 그 기; ㄴ: 나 너 노 누 느 니.'],
+ ex:['Đọc 54 âm tiết (9 phụ âm × 6 nguyên âm), mỗi hàng 3 lần.','Điền chữ còn thiếu: 나__ (cây), 모__ (mũ), 바__ (biển).','Ghép 3 từ mới bằng các âm tiết đã học, đọc chúng lên.'],
+ ans:'Bài 2: 나무, 모자, 바다.'},
+{n:3,title:'Nguyên âm có "y" và ㅐ ㅔ',goal:'Đọc thêm 6 nguyên âm.',
+ tables:[{h:'6 nguyên âm',head:['Chữ','Đọc','Cách nhớ'],rows:[['ㅑ','ya','ㅏ + y'],['ㅕ','yơ','ㅓ + y'],['ㅛ','yô','ㅗ + y'],['ㅠ','yu','ㅜ + y'],['ㅐ','e (mở)','gần "e" trong "bé"'],['ㅔ','ê','gần "ê" trong "bê"']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['야구','bóng chày','ya-gu'],['여자','phụ nữ','yơ-cha'],['요리','nấu ăn','yô-ri'],['유리','kính','yu-ri'],['개','con chó','ke'],['새','con chim','xe'],['네','vâng','nê'],['아기','em bé','a-gi'],['여기','ở đây','yơ-gi'],['거기','ở đó','kơ-gi'],['저기','ở kia','chơ-gi'],['시계','đồng hồ','xi-ghê']]}],
+ intro:['Trong khẩu ngữ, ㅐ và ㅔ đọc gần như nhau. Không cần phân biệt khi nghe, nhưng phải nhớ mặt chữ khi viết.','ㅒ và ㅖ hiếm gặp, chỉ cần nhận ra mặt chữ.'],
+ ex:['Viết lại các từ trong bảng, mỗi từ 3 lần.','Chọn đúng 야 / 여 trong 여자.','Nối: 개, 새, 네 ↔ chó, chim, vâng.'],
+ ans:'Bài 2: 여. Bài 3: 개 = chó, 새 = chim, 네 = vâng.'},
+{n:4,title:'Phụ âm bật hơi ㅋ ㅌ ㅍ ㅊ ㅎ',goal:'Phân biệt phụ âm thường và phụ âm bật hơi.',
+ tables:[{h:'5 phụ âm bật hơi',head:['Chữ','Đọc','Quan hệ'],rows:[['ㅋ','kh','ㄱ + bật hơi'],['ㅌ','th','ㄷ + bật hơi'],['ㅍ','ph','ㅂ + bật hơi'],['ㅊ','ch (bật hơi)','ㅈ + bật hơi'],['ㅎ','h','']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['커피','cà phê','khơ-phi'],['코','mũi','khô'],['토마토','cà chua','thô-ma-thô'],['파티','tiệc','pha-thi'],['포도','nho','phô-đô'],['치마','váy','chi-ma'],['치즈','phô mai','chi-chư'],['하나','một','ha-na'],['호수','hồ','hô-su'],['휴지','giấy vệ sinh','hyu-chi'],['카메라','máy ảnh','kha-mê-ra'],['피아노','đàn piano','phi-a-nô']]}],
+ intro:['Mẹo kiểm tra: đặt tờ giấy mỏng trước miệng. Đọc 카, 타, 파, 차 thì giấy phải bay. Đọc 가, 다, 바, 자 thì giấy gần như không động.'],
+ ex:['Đọc theo cặp: 가 / 카, 다 / 타, 바 / 파, 자 / 차. Mỗi cặp 5 lần.','Chọn đúng: ○피 (cà phê) = 커 / 거.','Điền: 토마__ (cà chua).'],
+ ans:'Bài 2: 커. Bài 3: 토.'},
+{n:5,title:'Ôn tập và kiểm tra giữa chặng',goal:'Kiểm tra 15 điểm, cần 12/15 để sang Buổi 6.',
+ intro:['Phần A. Đọc (10 từ): đọc to, không nhìn phiên âm, tự chấm: 아이, 모자, 개, 여자, 커피, 토마토, 포도, 치마, 호수, 시계.','Phần B. Viết chính tả: nghe (hoặc nhờ người đọc) và viết lại 나무, 바다, 오이, 우유, 하나.'],
+ ex:['Điền: 바나__ (chuối)','Điền: 오__ (dưa leo)','Điền: 우__ (sữa)','Điền: 여__ (phụ nữ)','Điền: 가__ (ca sĩ)'],
+ ans:'Phần C: 나, 이, 유, 자, 수.',
+ note:'12/15 trở lên: sang Buổi 6. Dưới 12: học lại buổi 2–4 trước.'},
+{n:6,title:'Phụ âm căng ㄲ ㄸ ㅃ ㅆ ㅉ',goal:'Đọc phụ âm căng: không có hơi, phát âm mạnh dứt khoát.',
+ tables:[{h:'5 phụ âm căng',head:['Chữ','Đọc gần đúng','Quan hệ'],rows:[['ㄲ','k căng (như "c" trong "cắt")','ㄱ căng'],['ㄸ','t căng','ㄷ căng'],['ㅃ','p căng','ㅂ căng'],['ㅆ','x căng','ㅅ căng'],['ㅉ','ch căng','ㅈ căng']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['아빠','bố','a-ppa'],['오빠','anh (em gái gọi)','ô-ppa'],['토끼','con thỏ','thô-kki'],['아저씨','chú','a-chơ-ssi'],['꼬리','đuôi','kkô-ri'],['뿌리','rễ','ppu-ri'],['어깨','vai','ơ-kke'],['짜다','mặn','cha-ta (ch căng)'],['쓰다','viết / dùng','ssư-ta'],['예쁘다','đẹp','yê-ppư-ta']]}],
+ intro:['Mẹo: căng cơ cổ họng, không thở hơi ra. Tờ giấy trước miệng không bay.'],
+ ex:['Đọc theo từng bộ ba, mỗi bộ 5 lần: 가 / 카 / 까, 다 / 타 / 따, 바 / 파 / 빠, 자 / 차 / 짜, 사 / 싸.','Nếu có ghi âm, tự nghe lại giọng mình.']},
+{n:7,title:'Nguyên âm ghép',goal:'Đọc nốt các nguyên âm còn lại.',
+ tables:[{h:'7 nguyên âm ghép',head:['Chữ','Đọc','Cấu tạo'],rows:[['ㅘ','oa','ㅗ + ㅏ'],['ㅝ','uơ','ㅜ + ㅓ'],['ㅟ','uy','ㅜ + ㅣ'],['ㅢ','ưi','ㅡ + ㅣ'],['ㅚ','uê','ㅗ + ㅣ'],['ㅙ','oe','ㅗ + ㅐ'],['ㅞ','uê','ㅜ + ㅔ']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa'],rows:[['과일','trái cây'],['사과','táo'],['의사','bác sĩ'],['의자','ghế'],['회사','công ty'],['가위','cái kéo'],['귀','tai'],['쥐','chuột'],['왜','tại sao'],['돼지','con heo'],['뭐','cái gì'],['와인','rượu vang'],['웨이터','bồi bàn']]}],
+ intro:['ㅚ, ㅙ, ㅞ trong khẩu ngữ đọc gần như nhau (gần "uê").','ㅢ có hai cách đọc: đầu từ là "ưi", giữa từ có thể đọc "i" (의사 đọc "ưi-sa", 회의 đọc "huê-i").'],
+ ex:['Đọc cả bảng 2 lần, đánh dấu từ nào còn vấp.','Điền: 사__ (táo), 의__ (bác sĩ), 가__ (kéo).','ㅜ + ㅣ = ?'],
+ ans:'Bài 2: 과, 사, 위. Bài 3: ㅟ.'},
+{n:8,title:'Patchim (phụ âm cuối)',goal:'Đọc khối âm tiết có phụ âm cuối.',
+ intro:['Phụ âm đứng dưới cùng khối gọi là patchim (받침). Một khối có thể có tới hai phụ âm cuối, nhưng khi đọc chỉ phát âm một.','Mẹo: phụ âm cuối dừng lại, không bật hơi. Khi đọc 책, miệng khép ở âm "k" mà không thở ra.'],
+ tables:[{h:'Patchim có 7 cách đọc',head:['Âm cuối','Chữ patchim','Ví dụ'],rows:[['[k]','ㄱ ㅋ ㄲ','책 (sách), 부엌 (bếp)'],['[n]','ㄴ','산 (núi)'],['[t]','ㄷ ㅅ ㅈ ㅊ ㅌ ㅎ ㅆ','옷 (áo), 꽃 (hoa)'],['[l]','ㄹ','물 (nước)'],['[m]','ㅁ','밤 (đêm)'],['[p]','ㅂ ㅍ','밥 (cơm), 앞 (trước)'],['[ng]','ㅇ','강 (sông)']]},
+  {h:'Luyện đọc',head:['Từ','Nghĩa'],rows:[['한국','Hàn Quốc'],['사람','người'],['김치','kim chi'],['학교','trường học'],['학생','học sinh'],['선생님','giáo viên'],['집','nhà'],['책','sách'],['밥','cơm'],['물','nước'],['옷','áo'],['꽃','hoa']]}],
+ ex:['Tìm patchim ở âm tiết cuối của: 집, 책, 밥, 물, 옷, 꽃, 사람, 학생, 한국 và nói nó đọc là âm nào trong 7 âm.','Đọc to 12 từ, chú ý không bật hơi ở âm cuối.'],
+ ans:'집 [p], 책 [k], 밥 [p], 물 [l], 옷 [t], 꽃 [t], 사람 [m], 학생 [ng], 한국 [k].'},
+{n:9,title:'Biến âm 1: nối âm, trung hòa, ㅎ yếu',goal:'Đọc đúng khi patchim gặp nguyên âm và khi có ㅎ.',
+ tables:[{h:'Quy tắc 1. Nối âm (연음)',head:['Viết','Đọc','Nghĩa'],rows:[['음악','[으막]','âm nhạc'],['한국어','[한구거]','tiếng Hàn'],['집이','[지비]','nhà (chủ ngữ)'],['밥을','[바블]','cơm (tân ngữ)'],['옷이','[오시]','áo (chủ ngữ)'],['꽃이','[꼬치]','hoa (chủ ngữ)']]}],
+ intro:['Quy tắc 1. Khi patchim đứng trước nguyên âm bắt đầu bằng ㅇ, patchim "trôi" sang âm tiết sau.','Quy tắc 2. Patchim đứng cuối từ hoặc trước phụ âm: đọc theo 7 âm. Ví dụ 옷 → [옫], 꽃 → [꼳], 앞 → [압], 부엌 → [부억].','Quy tắc 3. ㅎ đọc rất yếu. Giữa hai nguyên âm gần như biến mất: 좋아요 → [조아요], 많아요 → [마나요]. ㅎ + ㄱ/ㄷ/ㅈ → ㅋ/ㅌ/ㅊ: 좋다 → [조타], 축하 → [추카], 어떻게 → [어떠케].'],
+ ex:['Đọc đúng: 한국어, 집이, 좋아요, 꽃이, 좋다.'],
+ ans:'[한구거], [지비], [조아요], [꼬치], [조타].'},
+{n:10,title:'Biến âm 2 và kiểm tra cuối chặng',goal:'Nắm mũi hóa, căng hóa, ㄹ hóa, vòm hóa và hoàn thành kiểm tra 30 điểm.',
+ tables:[{h:'Quy tắc 4. Mũi hóa (비음화)',head:['Viết','Đọc','Nghĩa'],rows:[['합니다','[함니다]','(đuôi lịch sự)'],['감사합니다','[감사함니다]','cảm ơn'],['한국말','[한궁말]','tiếng Hàn'],['먹는','[멍는]','đang ăn'],['작년','[장년]','năm ngoái']]},
+  {h:'Quy tắc 5. Căng hóa (경음화)',head:['Viết','Đọc','Nghĩa'],rows:[['학교','[학꾜]','trường học'],['약국','[약꾹]','hiệu thuốc'],['식당','[식땅]','nhà hàng'],['먹다','[먹따]','ăn']]}],
+ intro:['Quy tắc 4. Patchim ㄱ, ㄷ, ㅂ gặp phụ âm mũi (ㄴ, ㅁ) thì đổi thành ㅇ, ㄴ, ㅁ.','Quy tắc 5. Sau patchim [k], [t], [p], phụ âm thường ㄱ, ㄷ, ㅂ, ㅅ, ㅈ đọc thành căng.','Quy tắc 6. ㄹ hóa: ㄴ gặp ㄹ thì đổi thành ㄹ. 신라 → [실라], 설날 → [설랄].','Quy tắc 7. Âm hóa vòm: ㄷ, ㅌ + 이 → ㅈ, ㅊ. 같이 → [가치], 굳이 → [구지].','Ghi nhớ: biến âm không phải học thuộc lòng. Với người mới, quy tắc 1 (nối âm), 4 (mũi hóa) và 5 (căng hóa) là quan trọng nhất.'],
+ ex:['Phần A (10 điểm). Đọc to: 아이, 여자, 커피, 아빠, 의사, 학교, 한국어, 감사합니다, 좋아요, 식당.','Phần B (10 điểm). Chọn cách đọc đúng: 1) 학교 [하교]/[학꾜]. 2) 집이 [지비]/[집이]. 3) 감사합니다 [감사합니다]/[감사함니다]. 4) 좋다 [조다]/[조타]. 5) 식당 [식당]/[식땅].','Phần C (10 điểm). Nghe và viết 5 từ: 나무, 바다, 학생, 한국, 커피.'],
+ ans:'Phần B: 1b, 2a, 3b, 4b, 5b (mỗi câu 2 điểm).',
+ note:'24/30 trở lên: đạt, sang chặng 2 và 3. Dưới 24: học lại Buổi 8–10 thêm một lượt.'}
+];
+
+/* ===== tiện ích ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='lt-han-done-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const doneCount=()=>SESS.filter(s=>done[s.n]).length;
+const isKr=s=>/[㄰-㆏가-힯]/.test(s)&&s.length<=14;
+
+function table(head,rows,krCols){
+  return '<table class="t"><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+((krCols||[0]).includes(i)&&isKr(c)?' class="kr"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+
+/* ===== danh sách chặng ===== */
+const PASTEL=['#bfe0fb','#fdeaa0','#cdeec0','#c9a8f0','#fcd2b8','#f8a9c6','#bfe0fb','#fdeaa0'];
+const DARK=['#5aa9e6','#f0c43c','#6cc95a','#9566dd','#f2a06c','#ee6396','#5aa9e6','#f0c43c'];
+const BUL=[
+ ['Bảng chữ cái','Ghép âm','Quy tắc biến âm','Luyện phát âm','Luyện đọc','Luyện viết'],
+ ['500-1000 từ vựng cơ bản','Học kèm hình ảnh minh hoạ'],
+ ['100 mẫu câu thông dụng','Luyện nghe','Shadowing'],
+ ['Cấu trúc câu cơ bản nhất','Luyện với từ vựng đã học'],
+ ['8 hậu tố ngữ pháp cơ bản','Luyện với từ vựng đã học'],
+ ['100 động từ cơ bản','Bất quy tắc chia đuôi','Luyện chia'],
+ ['Tiểu từ chủ ngữ','Tiểu từ vị ngữ','Phân biệt 이/가 & 은/는'],
+ ['Nghe với tốc độ chậm','Làm quen ngữ điệu','Shadowing câu ngắn','Tự đặt câu duy trì hội thoại']];
+const TITLE=['Bảng chữ cái Hangul','Xây dựng từ vựng','Cụm từ thông dụng','Cấu trúc câu S+O+V','Đuôi câu thông dụng','Chia động từ','Tiểu từ','Luyện nghe'];
+function renderPath(){
+  $('#path').innerHTML=STAGES.map((s,i)=>{
+    const side=i%2===0?'r':'l';
+    const tag=s.has?'<span class="tag">'+doneCount()+'/'+SESS.length+' buổi đã học</span>':'';
+    return '<div class="row '+side+'" style="--p:'+PASTEL[i]+';--d:'+DARK[i]+'"><span class="seg"></span><span class="hline"></span>'+
+      '<button class="stage" data-stage="'+s.n+'"><span class="num">'+s.n+'</span><span class="txt"><h3>'+esc(TITLE[i])+'</h3><ul>'+
+      BUL[i].map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+tag+'<span class="go">Chạm để mở<i>›</i></span></span></button></div>';
+  }).join('');
+}
+/* ===== sheet chi tiết ===== */
+const sheet=$('#sheet');let stack=[];
+function openSheet(title,html,color,push=true){
+  if(push)stack.push({title,html,color});
+  sheet.style.setProperty('--c',color);
+  $('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#sheetBody').style.setProperty('--c',color);
+  sheet.classList.add('open');sheet.scrollTop=0;
+}
+function closeSheet(){
+  if(stack.length>1){stack.pop();const t=stack[stack.length-1];openSheet(t.title,t.html,t.color,false);bindSheet();}
+  else{stack=[];sheet.classList.remove('open');renderPath();}
+}
+function stageHTML(s){
+  let h='<div class="box goal"><b>Mục tiêu.</b> '+esc(s.goal)+'</div>';
+  h+='<div class="chips" style="margin-bottom:6px"><span class="chip stream" style="--c:'+s.c+'">'+esc(s.stream)+'</span></div>';
+  if(s.items){h+='<h2>Nội dung</h2>'+table(['Phần','Thiết kế'],s.items,[]);}
+  if(s.bullets){h+='<h2>Nội dung</h2><div class="box"><ul class="l">'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';}
+  if(s.table){h+='<h2>Chi tiết</h2>'+table(s.table.head,s.table.rows,[1]);}
+  if(s.suffix){h+='<h2>8 hậu tố đã chốt</h2><div class="box">'+SUFFIX.map((x,i)=>'<div class="pill8" style="margin:6px 0"><span class="n" style="width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px">'+(i+1)+'</span><div><span class="kr" style="font-size:18px">'+esc(x[0])+'</span><br><span style="color:var(--mute);font-size:14px">'+esc(x[1])+'</span></div></div>').join('')+'</div>';}
+  if(s.milestones){h+='<h2>Mốc từ vựng</h2>'+table(['Mốc','Mục tiêu'],s.milestones,[]);}
+  if(s.milestone){h+='<h2>Cột mốc</h2><div class="box">'+esc(s.milestone)+'</div>';}
+  if(s.warn){h+='<div class="warn"><b>Lưu ý thứ tự.</b> '+esc(s.warn)+'</div>';}
+  h+='<h2>Tình trạng tài liệu</h2><div class="status"><div class="box have"><b>Đã có</b>'+esc(s.have)+'</div><div class="box miss"><b>Còn thiếu</b>'+esc(s.miss)+'</div></div>';
+  if(s.has){
+    h+='<h2>10 buổi học ('+doneCount()+'/'+SESS.length+' đã xong)</h2>';
+    h+=SESS.map(x=>'<button class="sess'+(done[x.n]?' done':'')+'" data-sess="'+x.n+'"><span class="n">'+(done[x.n]?'✓':x.n)+'</span><span class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.goal)+'</span></span><span class="arrow" style="color:var(--mute)">›</span></button>').join('');
+    h+='<div class="warn">Phiên âm bằng chữ Việt chỉ là ước lượng, chưa có người bản ngữ kiểm tra. Chưa có audio nên phần phát âm cần nghe thêm nguồn bản xứ.</div>';
+  }else{
+    h+='<div class="warn">Chặng này chưa có bài học. Đây mới là thiết kế lộ trình, bài sẽ được làm sau khi tìm đủ nguồn.</div>';
+  }
+  return h;
+}
+function sessHTML(x){
+  let h='<div class="box goal"><b>Mục tiêu.</b> '+esc(x.goal)+'</div>';
+  if(x.intro)h+='<h2>Cần nhớ</h2><div class="box">'+x.intro.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
+  (x.tables||[]).forEach(t=>{h+='<h2>'+esc(t.h)+'</h2>'+table(t.head,t.rows,[0])});
+  if(x.ex)h+='<h2>Bài tập</h2><div class="box"><ol class="l">'+x.ex.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ol></div>';
+  if(x.ans)h+='<h2>Đáp án</h2><div class="box">'+esc(x.ans)+'</div>';
+  if(x.note)h+='<div class="warn">'+esc(x.note)+'</div>';
+  h+='<button class="donebtn'+(done[x.n]?' on':'')+'" id="donebtn" data-n="'+x.n+'">'+(done[x.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
+  return h;
+}
+function bindSheet(){
+  document.querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>{
+    const x=SESS[b.dataset.sess-1];
+    openSheet('Buổi '+x.n+'. '+x.title,sessHTML(x),STAGES[0].c);bindSheet();
+  });
+  const d=$('#donebtn');
+  if(d)d.onclick=()=>{
+    const n=d.dataset.n;done[n]=!done[n];if(!done[n])delete done[n];save();
+    d.classList.toggle('on',!!done[n]);d.textContent=done[n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong';
+    /* cập nhật màn hình chặng phía dưới */
+    const s=STAGES[0];stack[0].html=stageHTML(s);
+  };
+}
+function openStage(n){
+  const s=STAGES[n-1];stack=[];
+  openSheet('Chặng '+s.n+'. '+s.name,stageHTML(s),s.c);bindSheet();
+}
+
+/* ===== sự kiện ===== */
+$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b)openStage(+b.dataset.stage)});
+$('#back').onclick=closeSheet;
+history.replaceState(null,'');
+renderPath();
+</script>
+</body>
+</html>
