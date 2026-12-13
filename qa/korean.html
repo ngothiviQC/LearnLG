@@ -142,6 +142,8 @@ table.t tr:last-child td{border-bottom:0}
 .oa.good{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}.oa.bad{border-style:solid;border-color:#c0392b;background:#fbe0dc}
 .ob2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tk{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;font-size:18px;cursor:pointer}.tk.on{background:var(--brand-soft);border-color:var(--brand)}
 .ansline{text-align:center;margin:0 0 12px}.donebtn:disabled{opacity:.45}
+.btl{display:flex;flex-direction:column;gap:8px;margin-top:8px}.btb{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}.btb b{font-size:15px}.btb span{flex:0 0 auto;font-size:12px;color:var(--brand);background:var(--brand-soft);border-radius:10px;padding:2px 8px}
+.btxt{background:var(--brand-soft);border-radius:12px;padding:12px 14px;margin:8px 0 12px;line-height:1.7;font-size:17px}.btin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--card)}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .dlgov{position:fixed;inset:0;background:rgba(40,20,10,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}.dlgov[hidden]{display:none}
 .dlgbox{background:var(--bg);width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -202,11 +204,14 @@ const byN=n=>curLessons().find(l=>l.n===n);
 const ngd=()=>(LVDATA[LV]||{}).nghe||{};
 const bk=n=>LV===1?n:LV+'-'+n;
 const lvPre=n=>'L'+(LV===1?'':LV+'-')+n;
+const BTL={};
+function loadBt(id){if(BTL[id])return BTL[id];return BTL[id]=new Promise(res=>{const sc=document.createElement('script');sc.src='korean-bt-'+id+'.js';sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})}
+const btOf=n=>((window.KO_BT||{})[LV]||{})[n]||null;
 const TRL={};
 function loadTr(id){if(TRL[id])return TRL[id];return TRL[id]=new Promise(res=>{const sc=document.createElement('script');sc.src='korean-tr-'+id+'.js';sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})}
 const trOf=(n,k)=>{const t=((window.KO_TR||{})[LV]||{})[n];return t&&t[k]||null};
-loadTr(LV);
-function loadLevel(id){loadTr(id);return new Promise(res=>{
+loadTr(LV);loadBt(LV);
+function loadLevel(id){loadTr(id);loadBt(id);return new Promise(res=>{
   if(LVDATA[id])return res(true);
   const sc=document.createElement('script');sc.src='korean-lv'+id+'.js';
   sc.onload=()=>{const d=(window.KO_LV||{})[id];if(d)LVDATA[id]=d;res(!!d)};
@@ -420,7 +425,9 @@ function lessonHTML(l){
   h+='<h2>Ngữ pháp</h2>'+l.gram.map(x=>'<div class="gc"><h3>'+esc(x.t)+'</h3><div class="m">'+esc(x.m)+'</div><p>'+esc(x.d)+'</p>'+
     x.ex.map(e=>'<div class="ex">'+(isKr(e[0])?spk(e[0]):'')+'<div class="k">'+esc(e[0])+'<span class="v vi">'+esc(e[1])+'</span></div></div>').join('')+'</div>').join('');
   const ns=l.gram.reduce((a,x)=>a+x.ex.filter(e=>isKr(e[0])).length,0);
-  h+='<h2>Bài tập</h2><div class="box"><div class="guide">Tự luyện, không tính điểm. Làm xong có thể làm lại để ôn.</div><div class="tools"><button class="btn" data-quiz="'+l.n+'">Từ vựng: Hàn → Việt</button><button class="btn" data-quiz="'+l.n+'" data-m="v2k">Từ vựng: Việt → Hàn</button>'+(ns>=4?'<button class="btn" data-quiz="'+l.n+'" data-m="sen">Chọn nghĩa của câu</button>':'')+(exFill(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="fill">Điền từ vào câu</button>':'')+(exPar(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="par">Chọn trợ từ đúng</button>':'')+(exOrd(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="ord">Sắp xếp câu</button>':'')+'</div></div>';
+  const bt=btOf(l.n);
+  if(bt)h+='<h2>Bài tập theo giáo trình</h2><div class="box"><div class="guide">Soạn lại theo các dạng bài trong sách bài tập (không phải đề gốc). Chạm để làm từng phần.</div><div class="btl">'+bt.map((x,i)=>'<button class="btb" data-bt="'+l.n+'" data-i="'+i+'"><b>'+esc(x.h)+'</b><span>'+x.q.length+' câu</span></button>').join('')+'</div></div>';
+  h+='<h2>Bài tập luyện thêm</h2><div class="box"><div class="guide">Tự luyện, không tính điểm. Làm xong có thể làm lại để ôn.</div><div class="tools"><button class="btn" data-quiz="'+l.n+'">Từ vựng: Hàn → Việt</button><button class="btn" data-quiz="'+l.n+'" data-m="v2k">Từ vựng: Việt → Hàn</button>'+(ns>=4?'<button class="btn" data-quiz="'+l.n+'" data-m="sen">Chọn nghĩa của câu</button>':'')+(exFill(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="fill">Điền từ vào câu</button>':'')+(exPar(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="par">Chọn trợ từ đúng</button>':'')+(exOrd(l).length>=4?'<button class="btn" data-n="'+l.n+'" data-ex="ord">Sắp xếp câu</button>':'')+'</div></div>';
   h+=audioHTML(l.n);
   h+='<button class="donebtn'+(bdone[bk(l.n)]?' on':'')+'" data-done="b'+l.n+'">'+(bdone[bk(l.n)]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
@@ -528,8 +535,29 @@ function startEx(n,kind){
   }
   openSheet(titles[kind]+' · Bài '+n,'<div></div>',GRP[grpOf(n)][1]);show();
 }
+function startBt(n,si){
+  const set=btOf(n)[si],qs=set.q;let i=0,score=0;const box=$('#sheetBody');
+  const norm=t=>String(t).replace(/[\s.,?!~'"“”]/g,'').toLowerCase();
+  const top=()=>'<div class="qn2">'+esc(set.h)+' · câu '+(i+1)+' / '+qs.length+'</div>'+(set.txt?'<div class="btxt kr">'+set.txt.split('\n').map(esc).join('<br>')+'</div>':'')+(set.ins?'<div class="hint">'+esc(set.ins)+'</div>':'');
+  const end=()=>{box.innerHTML='<div class="res"><b>'+score+' / '+qs.length+'</b><br>'+(score>=qs.length*0.8?'Rất tốt!':'Hãy xem lại bài rồi làm lại.')+'</div><button class="donebtn" id="qagain">Làm lại</button><button class="back" style="background:#b5441d;margin-top:10px;width:100%" id="qexit">Về bài học</button>';$('#qagain').onclick=()=>startBt(n,si);$('#qexit').onclick=closeSheet};
+  function show(){
+    if(i>=qs.length)return end();const q=qs[i];
+    if(q.w){
+      box.innerHTML=top()+'<div class="qq kr" style="font-size:20px;white-space:normal">'+esc(q.p)+'</div>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':'')+'<input class="btin kr" id="btin" autocomplete="off" placeholder="Gõ câu trả lời bằng tiếng Hàn"><button class="donebtn" id="btck">Kiểm tra</button>';
+      const go=()=>{const v=$('#btin').value,ok=q.w.some(a=>norm(a)===norm(v));if(ok)score++;
+        box.innerHTML=top()+'<div class="qq kr" style="font-size:20px;white-space:normal">'+esc(q.p)+'</div><div class="oa kr '+(ok?'good':'bad')+'">'+esc(v||'(trống)')+'</div>'+(ok?'':'<div class="ansline">Đáp án: <b class="kr">'+esc(q.w[0])+'</b></div>')+'<button class="donebtn" id="exnx">Câu tiếp</button>';
+        $('#exnx').onclick=()=>{i++;show()}};
+      $('#btck').onclick=go;$('#btin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});return}
+    box.innerHTML=top()+'<div class="qq kr" style="font-size:20px;white-space:normal">'+esc(q.p).replace(/\n/g,'<br>')+'</div>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':'')+q.o.map((o,k)=>'<button class="opt kr" data-k="'+k+'">'+esc(o)+'</button>').join('');
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===q.a;if(ok)score++;
+      box.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('good')});if(!ok)b.classList.add('bad');
+      setTimeout(()=>{i++;show()},ok?700:1600)});
+  }
+  openSheet('Bài '+n+' · '+set.h,'<div></div>',GRP[grpOf(n)][1]);show();
+}
 function bindSheet(){
   document.querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>{const x=SESS[b.dataset.sess-1];openSheet('Buổi '+x.n+'. '+x.title,sessHTML(x),GRP[0][1])});
+  document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>startBt(+b.dataset.bt,+b.dataset.i));
   document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>startEx(+b.dataset.n,b.dataset.ex));
   document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>startQuiz(+b.dataset.quiz,b.dataset.m));
   document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const on=$('#vtab').classList.toggle('hidevi');b.classList.toggle('on',on);b.textContent=on?'Hiện nghĩa':'Ẩn nghĩa để tự kiểm tra'});
