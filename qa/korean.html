@@ -230,16 +230,15 @@ const isKr=s=>/[㄰-㆏가-힯]/.test(s)&&s.length<=14;
 
 const VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',INI='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const pickVoice=(vs,sv)=>vs.find(x=>x.voiceURI===sv)||vs.find(x=>/yuna|유나/i.test(x.name))||vs.find(x=>/^ko/i.test(x.lang));
+const pickVoice=vs=>vs.find(x=>/yuna|유나/i.test(x.name))||vs.find(x=>/^ko/i.test(x.lang));
 const koVoices=()=>('speechSynthesis' in window?speechSynthesis.getVoices():[]).filter(x=>/^ko/i.test(x.lang));
 function voiceBar(){
-  const vs=koVoices(),sel=pickVoice(vs,lsGet('lt-han-voice')),r=lsGet('lt-han-rate')||'.8';
-  const opts=vs.length?vs.map(v=>'<option value="'+esc(v.voiceURI)+'"'+(sel&&v.voiceURI===sel.voiceURI?' selected':'')+'>'+esc(v.name)+'</option>').join(''):'<option value="">Chưa có giọng tiếng Hàn trên thiết bị</option>';
-  return '<div class="vbar"><label>Giọng đọc <select id="vSel">'+opts+'</select></label><label>Tốc độ <select id="vRate">'+
-   [['.6','Chậm'],['.8','Vừa'],['1','Bình thường']].map(a=>'<option value="'+a[0]+'"'+(a[0]===r?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label></div>';
+  const y=pickVoice(koVoices()),r=lsGet('lt-han-rate')||'.8';
+  const nm=y?(/yuna|유나/i.test(y.name)?'Yuna':y.name+' (chưa có Yuna)'):'chưa có giọng tiếng Hàn trên thiết bị';
+  return '<div class="vbar"><span>Giọng đọc: <b>'+esc(nm)+'</b></span><label>Tốc độ <select id="vRate">'+
+   [['.6','Chậm'],['.8','Vừa'],['1','Bình thường']].map(a=>'<option value="'+a[0]+'"'+(a[0]===r?' selected':'')+'>'+esc(a[1])+'</option>').join('')+'</select></label></div>';
 }
 document.addEventListener('change',e=>{
-  if(e.target.id==='vSel'){lsSet('lt-han-voice',e.target.value);say('안녕하세요')}
   if(e.target.id==='vRate'){lsSet('lt-han-rate',e.target.value);say('안녕하세요')}
 });
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{const b=document.querySelector('.vbar');if(b)b.outerHTML=voiceBar()};
@@ -249,8 +248,8 @@ function say(t){
     if(v>=0)t=String.fromCharCode(0xAC00+(11*21+v)*28);else if(c>=0)t=String.fromCharCode(0xAC00+(c*21)*28);}
   if(!('speechSynthesis' in window)){toast('Trình duyệt chưa hỗ trợ đọc');return}
   const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=parseFloat(lsGet('lt-han-rate')||'.8');
-  const vs=speechSynthesis.getVoices(),sv=lsGet('lt-han-voice');
-  const v=pickVoice(vs,sv);if(v)u.voice=v;
+  const vs=speechSynthesis.getVoices();
+  const v=pickVoice(vs);if(v)u.voice=v;
   else if(speechSynthesis.getVoices().length)toast('Thiết bị chưa có giọng tiếng Hàn');
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
