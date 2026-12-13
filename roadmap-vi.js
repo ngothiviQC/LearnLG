@@ -312,7 +312,7 @@ function vrBind() {
     v.querySelectorAll('[data-vrs]').forEach(b => b.onclick = () => {
         const n = +b.dataset.vrs; vr.sel = b.closest('.rm-path') && vr.sel === n ? 0 : n;
         const st = VR_STAGES.find(s => n >= s[3] && n <= s[4]); if (st) vr.stab = st[0];   // 前の駅・次の駅で別ステージに移ったときはタブも移る
-        vrSave(); vrRe();
+        vrSave(); vrRe(); syncHash(route);
         const p = v.querySelector('.rm-panel'); if (p && p.getBoundingClientRect().top > innerHeight - 120) p.scrollIntoView({ block: 'nearest' });
     });
     v.querySelectorAll('[data-vrd]').forEach(i => i.onchange = () => { if (i.value) { vr[i.dataset.vrd] = i.value; vrSave(); vrRe(); } });
@@ -320,6 +320,6 @@ function vrBind() {
 // ステージのタブ（ナビ上のボタン）
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-vrtab]'); if (!b) return;
-    vr.stab = b.dataset.vrtab; vrSave(); renderRoadmapVi();
+    vr.stab = b.dataset.vrtab; vrSave(); renderRoadmapVi(); syncHash(route);
     const el = document.querySelector('.rm-stagebox, .rm-stage'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

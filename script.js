@@ -282,8 +282,24 @@ const diffVi = (mine, ans) => diffTokens(words(mine), words(ans), (x, y) => wkey
 
 /* ===================== Điều hướng (theo #hash) ===================== */
 let route = 'luyen-cau';
+// Tab trong Lộ trình nằm trên link: #lo-trinh/kanji, #lo-trinh-n4/tuvung, #lo-trinh-n3/doc, #lo-trinh-vi/tips
+const tabOf = r => { try { return r === 'lo-trinh' ? rm.stab5 : r === 'lo-trinh-n4' ? rm.stab4 : r === 'lo-trinh-n3' ? n3s.stab : r === 'lo-trinh-vi' ? vr.stab : ''; } catch (e) { return ''; } };
+const fullHash = r => { const t = tabOf(r); return t ? r + '/' + t : r; };
+function setTab(r, t) {
+    try {
+        if (r === 'lo-trinh') { rm.stab5 = t; rmSave(); }
+        else if (r === 'lo-trinh-n4') { rm.stab4 = t; rmSave(); }
+        else if (r === 'lo-trinh-n3' && N3_TABS.some(x => x[0] === t)) { n3s.stab = t; n3Save(); }
+        else if (r === 'lo-trinh-vi' && VR_TABS.some(x => x[0] === t)) { vr.stab = t; vrSave(); }
+    } catch (e) { }
+}
+const hashBase = () => location.hash.slice(1).split('/')[0];
 function parseHash() {
-    const h = location.hash.slice(1);
+    const sl = location.hash.slice(1).split('/'), r = parseBase(sl[0]);
+    if (sl[1] && r === sl[0] && /^[\w-]+$/.test(sl[1])) setTab(r, sl[1]);
+    return r;
+}
+function parseBase(h) {
     if (h === 'lo-trinh-vi') return pref.ui === 'ja' ? h : 'luyen-cau';   // Lộ trình tiếng Việt cho người Nhật (roadmap-vi.js)
     if (h === 'ngu-phap' || h === 'lo-trinh' || h === 'lo-trinh-n4' || h === 'lo-trinh-n3' || (typeof MK_RE !== 'undefined' && MK_RE.test(h))) return h;
     if (h === 'kanji') { try { rm.stab5 = 'kanji'; rmSave(); } catch (e) { } return 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5
@@ -296,9 +312,9 @@ function parseHash() {
     return 'luyen-cau';
 }
 function go(r) { if (r === 'kanji' || r === 'so-dem') { try { rm.stab5 = r === 'kanji' ? 'kanji' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
-    if (location.hash.slice(1) !== r) { try { location.hash = r; } catch (e) { } } route = r; render(); window.scrollTo(0, 0); }
+    route = r; const f = fullHash(r); if (location.hash.slice(1) !== f) { try { location.hash = f; } catch (e) { } } render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.target === '_blank') return; e.preventDefault(); stopAudio(); go(a.getAttribute('href').slice(1)); });
-window.addEventListener('hashchange', () => withData(() => { const r = parseHash(); syncHash(r); if (r !== route) { route = r; render(); } }));
+window.addEventListener('hashchange', () => withData(() => { const before = fullHash(route), r = parseHash(); syncHash(r); if (r !== route || before !== fullHash(r)) { route = r; render(); } }));
 // Các nút đổi giao diện, chiều dịch, cách làm (dùng chung cho mọi màn hình)
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-ui],[data-dir],[data-mode],[data-nodau],#langBtn'); if (!b) return;
@@ -312,7 +328,7 @@ document.addEventListener('click', e => {
 // Tab giai đoạn của Lộ trình N5/N4: chọn giai đoạn rồi cuộn tới khung của nó
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-rmstab]'); if (!b) return;
-    const [lv, id] = b.dataset.rmstab.split(':'); rm['stab' + lv] = id; rmSave(); stopAudio(); render();
+    const [lv, id] = b.dataset.rmstab.split(':'); rm['stab' + lv] = id; rmSave(); stopAudio(); render(); syncHash(route);
     const el = document.querySelector('.rm-stagebox'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 // Tốc độ đọc
@@ -325,7 +341,7 @@ document.addEventListener('click', e => {
 const keyOf = no => (pref.dir === 'jv' ? 'r' : 'l') + no;
 let helloOn = false;   // đang mở lại màn chào từ nút Trang chủ
 // Giữ link khớp màn hình: màn chào = link gốc (không #), vào học thì link = trang đang mở. replaceState không làm tải lại / không kích hoạt hashchange.
-const syncHash = h => { try { if (location.hash.slice(1) !== h) history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { } };
+const syncHash = r => { try { const h = r ? fullHash(r) : ''; if (location.hash.slice(1) !== h) history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { } };
 $('homeBtn').onclick = () => { stopAudio(); helloOn = true; syncHash(''); render(); window.scrollTo(0, 0); };
 $('goResume').onclick = () => withData(() => { helloOn = false; syncHash(route); render(); window.scrollTo(0, 0); });
 /* ===== Thanh điều hướng: tiêu đề đúng vị trí, nút Quay lại (nhớ các trang đã xem), tab nhớ trang gần nhất của từng mục ===== */
@@ -1011,7 +1027,7 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
 if (!location.hash || location.hash === '#' || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
-else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm(location.hash.slice(1)));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
+else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm(hashBase()));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
 // Lối vào riêng: kéo hình cô gái Việt (màn hình chọn xuất thân) sang trái hoặc sang phải hơn 140px để mở QA Mastery Roadmap ngay trong trang.
 // Không có gợi ý trên màn hình. Trên claude.ai chỉ chủ trang (isOwner) mở được; trên GitHub Pages (không có claude.ai) ai kéo cũng mở được,

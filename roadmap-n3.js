@@ -358,7 +358,7 @@ function n3Bind() {
     v.querySelectorAll('[data-rmsay]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('on')) { rmStop(); return; } rmPlay(b.dataset.rmsay, b); });
     v.querySelectorAll('details[data-n3sec]').forEach(d => d.addEventListener('toggle', () => { n3Open[d.dataset.n3sec] = d.open; }));
     v.querySelectorAll('[data-n3sel]').forEach(b => b.onclick = e => { e.preventDefault(); n3s.sel = n3s.sel === b.dataset.n3sel && b.classList.contains('rm-st') ? '' : b.dataset.n3sel; n3Save(); n3Re(); if (b.classList.contains('rm-st') && n3s.sel) { const p = v.querySelector('.rm-panel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
-    v.querySelectorAll('[data-n3go]').forEach(b => b.onclick = e => { e.preventDefault(); n3s.stab = '00'; n3s.sel = b.dataset.n3go; n3Save(); renderRoadmapN3(); const p = v.querySelector('.rm-panel'); if (p) p.scrollIntoView({ block: 'start' }); });
+    v.querySelectorAll('[data-n3go]').forEach(b => b.onclick = e => { e.preventDefault(); n3s.stab = '00'; n3s.sel = b.dataset.n3go; n3Save(); renderRoadmapN3(); syncHash(route); const p = v.querySelector('.rm-panel'); if (p) p.scrollIntoView({ block: 'start' }); });
     v.querySelectorAll('[data-n3t]').forEach(b => b.onchange = () => { const id = b.dataset.n3t; if (n3s.done[id]) delete n3s.done[id]; else { n3s.done[id] = true; rmMarkDay(); } n3Save(); n3Re(); });
     v.querySelectorAll('[data-n3d]').forEach(b => b.onchange = () => { if (b.value) { n3s[b.dataset.n3d] = b.value; n3Save(); n3Re(); } });
     const cur = () => n3U(n3s.sel);
@@ -391,7 +391,7 @@ function n3Bind() {
     v.querySelectorAll('[data-n3ksel]').forEach(b => b.onchange = () => { n3s.kbai = +b.value; n3kSel = null; n3kQuiz = null; n3Save(); n3Re(); });
     v.querySelectorAll('[data-n3kc]').forEach(b => b.onclick = () => { n3kSel = n3kSel === b.dataset.n3kc ? null : b.dataset.n3kc; n3Re(); });
     v.querySelectorAll('[data-n3kjump]').forEach(b => b.onclick = () => { const [bai, ch] = b.dataset.n3kjump.split(':'); n3s.kbai = +bai; n3kSel = ch; n3Save(); n3Re(); window.scrollTo(0, 0); });
-    v.querySelectorAll('[data-n3kgo]').forEach(b => b.onclick = e => { e.preventDefault(); const [bai, ch] = b.dataset.n3kgo.split(':'); n3s.kbai = +bai; n3kSel = ch; n3s.stab = 'kanji'; n3Save(); renderRoadmapN3(); window.scrollTo(0, 0); });
+    v.querySelectorAll('[data-n3kgo]').forEach(b => b.onclick = e => { e.preventDefault(); const [bai, ch] = b.dataset.n3kgo.split(':'); n3s.kbai = +bai; n3kSel = ch; n3s.stab = 'kanji'; n3Save(); renderRoadmapN3(); syncHash(route); window.scrollTo(0, 0); });
     v.querySelectorAll('[data-n3kok]').forEach(b => b.onclick = () => { const ch = b.dataset.n3kok; if (n3s.kj[ch]) delete n3s.kj[ch]; else { n3s.kj[ch] = true; rmMarkDay('k'); } n3Save(); n3Re(); });
     v.querySelectorAll('[data-n3kq]').forEach(b => b.onclick = () => { const m = b.dataset.n3kq; if (m === 'close') n3kQuiz = null; else n3KQuizStart(m === 'again' && n3kQuiz ? n3kQuiz.mode : m); n3Re(); });
     v.querySelectorAll('[data-n3kflip]').forEach(b => b.onclick = () => { n3kQuiz.flip = true; n3Re(); });
@@ -402,7 +402,7 @@ function n3Bind() {
 }
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-n3tab]'); if (!b) return;
-    n3s.stab = b.dataset.n3tab; n3Save(); stopAudio(); renderRoadmapN3(); window.scrollTo(0, 0);
+    n3s.stab = b.dataset.n3tab; n3Save(); stopAudio(); renderRoadmapN3(); syncHash(route); window.scrollTo(0, 0);
 });
 
 /* ---------- Luyện đọc hiểu (đề lấy từ sách luyện đọc hiểu N3; đáp án chỉ là số thứ tự) ---------- */
