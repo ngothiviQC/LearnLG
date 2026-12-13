@@ -78,6 +78,7 @@ svg.map{display:block;width:100%;height:auto}
 .lf.vn text:first-of-type{font-size:13.5px;font-style:italic;fill:var(--c)}
 .lf .tick{fill:var(--ok);font:700 13px var(--f-mono);text-anchor:start}
 .lf.book .star{fill:var(--bad);font-size:11px;text-anchor:end}
+.det.empty{color:var(--muted);align-content:center;text-align:center}
 .det{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;margin-bottom:22px;min-height:96px}
 .tip .tipr{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font:500 14px var(--f-mono);color:var(--ink)}.tip .tipr i{font:700 11px var(--f-body);font-style:normal;color:var(--muted);letter-spacing:.04em;margin-right:3px}.tip .tpos{font:italic 13px var(--f-body);color:var(--muted);margin-left:6px}
 .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -218,6 +219,7 @@ svg.map{display:block;width:100%;height:auto}
   <div class="voicebox" id="voicebox"></div>
   <div id="rootcard"></div>
   <div class="mapbox"><svg class="map" id="map" viewBox="0 0 960 720" role="group" aria-label="Sơ đồ mindmap từ vựng"></svg></div>
+  <section class="det empty" id="det" aria-live="polite">Bấm vào một từ trên sơ đồ để xem chi tiết.</section>
   <h2 class="sec">Bài tập điền câu</h2>
   <section class="excard" id="ex" aria-live="polite"></section>
   <p class="foot">Danh sách từ, ví dụ và mẹo nhớ ở đây được soạn mới theo ngữ cảnh kiểm thử phần mềm. Dấu ★ chỉ từ trùng với flashcard của sách Word Formation, chỉ gắn khi đã đối chiếu thật với bảng từ của sách, hiện mới có Unit 1, 2 và 62. Các unit khác chưa có ★ vì chưa kiểm tra, không có nghĩa là không trùng. Nội dung sách không được chép lại. Tiến độ "đã thuộc" lưu ngay trên trình duyệt này.</p>
@@ -365,6 +367,24 @@ function ipaRow(w) {   // phiên âm Mỹ (trong dữ liệu) và Anh (tuvung-uk
   const uk = (typeof UKIPA === 'object' && UKIPA[w.w + '|' + w.ipa]) || '';
   return '<div class="tipr"><span><i>US</i> ' + esc(w.ipa) + '</span>' + (uk ? '<span><i>UK</i> ' + esc(uk) + '</span>' : '') + '</div>';
 }
+// Khung chi tiết dưới sơ đồ: phiên âm US/UK, nghĩa, câu ví dụ, mẹo nhớ
+function drawDetail() {
+  const el = $('det');
+  const w = ui.sel && findWord(ui.sel);
+  if (!w) { el.className = 'det empty'; el.innerHTML = 'Bấm vào một từ trên sơ đồ để xem chi tiết.'; return; }
+  if (hidden(w.w)) { el.className = 'det empty'; el.innerHTML = 'Đang tự kiểm tra: hãy nhớ nghĩa trước, bấm lần nữa để lật từ này.'; return; }
+  const ex = (e, v) => e ? '<div class="exm"><p class="en">' + esc(e) + ' <button type="button" class="ic" data-say="' + esc(e) + '" aria-label="Nghe câu ví dụ" style="width:28px;height:28px;font-size:13px">🔊</button></p>' + (v ? '<p class="vi">' + esc(v) + '</p>' : '') + '</div>' : '';
+  el.className = 'det';
+  el.innerHTML =
+    '<div class="dh"><h2>' + esc(w.w) + '</h2><span class="pos">' + esc(w.pos || '') + '</span>' + (w.book ? '<span class="badge">★ có trong sách</span>' : '') +
+    '<button type="button" class="ic" data-say="' + esc(w.w) + '" aria-label="Nghe từ ' + esc(w.w) + '">🔊</button></div>' +
+    ipaRow(w) +
+    '<p class="dvi">' + esc(w.vi) + '</p>' +
+    ex(w.ex, w.exVi) + ex(w.ex2, w.ex2Vi) +
+    (w.qa ? '<div class="qa"><b>Trong QA</b> ' + esc(w.qa) + '</div>' : '') +
+    '<p class="mem"><b>Mẹo nhớ:</b> ' + esc(U().tip) + '</p>' +
+    '<div><button type="button" class="btn ' + (known[kid(w.w)] ? 'plain' : 'fill') + '" data-known="' + esc(w.w) + '">' + (known[kid(w.w)] ? 'Bỏ đánh dấu đã thuộc' : '✓ Đã thuộc') + '</button></div>';
+}
 function showTip(wd, from) {
   const w = findWord(wd), box = $('tip'); if (!w) return hideTip();
   const html = partsHtml(w); if (!html) return hideTip();
@@ -388,7 +408,7 @@ function render() {
   }
   hideTip();
   drawTop();
-  drawMap();
+  drawMap(); drawDetail();
   if (!X || X.unit !== ui.unit) { if (startEx() !== false) drawEx(); }   // bài tập nằm sau mindmap; chỉ dựng lại khi đổi unit, để không mất câu đang làm
 }
 
