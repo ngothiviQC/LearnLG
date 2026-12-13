@@ -131,12 +131,12 @@ table.t tr:last-child td{border-bottom:0}
 .aud .guide{font-size:13px;color:var(--mute);margin:2px 0 6px}.aud .trk{border-top:1px dashed var(--line);padding:6px 0}.aud .trk .hd{font-size:13px;font-weight:700;margin-bottom:2px}.aud .trk audio{width:100%;height:34px}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .dlgov{position:fixed;inset:0;background:rgba(40,20,10,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}.dlgov[hidden]{display:none}
-.dlgbox{background:var(--bg);width:100%;max-width:640px;max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
-.dlgh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.dlgh b{font-size:16px;color:var(--brand)}
+.dlgbox{background:var(--bg);width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.dlgh,.dlgtools,#dlgA{flex:0 0 auto}.dlgh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.dlgh b{font-size:16px;color:var(--brand)}
 .dlgx{width:32px;height:32px;border-radius:50%;border:0;background:var(--brand-soft);color:var(--brand);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
 .dlgtools{display:flex;gap:8px;padding:4px 16px 8px}.dlgtools .btn{opacity:.55}.dlgtools .btn.on{opacity:1;background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 #dlgA{padding:0 16px 8px}#dlgA audio{width:100%}
-.dlgbody{overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.dlgbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px}
 .dl{display:flex;gap:10px;align-items:flex-start}.dl.r{flex-direction:row-reverse}
 .dl .av{flex:0 0 30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}.dl.r .av{background:var(--accent)}
 .dl .bub{max-width:calc(100% - 44px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
