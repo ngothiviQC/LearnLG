@@ -187,7 +187,7 @@ function table(head,rows,krCols,viCol){
 /* ===== bản đồ ===== */
 const GRP=[['#fbe3d2','#b5441d'],['#cfeeee','#1f7a7a'],['#dcdcf5','#5a5aa8']];
 const grpOf=n=>n<=5?0:n<=10?1:2;
-const NODES=[{id:0,title:'Dạo đầu · Chữ Hangul',bul:['Nguyên lý chữ Hangul, cách viết từng nét','Nguyên âm, phụ âm, patchim, câu cơ bản','Nghe CD1 track 01–04'],tag:()=>hgDone()+'/'+SESS.length+' buổi đã học',g:0}]
+const NODES=[{id:0,title:'Dạo đầu · Chữ Hangul',bul:['Nguyên lý chữ Hangul, cách viết từng nét','Nguyên âm, phụ âm, patchim, câu cơ bản','Có audio nghe và đọc theo'],tag:()=>hgDone()+'/'+SESS.length+' buổi đã học',g:0}]
  .concat(LESSONS.map(l=>({id:l.n,title:'Bài '+l.n+' · '+l.ko+' '+l.vi,bul:[l.goal.skill,'Từ mới: '+l.vocab.length+' từ','Ngữ pháp: '+l.gram.map(g=>g.t).join(', ')],tag:()=>bdone[l.n]?'✓ đã học xong':'',g:grpOf(l.n)})));
 function renderPath(){
   const tot=SESS.length+LESSONS.length,dn=hgDone()+bkDone();
@@ -222,7 +222,7 @@ function hangulHTML(){
 function sessHTML(x){
   let h='<div class="box goal"><b>Mục tiêu.</b> '+esc(x.goal)+'</div>';
   if(x.intro)h+='<h2>Cần nhớ</h2><div class="box">'+x.intro.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
-  if(x.aud)h+='<h2>Nghe đĩa CD</h2><div class="aud">'+x.aud.map(t=>'<div class="trk"><div class="hd">CD1 track '+String(t).padStart(2,'0')+' · nghe rồi đọc theo từng chữ</div><audio controls preload="none" src="'+AUDIO_BASE+'han/'+String(t).padStart(3,'0')+'.mp3"></audio></div>').join('')+'</div>';
+  if(x.aud)h+='<h2>Nghe đĩa CD</h2><div class="aud">'+x.aud.map(t=>'<div class="trk"><div class="hd">Track '+String(t).padStart(2,'0')+' · nghe rồi đọc theo từng chữ</div><audio controls preload="none" src="'+AUDIO_BASE+'han/'+String(t).padStart(3,'0')+'.mp3"></audio></div>').join('')+'</div>';
   if(x.letters)h+='<h2>'+esc(x.letters.h)+'</h2><div class="sub">Bấm loa để nghe. Mũi tên và số trong sách chỉ thứ tự nét, ở đây ghi thành lời.</div>'+x.letters.rows.map(r=>'<div class="lc"><div class="g">'+esc(r.c)+spk(r.c)+'</div><div class="i"><b>'+esc(r.name)+'</b> · phát âm '+esc(r.ipa)+' · gần với tiếng Việt: <b>'+esc(r.vn)+'</b><div class="st">Cách viết: '+esc(r.steps)+'</div></div></div>').join('');
   (x.tables||[]).forEach(t=>{h+='<h2>'+esc(t.h)+'</h2>'+table(t.head,t.rows,[0])});
   if(x.ex)h+='<h2>Bài tập</h2><div class="box"><ol class="l">'+x.ex.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ol></div>';
@@ -251,7 +251,7 @@ function audioHTML(n){
     const pron=i===3;
     h+='<h3>'+esc(x.h)+'</h3><div class="guide">'+esc(GUIDE[i])+'</div>';
     if(pron&&window.PRON_RULE&&PRON_RULE[n])h+='<div class="rulebox"><b>Quy tắc.</b> '+esc(PRON_RULE[n])+'</div>';
-    h+=x.items.map(it=>'<div class="trk"><div class="hd">'+esc(it.l)+' · CD'+x.cd+' track '+String(it.t).padStart(2,'0')+'</div><audio controls preload="none" src="'+AUDIO_BASE+'han/'+it.f+'.mp3"></audio>'+trkBody(n,it.t,pron)+'</div>').join('');
+    h+=x.items.map(it=>'<div class="trk"><div class="hd">'+esc(it.l)+' · track '+String(it.t).padStart(2,'0')+'</div><audio controls preload="none" src="'+AUDIO_BASE+'han/'+it.f+'.mp3"></audio>'+trkBody(n,it.t,pron)+'</div>').join('');
   });
   return h+'<div class="na" id="audna" hidden>Chưa tải được audio. Cần có mạng để tải từ repo LearnLG_audio (thư mục han/).</div></div>';
 }
