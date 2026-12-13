@@ -46,8 +46,8 @@ Phần tiếp theo của `bai-hoc-21-40.md`. Các bài này ứng với Day 34�
 - 제가 요리하는 동안 청소하세요. → Hãy dọn dẹp trong lúc tôi nấu ăn.
 - 한 달 동안 외국에서 살고 싶어요. → Tôi muốn sống ở nước ngoài một tháng.
 
-**Luyện tập:** (1) "Trong lúc tôi ngủ" (잘 때와 khác nhau ở chỗ nào?) (2) 두 시간 ___ (suốt hai giờ).
-**Đáp án:** (1) 제가 자는 동안 (2) 동안.
+**Luyện tập:** (1) "Trong lúc tôi ngủ" (2) "Suốt hai giờ" (두 시간 + ?).
+**Đáp án:** (1) 제가 자는 동안 (2) 두 시간 동안.
 
 ---
 
