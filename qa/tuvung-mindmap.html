@@ -224,19 +224,12 @@ svg.map{display:block;width:100%;height:auto}
 </div>
 <div class="tip" id="tip" role="dialog" aria-label="Thành phần từ" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="tuvung-data.js"></script>
+<script src="tuvung-index.js"></script>
 <script src="tuvung-parts.js"></script>
-<script src="tuvung-parts-a.js"></script>
-<script src="tuvung-parts-b.js"></script>
-<script src="tuvung-parts-c.js"></script>
-<script src="tuvung-parts-d.js"></script>
-<script src="tuvung-parts-e.js"></script>
-<script src="tuvung-parts-f.js"></script>
-<script src="tuvung-parts-g.js"></script>
-<script src="tuvung-ex2.js"></script>
-<script src="tuvung-uk.js"></script>
 <script>
-UNITS.forEach(u => u.branches.forEach(b => b.words.forEach(w => { const e = (typeof EX2 !== 'undefined' && EX2[u.id] || {})[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })));
+/* Câu ví dụ thứ 2 (tuvung-ex2.js, nạp sau): gộp vào từng unit khi unit đã có nội dung */
+function mergeEx2(u) { if (!u.branches || typeof EX2 === 'undefined') return; const m = EX2[u.id] || {}; u.branches.forEach(b => b.words.forEach(w => { const e = m[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })); }
+window.onUnitLoaded = mergeEx2;
 const KEY = 'qa.vocab.mindmap.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
@@ -388,10 +381,15 @@ document.addEventListener('click', e => { if (e.target.closest('[data-tipclose]'
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 window.addEventListener('resize', hideTip);
 function render() {
+  if (!U().branches) {   // nội dung unit nạp theo nhu cầu (tuvung-units/<id>.js)
+    const i = ui.unit; $('map').setAttribute('aria-busy', 'true');
+    loadUnit(U()).then(() => { $('map').removeAttribute('aria-busy'); if (ui.unit === i) render(); }, () => { $('map').removeAttribute('aria-busy'); toast('Không tải được unit này, thử lại sau.'); });
+    return;
+  }
   hideTip();
   drawTop();
   drawMap();
-  if (!X || X.unit !== ui.unit) { startEx(); drawEx(); }   // bài tập nằm sau mindmap; chỉ dựng lại khi đổi unit, để không mất câu đang làm
+  if (!X || X.unit !== ui.unit) { if (startEx() !== false) drawEx(); }   // bài tập nằm sau mindmap; chỉ dựng lại khi đổi unit, để không mất câu đang làm
 }
 
 function pick(w, from) {
@@ -445,6 +443,12 @@ function exPool() {
 }
 function exSeen() { try { return JSON.parse(localStorage.getItem('qa.vocab.mindmap.exseen') || '{}') || {}; } catch (e) { return {}; } }
 function startEx(mode) {
+  const need = (exCfg.scope === 'unit' ? [U()] : exCfg.scope === 'kind' ? UNITS.filter(u => u.kind === U().kind) : UNITS).filter(u => !u.branches);
+  if (need.length) {   // phạm vi nhiều unit: nạp các unit còn thiếu rồi dựng lại bài tập
+    const key = JSON.stringify(exCfg) + ui.unit; startEx.want = key; $('ex').innerHTML = '<p class="note">Đang tải dữ liệu bài tập…</p>';
+    Promise.all(need.map(loadUnit)).then(() => { if (startEx.want === key) { if (startEx(mode) !== false) drawEx(); } }, () => toast('Không tải được dữ liệu bài tập.'));
+    return false;
+  }
   let ws = exPool();
   if (exCfg.onlyNew) { const left = ws.filter(w => !known[w.uid + ':' + w.w]); ws = left.length >= 4 ? left : ws; }
   const take = exCfg.scope === 'unit' ? ws.length : Math.min(exCfg.len, ws.length);
@@ -465,7 +469,7 @@ function exBar() {
 }
 function drawEx() {
   const el = $('ex');
-  if (!X || X.unit !== ui.unit) startEx();
+  if (!X || X.unit !== ui.unit) { if (startEx() === false) return; }
   const cfgBar = exBar();
   const n = X.items.length;
   const modes = '<div class="kinds" role="group" aria-label="Kiểu trả lời" style="margin:0">' +
@@ -515,17 +519,17 @@ function exCheck() {
 $('ex').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'xs') exCfg.scope = t.value; else if (t.id === 'xl') exCfg.len = +t.value; else if (t.id === 'xn') exCfg.onlyNew = t.checked; else return;
-  startEx(); drawEx();
+  if (startEx() !== false) drawEx();
 });
 $('ex').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
-  if (d.xmode) { startEx(d.xmode); drawEx(); return; }
+  if (d.xmode) { if (startEx(d.xmode) !== false) drawEx(); return; }
   if (d.xvi != null) { exHide = !exHide; try { localStorage.setItem(HIDE_KEY, exHide ? '1' : '0'); } catch (x) { } drawEx(); return; }
   if (d.xo != null) { if (X.picked != null) return; X.picked = +d.xo; const it = X.items[X.i]; exAnswer(it.opts[X.picked] === it.w.w); return; }
   if (d.xcheck != null) { exCheck(); return; }
   if (d.xsay != null) { speak(d.xsay); return; }
   if (d.xnext != null) { if (X.i < X.items.length - 1) { X.i++; X.picked = null; X.right = null; X.typed = ''; } else X.done = true; drawEx(); return; }
-  if (d.xretry != null) { startEx(); drawEx(); return; }
+  if (d.xretry != null) { if (startEx() !== false) drawEx(); return; }
   if (d.xmark != null) { X.okWords.forEach(w => { known[w.uid + ':' + w.w] = true; }); save(); toast('Đã đánh dấu các từ đúng là đã thuộc'); drawTop(); drawEx(); return; }
 });
 document.addEventListener('keydown', e => {
@@ -538,5 +542,18 @@ try { const k = localStorage.getItem(KIND_KEY); if (k === 'all' || KINDS.indexOf
 if (ui.kind !== 'all' && U().kind !== ui.kind) ui.unit = Math.max(0, UNITS.findIndex(u => u.kind === ui.kind));
 try { const n = +new URLSearchParams(location.search).get('unit'); const i = UNITS.findIndex(u => u.no === n); if (i >= 0) { ui.unit = i; if (ui.kind !== 'all' && UNITS[i].kind !== ui.kind) ui.kind = 'all'; } } catch (e) { }
 render(); drawVoice();
+/* Dữ liệu phụ nạp sau lần vẽ đầu (không chặn hiển thị): phân tích thành phần từ, câu ví dụ thứ 2, phiên âm Anh.
+   Các nơi dùng đã có sẵn phương án dự phòng khi dữ liệu chưa về (autoParts, chỉ 1 câu ví dụ, chưa hiện UK). */
+(function () {
+  const ld = f => new Promise(r => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = r; document.head.appendChild(s); });
+  const go = () => {
+    // 'parts-*.js' dùng addParts nên phải nạp tuần tự theo thứ tự (a..g); tải song song vẫn chạy đúng thứ tự vì đã xếp hàng
+    const parts = 'abcdefg'.split('').reduce((p, c) => p.then(() => ld('tuvung-parts-' + c + '.js')), Promise.resolve());
+    ld('tuvung-uk.js');
+    ld('tuvung-ex2.js').then(() => UNITS.forEach(mergeEx2));
+    return parts;
+  };
+  (window.requestIdleCallback || (f => setTimeout(f, 50)))(go);
+})();
 </script>
 </body></html>
