@@ -12,23 +12,9 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 | **Vốn từ và mẫu câu (chạy dọc)** | 2, 3 | Từ vựng và câu mẫu nuôi cho các chặng nền tảng |
 | **Kỹ năng nghe (chạy xuyên suốt)** | 8 | Nghe và nhại lại từ ngày đầu tiên |
 
-## Lịch gợi ý (khoảng 20 tuần, linh hoạt)
-
-| Tuần | 1. Hangul | 2. Từ vựng | 3. Cụm từ | 4. Cấu trúc câu | 5. Đuôi câu | 6. Chia động từ | 7. Tiểu từ | 8. Nghe |
-|---|---|---|---|---|---|---|---|---|
-| 1–2 | ● | | | | | | | ● |
-| 3–4 | ôn | ● | ● | | | | | ● |
-| 5–6 | | ● | ● | ● | | | | ● |
-| 7–10 | | ● | ● | | ● | | | ● |
-| 11–14 | | ● | ● | | ● | ● | | ● |
-| 15–18 | | ● | ● | | | ● | ● | ● |
-| 19–20 | | ôn | ôn | | | ôn | ôn | ● |
-
-● là chặng đang học chính. "ôn" là ôn lại, không thêm mới.
-
 ---
 
-## Chặng 1. Bảng chữ cái Hangul (tuần 1–2)
+## Chặng 1. Bảng chữ cái Hangul
 
 **Mục tiêu:** đọc được và viết được mọi chữ Hàn.
 
@@ -45,19 +31,19 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 **Đã có:** nháp Bài 1–8 trong `bai-hoc-tieng-han-nhap-mon.md`.
 **Còn thiếu:** audio, bài tập viết theo nét, mục quy tắc biến âm đầy đủ hơn (hiện mới có nối âm).
 
-## Chặng 2. Xây dựng từ vựng (chạy từ tuần 3 đến hết)
+## Chặng 2. Xây dựng từ vựng (chạy dọc)
 
 **Mục tiêu:** 500–1.000 từ cơ bản, học kèm hình minh họa.
 
 - **Cách học:** mỗi ngày 8–10 từ theo chủ đề, mỗi từ có hình, phát âm và một câu ví dụ.
 - **Ôn tập:** thẻ nhớ cách quãng (ngày 1, 3, 7, 14).
 - **Chủ đề gợi ý:** gia đình, đồ ăn thức uống, số và giờ, địa điểm, đồ vật, động từ thường dùng, tính từ cơ bản, thời gian.
-- **Mốc:** tuần 6 đạt khoảng 250 từ, tuần 12 khoảng 500 từ, tuần 20 khoảng 800–1.000 từ.
+- **Mốc:** giai đoạn đầu đạt khoảng 250 từ, giai đoạn giữa khoảng 500 từ, cuối lộ trình khoảng 800–1.000 từ.
 
 **Đã có:** chưa có danh sách từ vựng nào, chỉ có từ mới rải rác trong các bài nháp.
 **Còn thiếu:** toàn bộ bộ từ vựng, hình minh họa, audio.
 
-## Chặng 3. Cụm từ thông dụng (chạy từ tuần 3 đến hết)
+## Chặng 3. Cụm từ thông dụng (chạy dọc)
 
 **Mục tiêu:** 100 mẫu câu thông dụng, luyện nghe và shadowing.
 
@@ -68,7 +54,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 **Đã có:** khoảng 10 câu ở Bài 9–10 (chào hỏi cơ bản).
 **Còn thiếu:** danh sách 100 câu và audio.
 
-## Chặng 4. Cấu trúc câu S + O + V (tuần 5–6)
+## Chặng 4. Cấu trúc câu S + O + V
 
 **Mục tiêu:** hiểu thứ tự câu tiếng Hàn (chủ ngữ, tân ngữ, động từ cuối câu) và tự đặt được câu đơn.
 
@@ -80,7 +66,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 **Đã có:** nháp rải rác (Bài 11–20, 21–27).
 **Còn thiếu:** một bài riêng giải thích S+O+V cho người mới và bộ bài tập sắp xếp lại câu.
 
-## Chặng 5. Đuôi câu thông dụng (tuần 7–14)
+## Chặng 5. Đuôi câu thông dụng
 
 **Mục tiêu:** nắm "8 hậu tố ngữ pháp cơ bản" như trong hình và dùng với vốn từ đã học.
 
@@ -100,7 +86,7 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 **Đã có:** nháp cho cả 8 hậu tố (Bài 11, 24–26, 35–37, 43, 48, 49).
 **Còn thiếu:** bài tập luyện theo vốn từ đã học, audio.
 
-## Chặng 6. Chia động từ (tuần 11–18)
+## Chặng 6. Chia động từ
 
 **Mục tiêu:** 100 động từ cơ bản, nắm các trường hợp bất quy tắc, luyện chia thành thạo.
 
@@ -112,7 +98,7 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 **Đã có:** quy tắc chia và bất quy tắc ở Bài 23–28, 38, 48.
 **Còn thiếu:** danh sách 100 động từ và bài tập luyện chia.
 
-## Chặng 7. Tiểu từ (tuần 15–18)
+## Chặng 7. Tiểu từ
 
 **Mục tiêu:** dùng đúng các tiểu từ chủ ngữ và vị ngữ, phân biệt **이/가** với **은/는**.
 
@@ -128,18 +114,18 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 
 > **Lưu ý thứ tự:** hình đặt tiểu từ ở chặng 7, nhưng ví dụ ở chặng 4–5 đã chứa tiểu từ (như 저는, 학생이에요). Giải pháp: ở chặng 4–5, coi tiểu từ là "mẩu nhỏ dùng sẵn", học nguyên cụm. Đến chặng 7 mới giải thích quy tắc đầy đủ.
 
-## Chặng 8. Luyện nghe (chạy từ tuần 1 đến hết)
+## Chặng 8. Luyện nghe (xuyên suốt)
 
 **Mục tiêu:** nghe hiểu và phản xạ hội thoại ngắn.
 
-Bốn bước trong hình, sắp theo thời gian:
+Bốn bước trong hình, theo thứ tự:
 
-| Giai đoạn | Việc làm |
+| Bước | Việc làm |
 |---|---|
-| Tuần 1–6 | Nghe với tốc độ chậm (từ đơn, câu ngắn) |
-| Tuần 5–10 | Làm quen ngữ điệu: nghe câu hỏi, câu khẳng định, câu cảm thán |
-| Tuần 7–20 | Shadowing câu ngắn (nghe và nói theo ngay) |
-| Tuần 12–20 | Tự đặt câu duy trì hội thoại (đáp lại, hỏi lại) |
+| Bước 1 | Nghe với tốc độ chậm (từ đơn, câu ngắn) |
+| Bước 2 | Làm quen ngữ điệu: nghe câu hỏi, câu khẳng định, câu cảm thán |
+| Bước 3 | Shadowing câu ngắn (nghe và nói theo ngay) |
+| Bước 4 | Tự đặt câu duy trì hội thoại (đáp lại, hỏi lại) |
 
 **Đã có:** chưa có gì, tài liệu không kèm audio.
 **Còn thiếu:** audio cho mọi chặng, kịch bản hội thoại.
@@ -161,13 +147,12 @@ Bốn bước trong hình, sắp theo thời gian:
 
 ## Phần sách không nằm trong 8 chặng
 
-Cuốn *100 Days Grammar* còn nhiều mẫu ngữ pháp mà hình roadmap không có (như ~(으)면, ~때문에, ~(으)ㄹ 수 있어요, câu bị động). Các mẫu này nên là **giai đoạn mở rộng sau tuần 20**, không đưa vào lộ trình cho người mới. Bản nháp của chúng nằm trong `bai-hoc-41-60.md`.
+Cuốn *100 Days Grammar* còn nhiều mẫu ngữ pháp mà hình roadmap không có (như ~(으)면, ~때문에, ~(으)ㄹ 수 있어요, câu bị động). Các mẫu này nên là **giai đoạn mở rộng sau khi học xong 8 chặng**, không đưa vào lộ trình cho người mới. Bản nháp của chúng nằm trong `bai-hoc-41-60.md`.
 
 ## Các quyết định đã chốt
 
 1. **8 hậu tố** giữ đúng như bảng ở chặng 5.
-2. **Thời lượng 20 tuần**, theo lịch ở đầu tài liệu.
-3. **Chưa quyết:** phần mẫu ngữ pháp mở rộng sau tuần 20. Tạm gác, chưa làm.
+2. **Chưa quyết:** phần mẫu ngữ pháp mở rộng sau khi học xong 8 chặng. Tạm gác, chưa làm.
 
 ## Bước tiếp theo (khi sẵn sàng)
 

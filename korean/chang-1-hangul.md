@@ -1,4 +1,4 @@
-# Chặng 1: Bảng chữ cái Hangul (tuần 1–2)
+# Chặng 1: Bảng chữ cái Hangul
 
 Gồm 10 buổi học, mỗi buổi 25–30 phút. Thay thế các bản nháp Bài 1–8 trước đây.
 
@@ -12,18 +12,18 @@ Gồm 10 buổi học, mỗi buổi 25–30 phút. Thay thế các bản nháp B
 
 ## Tổng quan 10 buổi
 
-| Buổi | Tuần | Nội dung |
-|---|---|---|
-| 1 | 1 | Hangul là gì, 6 nguyên âm cơ bản |
-| 2 | 1 | 9 phụ âm cơ bản, ghép âm tiết |
-| 3 | 1 | Nguyên âm có "y", ㅐ và ㅔ |
-| 4 | 1 | Phụ âm bật hơi ㅋ ㅌ ㅍ ㅊ ㅎ |
-| 5 | 1 | Ôn tập và kiểm tra tuần 1 |
-| 6 | 2 | Phụ âm căng ㄲ ㄸ ㅃ ㅆ ㅉ |
-| 7 | 2 | Nguyên âm ghép |
-| 8 | 2 | Patchim (phụ âm cuối) |
-| 9 | 2 | Biến âm 1: nối âm, trung hòa patchim, ㅎ |
-| 10 | 2 | Biến âm 2: mũi hóa, căng hóa, ㄹ hóa, kiểm tra cuối chặng |
+| Buổi | Nội dung |
+|---|---|
+| 1 | Hangul là gì, 6 nguyên âm cơ bản |
+| 2 | 9 phụ âm cơ bản, ghép âm tiết |
+| 3 | Nguyên âm có "y", ㅐ và ㅔ |
+| 4 | Phụ âm bật hơi ㅋ ㅌ ㅍ ㅊ ㅎ |
+| 5 | Ôn tập và kiểm tra giữa chặng |
+| 6 | Phụ âm căng ㄲ ㄸ ㅃ ㅆ ㅉ |
+| 7 | Nguyên âm ghép |
+| 8 | Patchim (phụ âm cuối) |
+| 9 | Biến âm 1: nối âm, trung hòa patchim, ㅎ |
+| 10 | Biến âm 2: mũi hóa, căng hóa, ㄹ hóa, kiểm tra cuối chặng |
 
 ---
 
@@ -199,7 +199,7 @@ Hai nguyên âm ㅒ (yê) và ㅖ (yê) hiếm gặp, chỉ cần nhận ra mặ
 
 ---
 
-## Buổi 5. Ôn tập và kiểm tra tuần 1
+## Buổi 5. Ôn tập và kiểm tra giữa chặng
 
 ### Phần A: Đọc (10 từ)
 Đọc to không nhìn phiên âm, tự chấm điểm: 아이, 모자, 개, 여자, 커피, 토마토, 포도, 치마, 호수, 시계.
@@ -215,8 +215,8 @@ Nghe (hoặc nhờ người đọc) và viết lại: 나무, 바다, 오이, �
 5. 가__ (ca sĩ) → 수
 
 ### Kết quả
-- 12/15 trở lên: sang tuần 2.
-- Dưới 12: học lại buổi 2–4 trước khi sang tuần 2.
+- 12/15 trở lên: sang Buổi 6.
+- Dưới 12: học lại Buổi 2–4 trước khi sang Buổi 6.
 
 ---
 
@@ -430,7 +430,7 @@ Sau patchim [k], [t], [p], phụ âm thường ㄱ, ㄷ, ㅂ, ㅅ, ㅈ đọc th
 
 **Kết quả**
 - 24/30 trở lên: đạt, sang chặng 2 và chặng 3.
-- Dưới 24: học lại buổi 8–10 thêm 1 tuần.
+- Dưới 24: học lại Buổi 8–10 thêm một lượt.
 
 **Cần thu âm:** 5 từ mũi hóa, 4 từ căng hóa, 2 từ ㄹ hóa và vòm hóa, 10 từ kiểm tra.
 
