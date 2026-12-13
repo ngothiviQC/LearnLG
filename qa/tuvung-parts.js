@@ -123,20 +123,3 @@ function addParts(src) {
     if (!PARTS[w].why) delete PARTS[w].why;
   });
 }
-
-/* Họ từ ject, xếp nhánh theo hướng của tiền tố để thấy: gốc giống nhau, hướng khác nhau thì nghĩa khác nhau. */
-UNITS.push({ id: 'u96', no: 96, kind: 'Gốc từ', affix: 'ject', meaning: 'ném', origin: 'gốc Latinh jacere (ném)',
-  tip: 'Gốc ject chỉ có một nghĩa: ném. Tiền tố không đổi nghĩa của gốc, chỉ thêm hướng cho hành động ném, nên mỗi nhánh là một tiền tố: re- ném lại → reject (từ chối); pro- ném ra trước → project (dự án, kế hoạch ném về tương lai); ob- ném chắn trước mặt → object (vật thể, hoặc phản đối). Còn có in- (inject, tiêm vào), e- (eject, đẩy ra), sub- (subject, đặt dưới), ad- (adjective, thêm vào). Nghĩa dùng đi xa nghĩa đen vì người ta mượn hình ảnh "ném" cho ý tưởng, lời nói, đề nghị.',
-  branches: [
-    { id: 'pro', name: 'pro-: ném ra trước', color: 'a', words: [
-      { w: 'project', ipa: '/ˈprɑːdʒekt/', pos: 'n, v', vi: 'dự án; chiếu, dự báo', short: 'dự án', ex: 'Each project has its own test plan.', exVi: 'Mỗi dự án có kế hoạch test riêng.', qa: 'Tên công việc bạn đang làm. Thêm tên dự án vào mọi bug report.' },
-      { w: 'projector', ipa: '/prəˈdʒektər/', pos: 'n', vi: 'máy chiếu', short: 'máy chiếu', ex: 'Test the slides on the projector before the demo.', exVi: 'Hãy thử các slide trên máy chiếu trước buổi demo.', qa: 'Demo cho khách: kiểm tra độ phân giải và tỉ lệ màn hình trước.' },
-      { w: 'projection', ipa: '/prəˈdʒekʃn/', pos: 'n', vi: 'sự dự báo; sự chiếu', short: 'dự báo', ex: 'The projection shows the bug count falling by half.', exVi: 'Bản dự báo cho thấy số lỗi giảm một nửa.', qa: 'Báo cáo tiến độ test: dự báo số lỗi còn lại trước ngày phát hành.' }] },
-    { id: 're', name: 're-: ném trả lại', color: 'b', words: [
-      { w: 'reject', ipa: '/rɪˈdʒekt/', pos: 'v', vi: 'từ chối, bác bỏ', short: 'từ chối', ex: 'The form rejects a phone number that contains letters.', exVi: 'Form từ chối số điện thoại có chứa chữ cái.', qa: 'Test validation: dữ liệu sai phải bị từ chối kèm thông báo rõ ràng.' },
-      { w: 'rejection', ipa: '/rɪˈdʒekʃn/', pos: 'n', vi: 'sự từ chối', short: 'sự từ chối', ex: 'A clear rejection message helps users fix the input.', exVi: 'Thông báo từ chối rõ ràng giúp người dùng sửa lại dữ liệu.', qa: 'Đọc lại câu thông báo lỗi: có nói rõ lý do từ chối không.' }] },
-    { id: 'ob', name: 'ob-: ném chắn trước', color: 'c', words: [
-      { w: 'object', ipa: '/ˈɑːbdʒekt/', pos: 'n, v', vi: 'vật thể; phản đối', short: 'vật thể; phản đối', ex: 'Developers may object to a bug report.', exVi: 'Lập trình viên có thể phản đối một báo cáo lỗi.', qa: 'Danh từ nhấn âm đầu (OB-ject), động từ nhấn âm sau (ob-JECT). Trong lập trình, object là đối tượng.' },
-      { w: 'objection', ipa: '/əbˈdʒekʃn/', pos: 'n', vi: 'sự phản đối', short: 'sự phản đối', ex: 'Raise any objection before the release.', exVi: 'Hãy nêu mọi ý kiến phản đối trước khi phát hành.', qa: 'Họp quyết định phát hành: nói rõ lý do phản đối.' },
-      { w: 'objective', ipa: '/əbˈdʒektɪv/', pos: 'n, adj', vi: 'mục tiêu; khách quan', short: 'mục tiêu', ex: 'State the objective of the test.', exVi: 'Hãy nêu mục tiêu của bài test.', qa: 'Báo lỗi cần khách quan: chỉ nêu sự thật, không đánh giá người viết code.' }] }
-  ] });
