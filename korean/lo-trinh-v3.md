@@ -1,6 +1,6 @@
 # Roadmap học tiếng Hàn cho người mới (v3)
 
-Thiết kế lại theo **roadmap 8 chặng** do bạn gửi. Bản này thay cho `lo-trinh-v2.md`. Đây mới chỉ là thiết kế, chưa làm bài học.
+Thiết kế lại theo **roadmap 8 chặng** do bạn gửi. Đây mới chỉ là thiết kế, chưa làm bài học.
 
 ## 8 chặng và cách chúng liên quan với nhau
 
