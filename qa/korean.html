@@ -166,7 +166,8 @@ const LEVELS=[
  {id:5,tab:'Cao cấp 1',vol:5,title:'Tiếng Hàn tổng hợp · Cao cấp 1'},
  {id:6,tab:'Cao cấp 2',vol:6,title:'Tiếng Hàn tổng hợp · Cao cấp 2'}];
 const LVDATA={1:{lessons:LESSONS,nghe:window.NGHE||{}}};
-let LV=+(lsGet('lt-han-level')||1);if(!LEVELS.some(l=>l.id===LV))LV=1;
+const QLV=+new URLSearchParams(location.search).get('lv')||0;
+let LV=QLV||+(lsGet('lt-han-level')||1);if(!LEVELS.some(l=>l.id===LV))LV=1;
 const lvInfo=()=>LEVELS.find(l=>l.id===LV);
 const curLessons=()=>(LVDATA[LV]||{}).lessons||[];
 const byN=n=>curLessons().find(l=>l.n===n);
@@ -234,6 +235,7 @@ function nodes(){
   return arr.concat(curLessons().map(l=>({id:l.n,title:'Bài '+l.n+' · '+l.ko+' '+l.vi,bul:[l.goal.skill,'Từ mới: '+l.vocab.length+' từ','Ngữ pháp: '+l.gram.map(g=>g.t).join(', ')],tag:()=>bdone[bk(l.n)]?'✓ đã học xong':'',g:lvOf(l.n)})));
 }
 function tabsHTML(){
+  if(QLV)return '';
   return '<div class="lvtabs" role="tablist">'+LEVELS.map(l=>'<button role="tab" class="lvt'+(l.id===LV?' on':'')+'" data-lv="'+l.id+'" aria-selected="'+(l.id===LV)+'">'+esc(l.tab)+'</button>').join('')+'</div>';
 }
 function renderPath(){
