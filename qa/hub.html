@@ -340,6 +340,7 @@ function flash(t, err){ note = t; const m = $('msg'); if (m){ m.textContent = t;
 const baseId = h => String(h || '').split('/')[0];
 const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return VIEWS.some(v => v.id === baseId(h) && !v.back && !v.group) ? h : null; };
 let viewId = fromHash() || 'istqb';
+const qaSync = () => { try { if (window.parent !== window && typeof window.parent.hvnQAHash === 'function') window.parent.hvnQAHash(viewId); } catch(e) {} };  // báo cho trang cha để link khớp màn hình
 const cur = () => baseId(viewId);
 // Lịch sử các mục đã đi qua trong phiên này, để nút "Quay lại" về đúng lộ trình trước đó.
 let trail = [];
@@ -362,7 +363,7 @@ function go(id, nopush){
   if (BV && BV.back){ if (PARENT_CLOSE) PARENT_CLOSE(); else location.href = '../index.html'; return; }  // Tiếng Nhật: về trang Học Việt - Nhật
   { const PV = BV && (BV.parent ? viewOf(BV.parent) : (kids(BV.id).length ? BV : null)); if (PV && cur() !== BV.id) grpOpen[PV.id] = true; }  // vào một mục thì xổ nhóm của nó
   if (!nopush && baseId(id) !== cur()){ trail.push(viewId); saveTrail(); }
-  viewId = id; try { if (location.hash.slice(1) !== id) location.hash = id; } catch(e) {} render(); $('main').scrollTop = 0; window.scrollTo(0, 0);
+  viewId = id; try { if (location.hash.slice(1) !== id) location.hash = id; } catch(e) {} qaSync(); render(); $('main').scrollTop = 0; window.scrollTo(0, 0);
 }
 // Chạm mũi tên của mục có nhóm con: chỉ thu/xổ, không chuyển trang.
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1);
@@ -665,6 +666,7 @@ $('view').addEventListener('click', e => {
   }
 });
 window.addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== viewId) go(h, true); });
+qaSync();
 try { const th = localStorage.getItem('planner.theme'); if (th) document.documentElement.dataset.theme = th; } catch(e) {}
 
 /* ===================== Khởi động: đọc dữ liệu đã lưu ===================== */

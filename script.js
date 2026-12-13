@@ -314,7 +314,7 @@ function parseBase(h) {
 function go(r) { if (r === 'kanji' || r === 'so-dem') { try { rm.stab5 = r === 'kanji' ? 'kanji' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
     route = r; const f = fullHash(r); if (location.hash.slice(1) !== f) { try { location.hash = f; } catch (e) { } } render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.target === '_blank') return; e.preventDefault(); stopAudio(); go(a.getAttribute('href').slice(1)); });
-window.addEventListener('hashchange', () => withData(() => { const before = fullHash(route), r = parseHash(); syncHash(r); if (r !== route || before !== fullHash(r)) { route = r; render(); } }));
+window.addEventListener('hashchange', () => /^#qa(\/|$)/.test(location.hash) || withData(() => { const before = fullHash(route), r = parseHash(); syncHash(r); if (r !== route || before !== fullHash(r)) { route = r; render(); } }));
 // Các nút đổi giao diện, chiều dịch, cách làm (dùng chung cho mọi màn hình)
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-ui],[data-dir],[data-mode],[data-nodau],#langBtn'); if (!b) return;
@@ -1026,7 +1026,7 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // Mở đường link gốc (không có #…) thì luôn hiện màn chào trước, kể cả khi đã chọn xuất thân từ lần trước;
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
-if (!location.hash || location.hash === '#' || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
+if (!location.hash || location.hash === '#' || /^#qa(\/|$)/.test(location.hash) || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
 else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm(hashBase()));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
 // Lối vào riêng: kéo hình cô gái Việt (màn hình chọn xuất thân) sang trái hoặc sang phải hơn 140px để mở QA Mastery Roadmap ngay trong trang.
@@ -1036,7 +1036,7 @@ else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm
     const img = document.querySelector('.origin[data-ui="vi"] .o-mark'); if (!img) return;
     const card = img.closest('.origin');
     let owner = false;
-    (async () => {
+    const ownerP = (async () => {
         if (!(window.claude && window.claude.use)) { owner = true; return; }   // không chạy trên claude.ai (GitHub Pages)
         try { const u = await window.claude.use('user'); owner = !!(u && await u.isOwner()); } catch (e) { }
     })();
@@ -1048,23 +1048,26 @@ else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm
     const closeQA = () => {
         want = false; if (wait) { wait.remove(); wait = null; }
         if (layer) { layer.hidden = true; layer.style.visibility = ''; document.documentElement.style.overflow = ''; }
-        resumeFx();
+        resumeFx(); qaHash('');
     };
     window.hvnCloseQA = closeQA; // mục "Luyện câu tiếng Nhật" trong QA gọi hàm này để quay về
-    const openQA = () => {
-        want = true; pauseFx();
+    // Link khớp màn hình: đang mở QA thì link là #qa/<mục>; reload lại mở đúng mục đó. Trang QA (iframe) báo mục hiện tại qua hvnQAHash.
+    const qaHash = id => { try { const h = id ? '#qa/' + id : ''; if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { } };
+    window.hvnQAHash = id => { if (want) qaHash(id); };
+    const openQA = sub => {
+        want = true; pauseFx(); if (typeof sub !== 'string') sub = '';
         if (!layer) {
             layer = document.createElement('div'); layer.className = 'qa-layer';
             const fr = document.createElement('iframe'); fr.title = 'QA Mastery Roadmap';
             // Chỉ hiện lớp QA khi trang đã tải xong; trong lúc chờ có dòng "Đang mở…" nhỏ ở giữa màn hình
             fr.addEventListener('load', () => { loaded = true; if (want) reveal(); }, { once: true });
-            fr.src = 'qa/hub.html';
+            fr.src = 'qa/hub.html' + (sub ? '#' + sub : '');
             const x = document.createElement('button'); x.type = 'button'; x.className = 'qa-close'; x.setAttribute('aria-label', 'Đóng'); x.textContent = '×';
             x.onclick = closeQA;
             layer.append(fr, x); document.body.appendChild(layer);
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && (want || (layer && !layer.hidden))) closeQA(); });
         }
-        layer.hidden = false;
+        layer.hidden = false; qaHash(sub || '');
         if (loaded) { reveal(); return; }
         layer.style.visibility = 'hidden';   // vẫn tải iframe nhưng chưa hiện
         if (!wait) {
@@ -1095,6 +1098,8 @@ else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm
     img.addEventListener('pointerup', end); img.addEventListener('pointercancel', end);
     // Kéo xong thì không tính là bấm chọn "Tôi là người Việt".
     card.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    // Reload khi đang ở QA (#qa/…): mở lại đúng mục QA đó
+    if (/^#qa(\/|$)/.test(location.hash)) ownerP.then(() => { if (owner) openQA(location.hash.slice(4)); else history.replaceState(null, '', location.pathname + location.search); });
 })();
 
 /* ----- Giao diện Sáng / Tối: nút ở góc phải đầu trang; mặc định Sáng, bấm để đổi Sáng ⇄ Tối. Lưu localStorage hvn.theme ----- */
