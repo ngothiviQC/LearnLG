@@ -131,6 +131,10 @@ table.t tr:last-child td{border-bottom:0}
 .aud .guide{font-size:13px;color:var(--mute);margin:2px 0 6px}.aud .trk{border-top:1px dashed var(--line);padding:6px 0}.aud .trk .hd{font-size:13px;font-weight:700;margin-bottom:2px}.aud .trk audio{width:100%;height:34px}
 .tb .tools{margin:6px 0 2px}.ln{padding:4px 0;font-size:16px;line-height:1.55}.ln .pf{color:var(--mute);font-size:12px;margin-right:6px}.cl{margin-top:6px}.cl input{border:0;border-bottom:2px solid var(--brand);width:5.2em;font:inherit;text-align:center;background:var(--brand-soft);border-radius:4px 4px 0 0}.cl input.good{border-color:#2a9d5c;background:#e4f6ec}.cl input.bad{border-color:#d33;background:#fde8e8}.cl .ans{color:#c22;font-size:12px;margin-left:2px}
 .rulebox{background:var(--warn-soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
+
+.lvtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;position:relative;z-index:2;scrollbar-width:none}.lvtabs::-webkit-scrollbar{display:none}
+.lvt{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.lvt.on{background:var(--brand);border-color:var(--brand);color:#fff}
 </style>
 </head>
 <body>
@@ -151,11 +155,34 @@ table.t tr:last-child td{border-bottom:0}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* ===== cấp độ (tab) =====
+   Mỗi cấp có dữ liệu riêng: cấp 1 nằm sẵn trong korean-data.js / korean-nghe-*.js, các cấp sau nạp từ korean-lv<id>.js
+   (file đó gán window.KO_LV[id]={lessons:[...],nghe:{...}}, cùng cấu trúc với cấp 1). */
+const LEVELS=[
+ {id:1,tab:'Sơ cấp 1',vol:1,title:'Tiếng Hàn tổng hợp · Sơ cấp 1'},
+ {id:2,tab:'Sơ cấp 2',vol:2,title:'Tiếng Hàn tổng hợp · Sơ cấp 2'},
+ {id:3,tab:'Trung cấp 1',vol:3,title:'Tiếng Hàn tổng hợp · Trung cấp 1'},
+ {id:4,tab:'Trung cấp 2',vol:4,title:'Tiếng Hàn tổng hợp · Trung cấp 2'},
+ {id:5,tab:'Cao cấp 1',vol:5,title:'Tiếng Hàn tổng hợp · Cao cấp 1'},
+ {id:6,tab:'Cao cấp 2',vol:6,title:'Tiếng Hàn tổng hợp · Cao cấp 2'}];
+const LVDATA={1:{lessons:LESSONS,nghe:window.NGHE||{}}};
+let LV=+(lsGet('lt-han-level')||1);if(!LEVELS.some(l=>l.id===LV))LV=1;
+const lvInfo=()=>LEVELS.find(l=>l.id===LV);
+const curLessons=()=>(LVDATA[LV]||{}).lessons||[];
+const byN=n=>curLessons().find(l=>l.n===n);
+const ngd=()=>(LVDATA[LV]||{}).nghe||{};
+const bk=n=>LV===1?n:LV+'-'+n;
+const lvPre=n=>'L'+(LV===1?'':LV+'-')+n;
+function loadLevel(id){return new Promise(res=>{
+  if(LVDATA[id])return res(true);
+  const sc=document.createElement('script');sc.src='korean-lv'+id+'.js';
+  sc.onload=()=>{const d=(window.KO_LV||{})[id];if(d)LVDATA[id]=d;res(!!d)};
+  sc.onerror=()=>res(false);document.head.appendChild(sc)})}
 const KEY='lt-han-done-v1',BKEY='lt-han-book-v1';
 let done={},bdone={};try{done=JSON.parse(lsGet(KEY)||'{}')}catch(e){}try{bdone=JSON.parse(lsGet(BKEY)||'{}')}catch(e){}
 const save=()=>{lsSet(KEY,JSON.stringify(done));lsSet(BKEY,JSON.stringify(bdone))};
 const hgDone=()=>SESS.filter(s=>done[s.n]).length;
-const bkDone=()=>LESSONS.filter(l=>bdone[l.n]).length;
+const bkDone=()=>curLessons().filter(l=>bdone[bk(l.n)]).length;
 const isKr=s=>/[㄰-㆏가-힯]/.test(s)&&s.length<=30;
 const VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',INI='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const pickVoice=vs=>vs.find(x=>/yuna|유나/i.test(x.name))||vs.find(x=>/^ko/i.test(x.lang));
@@ -199,18 +226,32 @@ function table(head,rows,krCols,viCol){
 }
 /* ===== bản đồ ===== */
 const GRP=[['#fbe3d2','#b5441d'],['#cfeeee','#1f7a7a'],['#dcdcf5','#5a5aa8']];
-const grpOf=n=>n<=5?0:n<=10?1:2;
-const NODES=[{id:0,title:'Dạo đầu · Chữ Hangul',bul:['Nguyên lý chữ Hangul, cách viết từng nét','Nguyên âm, phụ âm, patchim, câu cơ bản','Nút loa nghe từng chữ'],tag:()=>hgDone()+'/'+SESS.length+' buổi đã học',g:0}]
- .concat(LESSONS.map(l=>({id:l.n,title:'Bài '+l.n+' · '+l.ko+' '+l.vi,bul:[l.goal.skill,'Từ mới: '+l.vocab.length+' từ','Ngữ pháp: '+l.gram.map(g=>g.t).join(', ')],tag:()=>bdone[l.n]?'✓ đã học xong':'',g:grpOf(l.n)})));
+const grpOf=n=>Math.min(2,Math.floor((n-1)/5));
+const lvOf=n=>Math.min(2,Math.floor((n-1)/5));
+function nodes(){
+  const arr=[];
+  if(LV===1)arr.push({id:0,title:'Dạo đầu · Chữ Hangul',bul:['Nguyên lý chữ Hangul, cách viết từng nét','Nguyên âm, phụ âm, patchim, câu cơ bản','Nút loa nghe từng chữ'],tag:()=>hgDone()+'/'+SESS.length+' buổi đã học',g:0});
+  return arr.concat(curLessons().map(l=>({id:l.n,title:'Bài '+l.n+' · '+l.ko+' '+l.vi,bul:[l.goal.skill,'Từ mới: '+l.vocab.length+' từ','Ngữ pháp: '+l.gram.map(g=>g.t).join(', ')],tag:()=>bdone[bk(l.n)]?'✓ đã học xong':'',g:lvOf(l.n)})));
+}
+function tabsHTML(){
+  return '<div class="lvtabs" role="tablist">'+LEVELS.map(l=>'<button role="tab" class="lvt'+(l.id===LV?' on':'')+'" data-lv="'+l.id+'" aria-selected="'+(l.id===LV)+'">'+esc(l.tab)+'</button>').join('')+'</div>';
+}
 function renderPath(){
-  const tot=SESS.length+LESSONS.length,dn=hgDone()+bkDone();
-  $('#path').innerHTML='<div class="hero" style="position:relative;z-index:1"><h1>Tiếng Hàn tổng hợp · Sơ cấp 1</h1><p>Theo giáo trình 15 bài của Quỹ Giao lưu Quốc tế Hàn Quốc (bản dành cho người Việt). Đã học '+dn+'/'+tot+' mục.</p><div class="prog"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div></div>'+
-  NODES.map((s,i)=>{
+  const L=lvInfo(),d=LVDATA[LV];
+  let h=tabsHTML();
+  if(!d){
+    $('#path').innerHTML=h+'<div class="hero" style="position:relative;z-index:1"><h1>'+esc(L.title)+'</h1><p>Giáo trình tập '+L.vol+' của bộ Tiếng Hàn tổng hợp.</p></div><div class="box" style="position:relative;z-index:1">Cấp độ này đang được soạn. Khi có dữ liệu (file <b>korean-lv'+L.id+'.js</b>) các bài học sẽ hiện ở đây.</div>';
+    document.title=L.title;return;
+  }
+  const nd=nodes(),tot=(LV===1?SESS.length:0)+curLessons().length,dn=(LV===1?hgDone():0)+bkDone();
+  h+='<div class="hero" style="position:relative;z-index:1"><h1>'+esc(L.title)+'</h1><p>Theo giáo trình '+curLessons().length+' bài của Quỹ Giao lưu Quốc tế Hàn Quốc (bản dành cho người Việt). Đã học '+dn+'/'+tot+' mục.</p><div class="prog"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div></div>';
+  $('#path').innerHTML=h+nd.map((s,i)=>{
     const side=i%2===0?'r':'l',c=GRP[s.g],t=s.tag();
     return '<div class="row '+side+'" style="--p:'+c[0]+';--d:'+c[1]+'">'+
       '<button class="stage" data-n="'+s.id+'"><span class="num">'+(s.id||'あ')+'</span><span class="txt"><h3>'+esc(s.title)+'</h3><ul>'+
       s.bul.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+(t?'<span class="tag">'+esc(t)+'</span>':'')+'<span class="go"><i>›</i></span></span></button></div>';
   }).join('');
+  document.title=L.title;
 }
 /* ===== sheet ===== */
 const sheet=$('#sheet');let stack=[];
@@ -244,16 +285,16 @@ function sessHTML(x){
   return h;
 }
 /* Audio nằm ở repo riêng LearnLG_audio (thư mục han/) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';
-const NG=window.NGHE||{};
+
 const lineSplit=s=>{const m=s.match(/^((?:\(\d+\)\s*)?(?:[^\s:：]{1,8}:\s*)?)(.*)$/);return [m[1],m[2]]};
 const lnHTML=l=>{const p=lineSplit(l);return '<div class="ln">'+(p[1]?spk(p[1]):'')+'<span class="pf">'+esc(p[0])+'</span>'+esc(p[1])+'</div>'};
 /* xáo thứ tự đáp án theo bài và câu hỏi, để đáp án đúng không luôn nằm cùng một vị trí */
 const shufIdx=(k,seed)=>{const a=[...Array(k).keys()];let r=seed*9301+49297;for(let i=k-1;i>0;i--){r=(r*9301+49297)%233280;const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function dlgBlock(n,k){
-  return '<div class="tb" data-n="'+n+'" data-k="'+k+'"><div class="tools"><button class="btn" data-tg>Xem lời thoại</button><button class="btn" data-cl>Điền từ còn thiếu</button></div><div class="tx" hidden>'+NG[n][k].l.map(lnHTML).join('')+'</div><div class="cl" hidden></div></div>';
+  return '<div class="tb" data-n="'+n+'" data-k="'+k+'"><div class="tools"><button class="btn" data-tg>Xem lời thoại</button><button class="btn" data-cl>Điền từ còn thiếu</button></div><div class="tx" hidden>'+ngd()[n][k].l.map(lnHTML).join('')+'</div><div class="cl" hidden></div></div>';
 }
 function audioHTML(n){
-  const x=NG[n];if(!x)return '';
+  const x=ngd()[n];if(!x)return '';
   let h='<h2>Bài nghe</h2><div class="aud ng">';
   h+='<h3>Nghe 1 · Nghe và chọn hình</h3><div class="guide">Bấm loa để nghe một câu, rồi chạm vào hình đúng. Nghe lại bao nhiêu lần cũng được.</div>';
   x.a.forEach((it,i)=>{
@@ -261,13 +302,13 @@ function audioHTML(n){
       it[1].map((o,j)=>{const t=o.split(' ');return '<button class="pb" type="button" data-j="'+j+'"><span class="em">'+esc(t[0])+'</span><span class="lb" hidden>'+esc(t.slice(1).join(' '))+'</span></button>'}).join('')+'</div></div>';
   });
   h+='<h3>Nghe 2 · Đúng hay sai?</h3><div class="guide">Nghe hội thoại (có thể nghe nhiều lần). Chọn ○ nếu câu đúng, × nếu sai.</div>'+
-    '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/L'+n+'b.mp3"></audio>';
+    '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/'+lvPre(n)+'b.mp3"></audio>';
   x.b.s.forEach((s,i)=>{
     h+='<div class="tfq" data-a="'+(s[2]?1:0)+'"><div class="tfs"><span class="qn">'+(i+1)+'</span><div>'+esc(s[0])+'<div class="vi">'+esc(s[1])+'</div></div></div><div class="tfb"><button class="ob" type="button" data-v="1">○</button><button class="ob" type="button" data-v="0">×</button></div></div>';
   });
   h+=dlgBlock(n,'b');
   h+='<h3>Nghe 3 · Nghe và trả lời câu hỏi</h3><div class="guide">Nghe hội thoại dài hơn, rồi chọn đáp án đúng.</div>'+
-    '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/L'+n+'c.mp3"></audio>';
+    '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/'+lvPre(n)+'c.mp3"></audio>';
   x.c.q.forEach((q,i)=>{
     const ord=shufIdx(q[1].length,n*10+i);
     h+='<div class="mq" data-a="'+q[2]+'"><div class="tfs"><span class="qn">'+(i+1)+'</span><div>'+esc(q[0])+'</div></div><div class="mo">'+
@@ -280,7 +321,7 @@ function audioHTML(n){
 }
 const clean=w=>w.replace(/[.,?!~…:;'"()]/g,'');
 function buildCloze(tb){
-  const lines=(NG[tb.dataset.n]||{})[tb.dataset.k];if(!lines)return;
+  const lines=(ngd()[tb.dataset.n]||{})[tb.dataset.k];if(!lines)return;
   const box=tb.querySelector('.cl');tb.querySelector('.tx').hidden=true;
   const tg=tb.querySelector('[data-tg]');if(tg)tg.textContent='Xem lời thoại';
   box.innerHTML=lines.l.map(l=>{
@@ -325,13 +366,13 @@ function lessonHTML(l){
      '<div id="vtab">'+table(['Tiếng Hàn','Nghĩa'],l.vocab,[0],1)+'</div>';
   h+='<h2>Ngữ pháp</h2>'+l.gram.map(x=>'<div class="gc"><h3>'+esc(x.t)+'</h3><div class="m">'+esc(x.m)+'</div><p>'+esc(x.d)+'</p>'+
     x.ex.map(e=>'<div class="ex">'+(isKr(e[0])?spk(e[0]):'')+'<div class="k">'+esc(e[0])+'<span class="v vi">'+esc(e[1])+'</span></div></div>').join('')+'</div>').join('');
-  h+='<button class="donebtn'+(bdone[l.n]?' on':'')+'" data-done="b'+l.n+'">'+(bdone[l.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
+  h+='<button class="donebtn'+(bdone[bk(l.n)]?' on':'')+'" data-done="b'+l.n+'">'+(bdone[bk(l.n)]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
 /* Quiz */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startQuiz(n){
-  const l=LESSONS[n-1],pool=l.vocab.length>=4?l.vocab:LESSONS.flatMap(x=>x.vocab);
+  const l=byN(n),pool=l.vocab.length>=4?l.vocab:curLessons().flatMap(x=>x.vocab);
   const qs=shuffle(l.vocab).slice(0,10).map(w=>{
     const wrong=shuffle(pool.filter(x=>x[1]!==w[1])).slice(0,3);
     return {w,opts:shuffle([w].concat(wrong))};
@@ -360,21 +401,24 @@ function bindSheet(){
   document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const on=$('#vtab').classList.toggle('hidevi');b.classList.toggle('on',on);b.textContent=on?'Hiện nghĩa':'Ẩn nghĩa để tự kiểm tra'});
   document.querySelectorAll('.hidevi .vi,#vtab .vi').forEach(c=>c.onclick=()=>c.classList.toggle('show'));
   document.querySelectorAll('[data-done]').forEach(d=>d.onclick=()=>{
-    const k=d.dataset.done,t=k[0],n=+k.slice(1),m=t==='h'?done:bdone;
+    const k=d.dataset.done,t=k[0],n0=+k.slice(1),n=t==='h'?n0:bk(n0),m=t==='h'?done:bdone;
     m[n]=!m[n];if(!m[n])delete m[n];save();
     d.classList.toggle('on',!!m[n]);d.textContent=m[n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong';
-    if(t==='h'){stack[0].html=hangulHTML()}else{stack[stack.length-1].html=lessonHTML(LESSONS[n-1])}
+    if(t==='h'){stack[0].html=hangulHTML()}else{stack[stack.length-1].html=lessonHTML(byN(n0))}
   });
 }
 function openNode(n){
   stack=[];
   if(n===0)openSheet('Dạo đầu · Chữ Hangul',hangulHTML(),GRP[0][1]);
-  else{const l=LESSONS[n-1];openSheet('Bài '+l.n+' · '+l.ko+' ('+l.vi+')',lessonHTML(l),GRP[grpOf(n)][1])}
+  else{const l=byN(n);openSheet('Bài '+l.n+' · '+l.ko+' ('+l.vi+')',lessonHTML(l),GRP[grpOf(n)][1])}
 }
-$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openNode(+b.dataset.n)});
+$('#path').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-lv]');
+  if(t){const id=+t.dataset.lv;if(id!==LV){await loadLevel(id);LV=id;lsSet('lt-han-level',String(id));renderPath()}return}
+  const b=e.target.closest('[data-n]');if(b)openNode(+b.dataset.n)});
 $('#back').onclick=closeSheet;
 history.replaceState(null,'');
-renderPath();
+loadLevel(LV).then(renderPath);
 </script>
 </body>
 </html>
