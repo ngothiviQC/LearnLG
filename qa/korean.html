@@ -119,6 +119,7 @@ table.t tr:last-child td{border-bottom:0}
 .qn{font-size:13px;color:var(--mute);text-align:center}
 .res{text-align:center;font-size:18px;padding:18px 0}
 .lv{font-size:12px;color:var(--mute)}
+.aud{margin:0 0 10px}.aud h3{font-size:14px;margin:10px 0 4px;color:var(--ink)}.aud .tr{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}.aud .tr span{flex:0 0 118px;font-size:12px;color:var(--mute)}.aud audio{flex:1;min-width:0;height:34px}.aud .na{font-size:13px;color:#8a5a00;background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin-top:6px}
 .sub{font-size:13px;color:var(--mute);margin:-4px 0 10px}
 
 </style>
@@ -134,6 +135,7 @@ table.t tr:last-child td{border-bottom:0}
 </div>
 <script src="korean-hangul.js"></script>
 <script src="korean-data.js"></script>
+<script src="korean-audio.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -167,6 +169,7 @@ function say(t){
 }
 function toast(m){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.className='show';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',2200)}
 const spk=c=>'<button class="spk" type="button" aria-label="Nghe phát âm" data-say="'+esc(c)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
+document.addEventListener('error',e=>{if(e.target.tagName==='AUDIO'){const n=document.getElementById('audna');if(n)n.hidden=false}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b){e.stopPropagation();say(b.dataset.say)}});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 function table(head,rows,krCols,viCol){
@@ -218,6 +221,12 @@ function sessHTML(x){
   h+='<button class="donebtn'+(done[x.n]?' on':'')+'" data-done="h'+x.n+'">'+(done[x.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
+function audioHTML(n){
+  const g=audioFor(n);if(!g.length)return '';
+  let h='<h2>Nghe theo đĩa CD của sách</h2><div class="aud" id="aud">';
+  g.forEach(x=>{h+='<h3>'+esc(x.h)+'</h3>'+x.items.map(it=>'<div class="tr"><span>CD'+x.cd+' · track '+String(it.t).padStart(2,'0')+'<br>'+esc(it.l)+'</span><audio controls preload="none" src="audio-han/'+it.f+'.mp3"></audio></div>').join('')});
+  return h+'<div class="na" id="audna" hidden>Chưa có file audio trên thiết bị này. File nằm ở thư mục qa/audio-han/ (không đưa lên GitHub vì là tài liệu có bản quyền).</div></div>';
+}
 /* Bài học */
 function lessonHTML(l){
   const g=l.goal;
@@ -225,6 +234,7 @@ function lessonHTML(l){
    '<li><b>Kỹ năng:</b> '+esc(g.skill)+'</li><li><b>Từ vựng:</b> '+esc(g.vocab)+'</li><li><b>Ngữ pháp:</b> '+esc(g.gram)+'</li><li><b>Văn hoá:</b> '+esc(g.culture)+'</li></ul></div>';
   h+='<div class="sub">Giáo trình: Bài '+l.n+', bắt đầu từ trang '+l.p+'.</div>';
   (l.extra||[]).forEach(t=>{h+='<h2>'+esc(t.h)+'</h2>'+table(t.head,t.rows,[0],1)});
+  h+=audioHTML(l.n);
   h+='<h2>Từ mới ('+l.vocab.length+' từ)</h2><div class="tools"><button class="btn" data-hide>Ẩn nghĩa để tự kiểm tra</button><button class="btn" data-quiz="'+l.n+'">Làm quiz từ vựng</button></div>'+
      '<div id="vtab">'+table(['Tiếng Hàn','Nghĩa'],l.vocab,[0],1)+'</div>';
   h+='<h2>Ngữ pháp</h2>'+l.gram.map(x=>'<div class="gc"><h3>'+esc(x.t)+'</h3><div class="m">'+esc(x.m)+'</div><p>'+esc(x.d)+'</p>'+
