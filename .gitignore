@@ -64,3 +64,5 @@ firebase-debug.log
 
 # Audio giáo trình tiếng Hàn (bản quyền NXB, chỉ để chạy trên máy)
 qa/audio-han/
+# Lời thoại giáo trình tiếng Hàn (bản quyền NXB, chỉ để chạy trên máy)
+qa/korean-listen-*.js

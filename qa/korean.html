@@ -122,6 +122,9 @@ table.t tr:last-child td{border-bottom:0}
 .aud{margin:0 0 10px}.aud h3{font-size:14px;margin:10px 0 4px;color:var(--ink)}.aud .tr{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}.aud .tr span{flex:0 0 118px;font-size:12px;color:var(--mute)}.aud audio{flex:1;min-width:0;height:34px}.aud .na{font-size:13px;color:#8a5a00;background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin-top:6px}
 .sub{font-size:13px;color:var(--mute);margin:-4px 0 10px}
 
+.aud .guide{font-size:13px;color:var(--mute);margin:2px 0 6px}.aud .trk{border-top:1px dashed var(--line);padding:6px 0}.aud .trk .hd{font-size:13px;font-weight:700;margin-bottom:2px}.aud .trk audio{width:100%;height:34px}
+.tb .tools{margin:6px 0 2px}.ln{padding:4px 0;font-size:16px;line-height:1.55}.ln .pf{color:var(--mute);font-size:12px;margin-right:6px}.cl{margin-top:6px}.cl input{border:0;border-bottom:2px solid var(--brand);width:5.2em;font:inherit;text-align:center;background:var(--brand-soft);border-radius:4px 4px 0 0}.cl input.good{border-color:#2a9d5c;background:#e4f6ec}.cl input.bad{border-color:#d33;background:#fde8e8}.cl .ans{color:#c22;font-size:12px;margin-left:2px}
+.rulebox{background:var(--warn-soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -136,6 +139,10 @@ table.t tr:last-child td{border-bottom:0}
 <script src="korean-hangul.js"></script>
 <script src="korean-data.js"></script>
 <script src="korean-audio.js"></script>
+<script src="korean-listen-a.js"></script>
+<script src="korean-listen-b.js"></script>
+<script src="korean-listen-c.js"></script>
+<script src="korean-listen-d.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -221,12 +228,56 @@ function sessHTML(x){
   h+='<button class="donebtn'+(done[x.n]?' on':'')+'" data-done="h'+x.n+'">'+(done[x.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
+const LK=window.LISTEN||{};
+const GUIDE=['Nghe từng câu ngắn rồi nhắc lại. Sau đó mở lời thoại để đối chiếu.',
+ 'Nghe 2 lần mà chưa nhìn chữ, tự ghi ý chính. Rồi mới mở lời thoại để kiểm tra.',
+ 'Hội thoại dài hơn. Thử "Điền từ còn thiếu" trước, sau đó mở lời thoại.',
+ 'Nghe, nhắc lại theo từng câu. Dùng nút loa để so với giọng máy.'];
+const lineSplit=s=>{const m=s.match(/^((?:\(\d+\)\s*)?(?:[^\s:：]{1,8}:\s*)?)(.*)$/);return [m[1],m[2]]};
+function trkBody(n,t,pron){
+  const tx=(LK[n]||{})[t];if(!tx)return '';
+  const rows=tx.split('\n').map(l=>{const p=lineSplit(l);return '<div class="ln"><span class="pf">'+esc(p[0])+'</span>'+esc(p[1])+(p[1]?spk(p[1]):'')+'</div>'}).join('');
+  if(pron)return '<div class="tb">'+rows+'</div>';
+  return '<div class="tb" data-n="'+n+'" data-t="'+t+'"><div class="tools"><button class="btn" data-tg>Xem lời thoại</button><button class="btn" data-cl>Điền từ còn thiếu</button></div><div class="tx" hidden>'+rows+'</div><div class="cl" hidden></div></div>';
+}
 function audioHTML(n){
   const g=audioFor(n);if(!g.length)return '';
-  let h='<h2>Nghe theo đĩa CD của sách</h2><div class="aud" id="aud">';
-  g.forEach(x=>{h+='<h3>'+esc(x.h)+'</h3>'+x.items.map(it=>'<div class="tr"><span>CD'+x.cd+' · track '+String(it.t).padStart(2,'0')+'<br>'+esc(it.l)+'</span><audio controls preload="none" src="audio-han/'+it.f+'.mp3"></audio></div>').join('')});
+  let h='<h2>Bài nghe (đĩa CD của sách)</h2><div class="aud" id="aud">';
+  g.forEach((x,i)=>{
+    const pron=i===3;
+    h+='<h3>'+esc(x.h)+'</h3><div class="guide">'+esc(GUIDE[i])+'</div>';
+    if(pron&&window.PRON_RULE&&PRON_RULE[n])h+='<div class="rulebox"><b>Quy tắc.</b> '+esc(PRON_RULE[n])+'</div>';
+    h+=x.items.map(it=>'<div class="trk"><div class="hd">'+esc(it.l)+' · CD'+x.cd+' track '+String(it.t).padStart(2,'0')+'</div><audio controls preload="none" src="audio-han/'+it.f+'.mp3"></audio>'+trkBody(n,it.t,pron)+'</div>').join('');
+  });
   return h+'<div class="na" id="audna" hidden>Chưa có file audio trên thiết bị này. File nằm ở thư mục qa/audio-han/ (không đưa lên GitHub vì là tài liệu có bản quyền).</div></div>';
 }
+const clean=w=>w.replace(/[.,?!~…:;'"()]/g,'');
+function buildCloze(tb){
+  const tx=(LK[tb.dataset.n]||{})[tb.dataset.t];if(!tx)return;
+  const box=tb.querySelector('.cl');tb.querySelector('.tx').hidden=true;
+  const tg=tb.querySelector('[data-tg]');if(tg)tg.textContent='Xem lời thoại';
+  box.innerHTML=tx.split('\n').map(l=>{
+    const p=lineSplit(l);let k=0;
+    const body=p[1].split(' ').map(w=>{
+      const c=clean(w);k++;
+      if(k%3===2&&c.length>=2&&/[가-힣]/.test(c)){const rest=w.replace(c,'');return '<input data-a="'+esc(c)+'" size="'+Math.max(3,c.length+1)+'" autocomplete="off">'+esc(rest)}
+      return esc(w)}).join(' ');
+    return '<div class="ln"><span class="pf">'+esc(p[0])+'</span>'+body+'</div>';
+  }).join('')+'<div class="tools"><button class="btn" data-ck>Kiểm tra</button><button class="btn" data-cx>Đóng</button></div>';
+  box.hidden=false;
+}
+document.addEventListener('click',e=>{
+  const tg=e.target.closest('[data-tg]');
+  if(tg){const tb=tg.closest('.tb'),tx=tb.querySelector('.tx');tb.querySelector('.cl').hidden=true;tx.hidden=!tx.hidden;tg.textContent=tx.hidden?'Xem lời thoại':'Ẩn lời thoại';return}
+  const cl=e.target.closest('[data-cl]');if(cl){buildCloze(cl.closest('.tb'));return}
+  const cx=e.target.closest('[data-cx]');if(cx){cx.closest('.cl').hidden=true;return}
+  const ck=e.target.closest('[data-ck]');
+  if(ck){const box=ck.closest('.cl');let ok=0,tot=0;
+    box.querySelectorAll('input').forEach(i=>{tot++;const good=clean(i.value.trim())===i.dataset.a;i.className=good?'good':'bad';if(good)ok++;
+      let a=i.nextElementSibling;if(a&&a.className==='ans')a.remove();
+      if(!good){const s=document.createElement('span');s.className='ans';s.textContent='→ '+i.dataset.a;i.after(s)}});
+    toast('Đúng '+ok+'/'+tot+' chỗ');}
+});
 /* Bài học */
 function lessonHTML(l){
   const g=l.goal;
