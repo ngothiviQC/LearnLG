@@ -10,14 +10,15 @@ Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc n�
 
 ## Tổng quan lộ trình
 
+Phần bảng chữ cái Hangul nằm ở chặng 1, xem `chang-1-hangul.md`. Các bài dưới đây bắt đầu sau khi bạn đã đọc được Hangul.
+
 | Giai đoạn | Bài | Nội dung |
 |---|---|---|
-| 0. Bảng chữ cái | — | Đã chuyển sang `chang-1-hangul.md` (10 buổi) |
 | 1. Sống sót | 1–2 | Chào hỏi, cảm ơn, số đếm cơ bản |
 | 2. Câu đầu tiên | 3–12 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng |
 | 3. Hành động hằng ngày | 13–22 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm |
 | 4. Mở rộng | 23–32 | Day 21–30: lượng từ, giờ, muốn, nhờ vả, mục đích, tính từ |
-| 5–10 | 33–52 | Day 31–100: xem bảng lộ trình ở cuối |
+| 5. Ngữ pháp mở rộng | 33–52 | Day 31–100: xem bảng lộ trình ở cuối |
 
 Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mới → Cấu trúc → Ví dụ và hội thoại → Luyện tập**.
 
