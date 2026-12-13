@@ -57,6 +57,10 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;background:var(--card
 table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.t th{background:#f0ece4;font-size:12px}
 table.t tr:last-child td{border-bottom:0}
+.spk{margin-left:8px;vertical-align:middle;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--brand);display:inline-grid;place-items:center;padding:0;cursor:pointer}
+.spk:active{transform:scale(.92)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3b2114;color:#fff1d5;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .kr{font-size:19px;font-weight:600;white-space:nowrap}
 .status{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .status .box{flex:1 1 220px;margin:0;font-size:14px}
@@ -157,7 +161,7 @@ const SESS=[
  tables:[{h:'6 nguyên âm',head:['Chữ','Đọc','Ghi chú'],rows:[['ㅏ','a','gần "a" tiếng Việt'],['ㅓ','ơ (mở)','miệng mở rộng hơn "ơ", hơi giống "o" trong "ho"'],['ㅗ','ô','môi tròn'],['ㅜ','u','môi tròn, nhỏ'],['ㅡ','ư','môi dẹt, không tròn'],['ㅣ','i','']]},
   {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['아이','đứa trẻ','a-i'],['오이','dưa leo','ô-i'],['우유','sữa','u-yu'],['이','răng / số 2 / này','i'],['오','số 5','ô'],['아야','ái chà (kêu đau)','a-ya']]}],
  ex:['Đọc to và viết từng chữ 5 lần: 아, 어, 오, 우, 으, 이.','Che phiên âm và đọc: 이, 우, 으, 어, 오, 아.','Phân biệt cặp ㅗ / ㅓ: đọc 오 và 어 liên tiếp 5 lần, chú ý hình môi.'],
- note:'Bài đọc, không có đáp án. Tự kiểm tra bằng audio (chưa có).'},
+ note:'Bài đọc, không có đáp án. Tự kiểm tra bằng nút loa trong bảng.'},
 {n:2,title:'9 phụ âm cơ bản và ghép âm tiết',goal:'Đọc được âm tiết "phụ âm + nguyên âm".',
  tables:[{h:'9 phụ âm',head:['Chữ','Đọc','Ghi chú'],rows:[['ㄱ','g / k','đầu từ đọc nhẹ như "g"'],['ㄴ','n',''],['ㄷ','đ / t','đầu từ đọc nhẹ như "đ"'],['ㄹ','r / l','giữa hai nguyên âm như "r" nhẹ, cuối âm đọc "l"'],['ㅁ','m',''],['ㅂ','b / p','đầu từ đọc nhẹ như "b"'],['ㅅ','x / s','trước ㅣ gần "xi"'],['ㅇ','(câm)','đứng đầu khối thì không đọc'],['ㅈ','ch (nhẹ)','gần "ch" nhưng không bật hơi']]},
   {h:'Luyện đọc',head:['Từ','Nghĩa','Gần đúng'],rows:[['나','tôi (thân mật)','na'],['나무','cây','na-mu'],['가수','ca sĩ','ka-su'],['모자','mũ','mô-cha'],['구두','giày da','ku-đu'],['다리','chân / cầu','ta-ri'],['바다','biển','pa-ta'],['고기','thịt','kô-gi'],['지도','bản đồ','chi-đô'],['라디오','radio','ra-đi-ô'],['바나나','chuối','pa-na-na']]}],
@@ -221,9 +225,24 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 const doneCount=()=>SESS.filter(s=>done[s.n]).length;
 const isKr=s=>/[㄰-㆏가-힯]/.test(s)&&s.length<=14;
 
+const VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',INI='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function say(t){
+  t=t.replace(/\s*[\/(].*$/,'').trim();
+  if(t.length===1){const v=VOW.indexOf(t),c=INI.indexOf(t);
+    if(v>=0)t=String.fromCharCode(0xAC00+(11*21+v)*28);else if(c>=0)t=String.fromCharCode(0xAC00+(c*21)*28);}
+  if(!('speechSynthesis' in window)){toast('Trình duyệt chưa hỗ trợ đọc');return}
+  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;
+  const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;
+  else if(speechSynthesis.getVoices().length)toast('Thiết bị chưa có giọng tiếng Hàn');
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function toast(m){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.className='show';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',2200)}
+const spk=c=>'<button class="spk" type="button" aria-label="Nghe phát âm" data-say="'+esc(c)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
+document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b){e.stopPropagation();say(b.dataset.say)}});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
 function table(head,rows,krCols){
   return '<table class="t"><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
-   rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+((krCols||[0]).includes(i)&&isKr(c)?' class="kr"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+   rows.map(r=>'<tr>'+r.map((c,i)=>((krCols||[0]).includes(i)&&isKr(c)?'<td class="kr">'+esc(c)+spk(c)+'</td>':'<td>'+esc(c)+'</td>')).join('')+'</tr>').join('')+'</tbody></table>';
 }
 
 /* ===== danh sách chặng ===== */
