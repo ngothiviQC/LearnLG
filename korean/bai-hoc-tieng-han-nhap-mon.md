@@ -10,14 +10,14 @@ Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc n�
 
 ## Tổng quan lộ trình
 
-| Giai đoạn | Bài | Nội dung | Thời lượng gợi ý |
-|---|---|---|---|
-| 0. Bảng chữ cái | 1–8 | Hangul, phát âm, patchim, nối âm | 2 tuần |
-| 1. Sống sót | 9–10 | Chào hỏi, cảm ơn, số đếm cơ bản | 1 tuần |
-| 2. Câu đầu tiên | 11–20 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng | 2–3 tuần |
-| 3. Hành động hằng ngày | 21–30 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm | 3 tuần |
-| 4. Mở rộng | 31–40 | Day 21–30: lượng từ, giờ, muốn, nhờ vả, mục đích, tính từ | 3 tuần |
-| 5–10 | 41–100 | Day 31–100: xem bảng lộ trình ở cuối | 14–18 tuần |
+| Giai đoạn | Bài | Nội dung |
+|---|---|---|
+| 0. Bảng chữ cái | 1–8 | Hangul, phát âm, patchim, nối âm |
+| 1. Sống sót | 9–10 | Chào hỏi, cảm ơn, số đếm cơ bản |
+| 2. Câu đầu tiên | 11–20 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng |
+| 3. Hành động hằng ngày | 21–30 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm |
+| 4. Mở rộng | 31–40 | Day 21–30: lượng từ, giờ, muốn, nhờ vả, mục đích, tính từ |
+| 5–10 | 41–100 | Day 31–100: xem bảng lộ trình ở cuối |
 
 Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mới → Cấu trúc → Ví dụ và hội thoại → Luyện tập**.
 
@@ -369,7 +369,7 @@ Mỗi bài từ 21 trở đi dùng chung khuôn: **Mục tiêu → Từ mới (8
 
 ## Gợi ý cách học
 
-1. **Mỗi ngày một bài** (20–30 phút), cuối tuần ôn lại.
+1. **Mỗi lần học một bài** (20–30 phút), học xong một nhóm thì ôn lại cả nhóm.
 2. **Đọc to** mọi ví dụ. Bạn cần nghe được giọng của chính mình.
 3. **Viết tay** từ mới. Hangul dễ nhớ hơn khi viết.
 4. **Giữ một cuốn sổ lỗi sai**: ghi lại lỗi hay gặp như quên patchim hoặc nhầm 이/가.
