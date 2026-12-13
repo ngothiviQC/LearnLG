@@ -58,7 +58,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;background:var(--card
 table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.t th{background:#f0ece4;font-size:12px}
 table.t tr:last-child td{border-bottom:0}
-.spk{margin-left:8px;vertical-align:middle;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--brand);display:inline-grid;place-items:center;padding:0;cursor:pointer}
+.spk{flex:0 0 28px;margin:0 8px 0 0;vertical-align:middle;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--brand);display:inline-grid;place-items:center;padding:0;cursor:pointer}
 .spk:active{transform:scale(.92)}
 .vbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:13px}
 .vbar label{display:flex;align-items:center;gap:6px;color:var(--mute)}
@@ -195,7 +195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b){e.s
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 function table(head,rows,krCols,viCol){
   return '<table class="t"><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
-   rows.map(r=>'<tr>'+r.map((c,i)=>((krCols||[0]).includes(i)&&isKr(c)?'<td class="kr">'+esc(c)+spk(c)+'</td>':'<td'+(i===viCol?' class="vi"':'')+'>'+esc(c)+'</td>')).join('')+'</tr>').join('')+'</tbody></table>';
+   rows.map(r=>'<tr>'+r.map((c,i)=>((krCols||[0]).includes(i)&&isKr(c)?'<td class="kr">'+spk(c)+esc(c)+'</td>':'<td'+(i===viCol?' class="vi"':'')+'>'+esc(c)+'</td>')).join('')+'</tr>').join('')+'</tbody></table>';
 }
 /* ===== bản đồ ===== */
 const GRP=[['#fbe3d2','#b5441d'],['#cfeeee','#1f7a7a'],['#dcdcf5','#5a5aa8']];
@@ -246,7 +246,7 @@ function sessHTML(x){
 /* Audio nằm ở repo riêng LearnLG_audio (thư mục han/) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';
 const NG=window.NGHE||{};
 const lineSplit=s=>{const m=s.match(/^((?:\(\d+\)\s*)?(?:[^\s:：]{1,8}:\s*)?)(.*)$/);return [m[1],m[2]]};
-const lnHTML=l=>{const p=lineSplit(l);return '<div class="ln"><span class="pf">'+esc(p[0])+'</span>'+esc(p[1])+(p[1]?spk(p[1]):'')+'</div>'};
+const lnHTML=l=>{const p=lineSplit(l);return '<div class="ln">'+(p[1]?spk(p[1]):'')+'<span class="pf">'+esc(p[0])+'</span>'+esc(p[1])+'</div>'};
 /* xáo thứ tự đáp án theo bài và câu hỏi, để đáp án đúng không luôn nằm cùng một vị trí */
 const shufIdx=(k,seed)=>{const a=[...Array(k).keys()];let r=seed*9301+49297;for(let i=k-1;i>0;i--){r=(r*9301+49297)%233280;const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function dlgBlock(n,k){
@@ -324,7 +324,7 @@ function lessonHTML(l){
   h+='<h2>Từ mới ('+l.vocab.length+' từ)</h2><div class="tools"><button class="btn" data-hide>Ẩn nghĩa để tự kiểm tra</button><button class="btn" data-quiz="'+l.n+'">Làm quiz từ vựng</button></div>'+
      '<div id="vtab">'+table(['Tiếng Hàn','Nghĩa'],l.vocab,[0],1)+'</div>';
   h+='<h2>Ngữ pháp</h2>'+l.gram.map(x=>'<div class="gc"><h3>'+esc(x.t)+'</h3><div class="m">'+esc(x.m)+'</div><p>'+esc(x.d)+'</p>'+
-    x.ex.map(e=>'<div class="ex"><div class="k">'+esc(e[0])+'<span class="v vi">'+esc(e[1])+'</span></div>'+(isKr(e[0])?spk(e[0]):'')+'</div>').join('')+'</div>').join('');
+    x.ex.map(e=>'<div class="ex">'+(isKr(e[0])?spk(e[0]):'')+'<div class="k">'+esc(e[0])+'<span class="v vi">'+esc(e[1])+'</span></div></div>').join('')+'</div>').join('');
   h+='<button class="donebtn'+(bdone[l.n]?' on':'')+'" data-done="b'+l.n+'">'+(bdone[l.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
@@ -342,7 +342,7 @@ function startQuiz(n){
     if(i>=qs.length){box.innerHTML='<div class="res"><b>'+score+' / '+qs.length+'</b><br>'+(score>=qs.length*0.8?'Rất tốt!':'Hãy ôn thêm bảng từ mới rồi làm lại.')+'</div><button class="donebtn" id="qagain">Làm lại</button><button class="back" style="background:#b5441d;margin-top:10px;width:100%" id="qexit">Về bài học</button>';
       $('#qagain').onclick=()=>startQuiz(n);$('#qexit').onclick=closeSheet;return}
     const q=qs[i];
-    box.innerHTML='<div class="qn">Câu '+(i+1)+' / '+qs.length+'</div><div class="qq kr" style="white-space:normal">'+esc(q.w[0])+spk(q.w[0])+'</div>'+
+    box.innerHTML='<div class="qn">Câu '+(i+1)+' / '+qs.length+'</div><div class="qq kr" style="white-space:normal">'+spk(q.w[0])+esc(q.w[0])+'</div>'+
       q.opts.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o[1])+'</button>').join('');
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const ok=q.opts[+b.dataset.k][1]===q.w[1];if(ok)score++;
