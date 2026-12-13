@@ -410,43 +410,49 @@ function lessonHTML(l){
    '<li><b>Kỹ năng:</b> '+esc(g.skill)+'</li><li><b>Từ vựng:</b> '+esc(g.vocab)+'</li><li><b>Ngữ pháp:</b> '+esc(g.gram)+'</li><li><b>Văn hoá:</b> '+esc(g.culture)+'</li></ul></div>';
   h+='<div class="sub">Giáo trình: Bài '+l.n+', bắt đầu từ trang '+l.p+'.</div>';
   (l.extra||[]).forEach(t=>{h+='<h2>'+esc(t.h)+'</h2>'+table(t.head,t.rows,[0],1)});
-  h+=audioHTML(l.n);
-  h+='<h2>Từ mới ('+l.vocab.length+' từ)</h2><div class="tools"><button class="btn" data-hide>Ẩn nghĩa để tự kiểm tra</button><button class="btn" data-quiz="'+l.n+'">Làm quiz từ vựng</button></div>'+
+  h+='<h2>Từ mới ('+l.vocab.length+' từ)</h2><div class="tools"><button class="btn" data-hide>Ẩn nghĩa để tự kiểm tra</button></div>'+
      '<div id="vtab">'+table(['Tiếng Hàn','Nghĩa'],l.vocab,[0],1)+'</div>';
   h+='<h2>Ngữ pháp</h2>'+l.gram.map(x=>'<div class="gc"><h3>'+esc(x.t)+'</h3><div class="m">'+esc(x.m)+'</div><p>'+esc(x.d)+'</p>'+
     x.ex.map(e=>'<div class="ex">'+(isKr(e[0])?spk(e[0]):'')+'<div class="k">'+esc(e[0])+'<span class="v vi">'+esc(e[1])+'</span></div></div>').join('')+'</div>').join('');
+  const ns=l.gram.reduce((a,x)=>a+x.ex.filter(e=>isKr(e[0])).length,0);
+  h+='<h2>Bài tập</h2><div class="box"><div class="guide">Tự luyện, không tính điểm. Làm xong có thể làm lại để ôn.</div><div class="tools"><button class="btn" data-quiz="'+l.n+'">Từ vựng: Hàn → Việt</button><button class="btn" data-quiz="'+l.n+'" data-m="v2k">Từ vựng: Việt → Hàn</button>'+(ns>=4?'<button class="btn" data-quiz="'+l.n+'" data-m="sen">Chọn nghĩa của câu</button>':'')+'</div></div>';
+  h+=audioHTML(l.n);
   h+='<button class="donebtn'+(bdone[bk(l.n)]?' on':'')+'" data-done="b'+l.n+'">'+(bdone[bk(l.n)]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
 /* Quiz */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function startQuiz(n){
-  const l=byN(n),pool=l.vocab.length>=4?l.vocab:curLessons().flatMap(x=>x.vocab);
-  const qs=shuffle(l.vocab).slice(0,10).map(w=>{
-    const wrong=shuffle(pool.filter(x=>x[1]!==w[1])).slice(0,3);
+function startQuiz(n,mode){
+  mode=mode||'k2v';
+  const l=byN(n);let items,pool;
+  if(mode==='sen'){items=l.gram.flatMap(x=>x.ex.filter(e=>isKr(e[0])));pool=items.length>=4?items:curLessons().flatMap(x=>x.gram.flatMap(g=>g.ex.filter(e=>isKr(e[0]))))}
+  else{items=l.vocab;pool=l.vocab.length>=4?l.vocab:curLessons().flatMap(x=>x.vocab)}
+  const qs=shuffle(items).slice(0,10).map(w=>{
+    const wrong=shuffle(pool.filter(x=>x[1]!==w[1]&&(mode!=='v2k'||x[0]!==w[0]))).slice(0,3);
     return {w,opts:shuffle([w].concat(wrong))};
   });
+  const ai=mode==='v2k'?0:1;
   let i=0,score=0;
   const box=$('#sheetBody');
   function show(){
     if(i>=qs.length){box.innerHTML='<div class="res"><b>'+score+' / '+qs.length+'</b><br>'+(score>=qs.length*0.8?'Rất tốt!':'Hãy ôn thêm bảng từ mới rồi làm lại.')+'</div><button class="donebtn" id="qagain">Làm lại</button><button class="back" style="background:#b5441d;margin-top:10px;width:100%" id="qexit">Về bài học</button>';
-      $('#qagain').onclick=()=>startQuiz(n);$('#qexit').onclick=closeSheet;return}
+      $('#qagain').onclick=()=>startQuiz(n,mode);$('#qexit').onclick=closeSheet;return}
     const q=qs[i];
-    box.innerHTML='<div class="qn">Câu '+(i+1)+' / '+qs.length+'</div><div class="qq kr" style="white-space:normal">'+spk(q.w[0])+esc(q.w[0])+'</div>'+
-      q.opts.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o[1])+'</button>').join('');
+    box.innerHTML='<div class="qn">Câu '+(i+1)+' / '+qs.length+'</div><div class="qq kr" style="white-space:normal">'+(mode==='v2k'?esc(q.w[1]):spk(q.w[0])+esc(q.w[0]))+'</div>'+
+      q.opts.map((o,k)=>'<button class="opt'+(mode==='v2k'?' kr':'')+'" data-k="'+k+'">'+esc(o[ai])+'</button>').join('');
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      const ok=q.opts[+b.dataset.k][1]===q.w[1];if(ok)score++;
-      box.querySelectorAll('.opt').forEach((x,k2)=>{x.disabled=true;if(q.opts[k2][1]===q.w[1])x.classList.add('good');});
+      const ok=q.opts[+b.dataset.k][ai]===q.w[ai];if(ok)score++;
+      box.querySelectorAll('.opt').forEach((x,k2)=>{x.disabled=true;if(q.opts[k2][ai]===q.w[ai])x.classList.add('good');});
       if(!ok)b.classList.add('bad');
       setTimeout(()=>{i++;show()},ok?600:1400);
     });
   }
-  openSheet('Quiz · Bài '+n,'<div></div>',GRP[grpOf(n)][1]);
+  openSheet((mode==='sen'?'Bài tập câu':'Quiz')+' · Bài '+n,'<div></div>',GRP[grpOf(n)][1]);
   show();
 }
 function bindSheet(){
   document.querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>{const x=SESS[b.dataset.sess-1];openSheet('Buổi '+x.n+'. '+x.title,sessHTML(x),GRP[0][1])});
-  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>startQuiz(+b.dataset.quiz));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>startQuiz(+b.dataset.quiz,b.dataset.m));
   document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const on=$('#vtab').classList.toggle('hidevi');b.classList.toggle('on',on);b.textContent=on?'Hiện nghĩa':'Ẩn nghĩa để tự kiểm tra'});
   document.querySelectorAll('.hidevi .vi,#vtab .vi').forEach(c=>c.onclick=()=>c.classList.toggle('show'));
   document.querySelectorAll('[data-done]').forEach(d=>d.onclick=()=>{
