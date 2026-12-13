@@ -228,6 +228,7 @@ function sessHTML(x){
   h+='<button class="donebtn'+(done[x.n]?' on':'')+'" data-done="h'+x.n+'">'+(done[x.n]?'✓ Đã học xong (chạm để bỏ)':'Đánh dấu đã học xong')+'</button>';
   return h;
 }
+/* Audio nằm ở repo riêng LearnLG_audio (thư mục han/) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';
 const LK=window.LISTEN||{};
 const GUIDE=['Nghe từng câu ngắn rồi nhắc lại. Sau đó mở lời thoại để đối chiếu.',
  'Nghe 2 lần mà chưa nhìn chữ, tự ghi ý chính. Rồi mới mở lời thoại để kiểm tra.',
@@ -247,9 +248,9 @@ function audioHTML(n){
     const pron=i===3;
     h+='<h3>'+esc(x.h)+'</h3><div class="guide">'+esc(GUIDE[i])+'</div>';
     if(pron&&window.PRON_RULE&&PRON_RULE[n])h+='<div class="rulebox"><b>Quy tắc.</b> '+esc(PRON_RULE[n])+'</div>';
-    h+=x.items.map(it=>'<div class="trk"><div class="hd">'+esc(it.l)+' · CD'+x.cd+' track '+String(it.t).padStart(2,'0')+'</div><audio controls preload="none" src="audio-han/'+it.f+'.mp3"></audio>'+trkBody(n,it.t,pron)+'</div>').join('');
+    h+=x.items.map(it=>'<div class="trk"><div class="hd">'+esc(it.l)+' · CD'+x.cd+' track '+String(it.t).padStart(2,'0')+'</div><audio controls preload="none" src="'+AUDIO_BASE+'han/'+it.f+'.mp3"></audio>'+trkBody(n,it.t,pron)+'</div>').join('');
   });
-  return h+'<div class="na" id="audna" hidden>Chưa có file audio trên thiết bị này. File nằm ở thư mục qa/audio-han/ (không đưa lên GitHub vì là tài liệu có bản quyền).</div></div>';
+  return h+'<div class="na" id="audna" hidden>Chưa tải được audio. Cần có mạng để tải từ repo LearnLG_audio (thư mục han/).</div></div>';
 }
 const clean=w=>w.replace(/[.,?!~…:;'"()]/g,'');
 function buildCloze(tb){
