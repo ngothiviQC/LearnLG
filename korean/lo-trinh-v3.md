@@ -84,7 +84,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 
 **Mục tiêu:** nắm "8 hậu tố ngữ pháp cơ bản" như trong hình và dùng với vốn từ đã học.
 
-Hình ghi "8 hậu tố" nhưng không nêu cụ thể là những cái nào. Mình đề xuất 8 hậu tố sau, bạn có thể thay đổi:
+Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố sau đã được **chốt**:
 
 | # | Hậu tố | Nghĩa |
 |---|---|---|
@@ -163,8 +163,12 @@ Bốn bước trong hình, sắp theo thời gian:
 
 Cuốn *100 Days Grammar* còn nhiều mẫu ngữ pháp mà hình roadmap không có (như ~(으)면, ~때문에, ~(으)ㄹ 수 있어요, câu bị động). Các mẫu này nên là **giai đoạn mở rộng sau tuần 20**, không đưa vào lộ trình cho người mới. Bản nháp của chúng nằm trong `bai-hoc-41-60.md`.
 
-## Câu hỏi cần bạn quyết
+## Các quyết định đã chốt
 
-1. Bạn muốn giữ **8 hậu tố** như mình đề xuất, hay có danh sách riêng?
-2. Thời lượng **20 tuần** có phù hợp, hay bạn có nhịp khác (ví dụ 12 tuần, 30 phút mỗi ngày)?
-3. Phần mẫu ngữ pháp mở rộng sau tuần 20 có cần làm không?
+1. **8 hậu tố** giữ đúng như bảng ở chặng 5.
+2. **Thời lượng 20 tuần**, theo lịch ở đầu tài liệu.
+3. **Chưa quyết:** phần mẫu ngữ pháp mở rộng sau tuần 20. Tạm gác, chưa làm.
+
+## Bước tiếp theo (khi sẵn sàng)
+
+Tìm nguồn cho các mục "còn thiếu" ở bảng tổng hợp, theo thứ tự: audio, bộ từ vựng 500–1.000 từ, bộ 100 câu thông dụng, bộ 100 động từ. Sau đó mới bắt tay vào làm bài, bắt đầu từ chặng 1.
