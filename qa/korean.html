@@ -158,22 +158,32 @@ const VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',INI=
 const pickVoice=vs=>vs.find(x=>/yuna|유나/i.test(x.name))||vs.find(x=>/^ko/i.test(x.lang));
 const koVoices=()=>('speechSynthesis' in window?speechSynthesis.getVoices():[]).filter(x=>/^ko/i.test(x.lang));
 function voiceBar(){
-  const y=pickVoice(koVoices()),r=lsGet('lt-han-rate')||'.8';
-  const nm=y?(/yuna|유나/i.test(y.name)?'Yuna':y.name+' (chưa có Yuna)'):'chưa có giọng tiếng Hàn trên thiết bị';
-  return '<div class="vbar"><span>Giọng đọc: <b>'+esc(nm)+'</b></span><label>Tốc độ <select id="vRate">'+
+  const r=lsGet('lt-han-rate')||'.8';
+  return '<div class="vbar"><span>Giọng đọc: <b>giọng máy SunHi</b> (dự phòng: giọng của thiết bị)</span><label>Tốc độ <select id="vRate">'+
    [['.6','Chậm'],['.8','Vừa'],['1','Bình thường']].map(a=>'<option value="'+a[0]+'"'+(a[0]===r?' selected':'')+'>'+esc(a[1])+'</option>').join('')+'</select></label></div>';
 }
 document.addEventListener('change',e=>{if(e.target.id==='vRate'){lsSet('lt-han-rate',e.target.value);say('안녕하세요')}});
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{const b=document.querySelector('.vbar');if(b)b.outerHTML=voiceBar()};
-function say(t){
-  t=t.replace(/\s*[\/(].*$/,'').trim();
-  if(t.length===1){const v=VOW.indexOf(t),c=INI.indexOf(t);
-    if(v>=0)t=String.fromCharCode(0xAC00+(11*21+v)*28);else if(c>=0)t=String.fromCharCode(0xAC00+(c*21)*28);}
+function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+let ttsAudio=null;
+function sayDevice(t){
   if(!('speechSynthesis' in window)){toast('Trình duyệt chưa hỗ trợ đọc');return}
   const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=parseFloat(lsGet('lt-han-rate')||'.8');
   const vs=speechSynthesis.getVoices(),v=pickVoice(vs);
   if(v)u.voice=v;else if(vs.length)toast('Thiết bị chưa có giọng tiếng Hàn');
   speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function say(t){
+  t=t.replace(/\s*[\/(].*$/,'').trim();
+  if(t.length===1){const v=VOW.indexOf(t),c=INI.indexOf(t);
+    if(v>=0)t=String.fromCharCode(0xAC00+(11*21+v)*28);else if(c>=0)t=String.fromCharCode(0xAC00+(c*21)*28);}
+  /* Ưu tiên file giọng máy SunHi (repo LearnLG_audio/tts), thiếu file hoặc mất mạng thì dùng giọng của thiết bị */
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(ttsAudio){ttsAudio.pause();ttsAudio=null}
+  const a=new Audio(AUDIO_BASE+'tts/'+cyrb53(t)+'.mp3');ttsAudio=a;
+  a.playbackRate=parseFloat(lsGet('lt-han-rate')||'.8');
+  let fell=false;const fb=()=>{if(fell)return;fell=true;sayDevice(t)};
+  a.onerror=fb;a.play().catch(fb);
 }
 function toast(m){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.className='show';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',2200)}
 const spk=c=>'<button class="spk" type="button" aria-label="Nghe phát âm" data-say="'+esc(c)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
