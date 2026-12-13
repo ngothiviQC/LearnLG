@@ -226,17 +226,7 @@ svg.map{display:block;width:100%;height:auto}
 <div class="toast" id="toast" role="status"></div>
 <script src="tuvung-data.js"></script>
 <script src="tuvung-parts.js"></script>
-<script src="tuvung-parts-a.js"></script>
-<script src="tuvung-parts-b.js"></script>
-<script src="tuvung-parts-c.js"></script>
-<script src="tuvung-parts-d.js"></script>
-<script src="tuvung-parts-e.js"></script>
-<script src="tuvung-parts-f.js"></script>
-<script src="tuvung-parts-g.js"></script>
-<script src="tuvung-ex2.js"></script>
-<script src="tuvung-uk.js"></script>
 <script>
-UNITS.forEach(u => u.branches.forEach(b => b.words.forEach(w => { const e = (typeof EX2 !== 'undefined' && EX2[u.id] || {})[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })));
 const KEY = 'qa.vocab.mindmap.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
@@ -538,5 +528,20 @@ try { const k = localStorage.getItem(KIND_KEY); if (k === 'all' || KINDS.indexOf
 if (ui.kind !== 'all' && U().kind !== ui.kind) ui.unit = Math.max(0, UNITS.findIndex(u => u.kind === ui.kind));
 try { const n = +new URLSearchParams(location.search).get('unit'); const i = UNITS.findIndex(u => u.no === n); if (i >= 0) { ui.unit = i; if (ui.kind !== 'all' && UNITS[i].kind !== ui.kind) ui.kind = 'all'; } } catch (e) { }
 render(); drawVoice();
+/* Dữ liệu phụ nạp sau lần vẽ đầu (không chặn hiển thị): phân tích thành phần từ, câu ví dụ thứ 2, phiên âm Anh.
+   Các nơi dùng đã có sẵn phương án dự phòng khi dữ liệu chưa về (autoParts, chỉ 1 câu ví dụ, chưa hiện UK). */
+(function () {
+  const ld = f => new Promise(r => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = r; document.head.appendChild(s); });
+  const go = () => {
+    // 'parts-*.js' dùng addParts nên phải nạp tuần tự theo thứ tự (a..g); tải song song vẫn chạy đúng thứ tự vì đã xếp hàng
+    const parts = 'abcdefg'.split('').reduce((p, c) => p.then(() => ld('tuvung-parts-' + c + '.js')), Promise.resolve());
+    ld('tuvung-uk.js');
+    ld('tuvung-ex2.js').then(() => {
+      UNITS.forEach(u => u.branches.forEach(b => b.words.forEach(w => { const e = (typeof EX2 !== 'undefined' && EX2[u.id] || {})[w.w]; if (e) { w.ex2 = e[0]; w.ex2Vi = e[1]; } })));
+    });
+    return parts;
+  };
+  (window.requestIdleCallback || (f => setTimeout(f, 50)))(go);
+})();
 </script>
 </body></html>
