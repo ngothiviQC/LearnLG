@@ -65,7 +65,7 @@ table.t tr:last-child td{border-bottom:0}
 .vbar select{font:inherit;font-size:13px;max-width:190px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fffaf2;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3b2114;color:#fff1d5;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.kr{font-size:19px;font-weight:600;white-space:nowrap}
+.kr{font-size:19px;font-weight:600;white-space:nowrap}.krw{display:flex;align-items:center}.krw>span{line-height:1.2}
 .status{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .status .box{flex:1 1 220px;margin:0;font-size:14px}
 .status b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
@@ -223,7 +223,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b){e.s
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 function table(head,rows,krCols,viCol){
   return '<table class="t"><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
-   rows.map(r=>'<tr>'+r.map((c,i)=>((krCols||[0]).includes(i)&&isKr(c)?'<td class="kr">'+spk(c)+esc(c)+'</td>':'<td'+(i===viCol?' class="vi"':'')+'>'+esc(c)+'</td>')).join('')+'</tr>').join('')+'</tbody></table>';
+   rows.map(r=>'<tr>'+r.map((c,i)=>((krCols||[0]).includes(i)&&isKr(c)?'<td class="kr"><span class="krw">'+spk(c)+'<span>'+esc(c)+'</span></span></td>':'<td'+(i===viCol?' class="vi"':'')+'>'+esc(c)+'</td>')).join('')+'</tr>').join('')+'</tbody></table>';
 }
 /* ===== bản đồ ===== */
 const GRP=[['#fbe3d2','#b5441d'],['#cfeeee','#1f7a7a'],['#dcdcf5','#5a5aa8']];
