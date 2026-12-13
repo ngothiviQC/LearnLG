@@ -41,25 +41,25 @@ code.cblock{display:block;width:fit-content;max-width:100%;box-sizing:border-box
 /* Cùng bố cục với trang Luyện Selenium + TestNG: danh sách bài bên trái, đề bài ở giữa, khu làm bài bên phải.
    Thêm: Locator Lab mobile (page source UiAutomator2 + màn hình điện thoại mô phỏng), chấm code TypeScript / JavaScript. */
 :root{
-  --bg:#f3f7f6; --surface:#ffffff; --sunken:#e7efed; --ink:#14201e; --muted:#566663; --line:#d6e2df;
-  --accent:#00796b; --accent-ink:#ffffff; --accent-soft:#dff2ef;
+  --bg:#f7ecdc; --surface:#ffffff; --sunken:#f1e2cc; --ink:#3b2114; --muted:#7a5a44; --line:#e6d1b3;
+  --accent:#b5441d; --accent-ink:#ffffff; --accent-soft:#fbe3d2;
   --pass:#1d7a46; --pass-soft:#e1f3e7; --fail:#b3261e; --fail-soft:#fbe7e5; --warn:#8a5a00; --warn-soft:#fbf0d6;
-  --code-bg:#f8fbfa; --kw:#7b1fa2; --str:#9a4b00; --num:#1f5fae; --cmt:#7d8a87; --ann:#00796b;
+  --code-bg:#fffaf2; --kw:#7b1fa2; --str:#9a4b00; --num:#1f5fae; --cmt:#a58b72; --ann:#b5441d;
   --f-display:"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
   --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0f1514; --surface:#161e1d; --sunken:#0b100f; --ink:#e4eeec; --muted:#93a6a2; --line:#283432;
-  --accent:#4db6ac; --accent-ink:#06201d; --accent-soft:#16312e;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --code-bg:#121918; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#73827f; --ann:#4db6ac; color-scheme:dark;
+  --code-bg:#23130a; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#a58b72; --ann:#eba15a; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0f1514; --surface:#161e1d; --sunken:#0b100f; --ink:#e4eeec; --muted:#93a6a2; --line:#283432;
-  --accent:#4db6ac; --accent-ink:#06201d; --accent-soft:#16312e;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --code-bg:#121918; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#73827f; --ann:#4db6ac; color-scheme:dark;
+  --code-bg:#23130a; --kw:#ce93d8; --str:#f0b070; --num:#8db8f2; --cmt:#a58b72; --ann:#eba15a; color-scheme:dark;
 }
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;display:flex;flex-direction:column}
@@ -189,7 +189,7 @@ pre.insp .hit{background:rgba(255,193,7,.35);outline:1px solid #f0a500;border-ra
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Màn hình điện thoại mô phỏng (Locator Lab mobile) */
 .phone{width:290px;max-width:100%;margin:0 auto;border:10px solid #1d2422;border-radius:28px;background:#f6f8f7;color:#1b1b1b;overflow:hidden;font-family:var(--f-body)}
-.phone .sb{height:20px;background:#e3e8e6;font-size:10px;color:#566663;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.phone .sb{height:20px;background:#e3e8e6;font-size:10px;color:#7a5a44;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
 .ph-box{display:flex;flex-direction:column;gap:7px;padding:8px}
 .ph-row{display:flex;align-items:center;gap:8px;padding:4px 2px 8px;border-bottom:1px solid #dde3e1}
 .ph-row .ph-title{margin-right:auto}
@@ -200,9 +200,9 @@ pre.insp .hit{background:rgba(255,193,7,.35);outline:1px solid #f0a500;border-ra
 .ph-err{color:#b3261e;font-size:12.5px}
 .ph-badge{background:#b3261e;color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
 .ph-input{border:1px solid #b9c4c1;border-radius:6px;padding:8px;color:#3b4644;font-size:13px;background:#fff}
-.ph-btn{background:#00796b;color:#fff;border-radius:6px;padding:8px;text-align:center;font-weight:600;font-size:12.5px}
-.ph-icon{font-size:11.5px;color:#566663;border:1px dashed #b9c4c1;border-radius:6px;padding:4px 6px;text-align:center}
-.ph-link{font-size:12.5px;color:#00796b;text-decoration:underline}
+.ph-btn{background:#b5441d;color:#fff;border-radius:6px;padding:8px;text-align:center;font-weight:600;font-size:12.5px}
+.ph-icon{font-size:11.5px;color:#7a5a44;border:1px dashed #b9c4c1;border-radius:6px;padding:4px 6px;text-align:center}
+.ph-link{font-size:12.5px;color:#b5441d;text-decoration:underline}
 .sx-hit{outline:3px solid #f0a500!important;outline-offset:1px;background-color:rgba(255,193,7,.28)!important}
 pre.insp .ln.hit{background:rgba(255,193,7,.35);outline:1px solid #f0a500;border-radius:2px}
 pre.doc{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.6;white-space:pre-wrap;font-family:var(--f-body)}

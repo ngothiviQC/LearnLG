@@ -6,9 +6,9 @@
 <title>Lộ trình học tiếng Hàn · 8 chặng</title>
 <style>
 :root{
-  --bg:#f6f3ee;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e4dfd6;
-  --brand:#2f5d62;--brand-soft:#dcebea;--accent:#d9693f;--ok:#2e7d4f;--ok-soft:#dff2e6;--warn:#9a6a14;--warn-soft:#fbefd2;
-  --s1:#2f5d62;--s2:#7a5ea8;--s3:#c2562f;--s4:#3a6ea5;--s5:#a8447a;--s6:#4d8a3f;--s7:#b07a1a;--s8:#4a5568;
+  --bg:#f7ecdc;--card:#fff;--ink:#3b2114;--mute:#7a5a44;--line:#e6d1b3;
+  --brand:#b5441d;--brand-soft:#fbe3d2;--accent:#d18a45;--ok:#2e7d4f;--ok-soft:#dff2e6;--warn:#9a6a14;--warn-soft:#fbefd2;
+  --s1:#b5441d;--s2:#7a5ea8;--s3:#c2562f;--s4:#3a6ea5;--s5:#a8447a;--s6:#4d8a3f;--s7:#b07a1a;--s8:#4a5568;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans",sans-serif}
@@ -24,7 +24,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-u
 .stage:active .txt{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.stage:active .num{transform:scale(.94)}
 .row.r .stage{left:calc(50% + 16px);right:8px}
 .row.l .stage{left:8px;right:calc(50% + 12px)}
-.num{position:absolute;top:0;width:36px;height:36px;border-radius:50%;background:var(--p);color:#1f2430;font-weight:800;font-size:17px;display:grid;place-items:center;border:2px solid var(--d);box-shadow:0 2px 0 var(--d);z-index:2}
+.num{position:absolute;top:0;width:36px;height:36px;border-radius:50%;background:var(--p);color:#3b2114;font-weight:800;font-size:17px;display:grid;place-items:center;border:2px solid var(--d);box-shadow:0 2px 0 var(--d);z-index:2}
 .row:first-child .num:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--d);opacity:0;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){.row:first-child .num:after{animation:none}}
@@ -35,7 +35,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-u
 .txt ul{list-style:none;margin:0;padding:0;font-size:10.5px;line-height:1.3;color:#6b6b78}
 .txt li{display:flex;gap:4px;margin:1px 0;align-items:flex-start}
 .txt li:before{content:"";flex:0 0 7px;height:7px;margin-top:3px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#e0414b 20% 42%,#fff 44% 60%,#e0414b 62%)}
-.go{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:3px 3px 3px 8px;border-radius:99px;background:var(--d);color:#1f2430;font-size:10.5px;font-weight:800}
+.go{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:3px 3px 3px 8px;border-radius:99px;background:var(--d);color:#3b2114;font-size:10.5px;font-weight:800}
 .go i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fff;font-style:normal;font-size:12px;line-height:1;padding-bottom:1px}
 .tag{display:inline-block;margin-top:5px;font-size:10px;padding:1px 8px;border-radius:99px;background:#dff2e6;color:#2e7d4f;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}

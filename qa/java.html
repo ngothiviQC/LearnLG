@@ -40,27 +40,27 @@ code.cblock{display:block;width:fit-content;max-width:100%;box-sizing:border-box
 <style>
 /* Layout: bàn làm việc của QC — hàng đợi ticket bên trái, ticket ở giữa, khung code/terminal bên phải; điện thoại thì xếp chồng. */
 :root{
-  --bg:#f8f4f6; --surface:#ffffff; --sunken:#f1e9ed; --ink:#22161c; --muted:#6b5a63; --line:#e6d9df;
-  --accent:#c2185b; --accent-ink:#ffffff; --accent-soft:#fce4ec;
+  --bg:#f7ecdc; --surface:#ffffff; --sunken:#f1e2cc; --ink:#3b2114; --muted:#7a5a44; --line:#e6d1b3;
+  --accent:#b5441d; --accent-ink:#ffffff; --accent-soft:#fbe3d2;
   --pass:#1d7a46; --pass-soft:#e1f3e7; --fail:#b3261e; --fail-soft:#fbe7e5; --warn:#8a5a00; --warn-soft:#fbf0d6;
-  --t-ui:#1f5fae; --t-ui-soft:#e3edfa; --t-bug:#b3261e; --t-bug-soft:#fbe7e5; --t-dc:#8a5a00; --t-dc-soft:#fbf0d6; --t-td:#6a3fb0; --t-td-soft:#efe7fb;
+  --t-ui:#1f5fae; --t-ui-soft:#e3edfa; --t-bug:#b3261e; --t-bug-soft:#fbe7e5; --t-dc:#8a5a00; --t-dc-soft:#fbf0d6; --t-td:#b5441d; --t-td-soft:#efe7fb;
   --code-bg:#fbf8f9; --kw:#ad1457; --str:#9a4b00; --num:#1f5fae; --cmt:#7c8a84;
   --f-display:"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
   --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#151013; --surface:#1d161a; --sunken:#100c0e; --ink:#efe6ea; --muted:#ab99a2; --line:#352a30;
-  --accent:#f48fb1; --accent-ink:#2a0a17; --accent-soft:#3d1a29;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --t-ui:#8db8f2; --t-ui-soft:#18273b; --t-bug:#ff8a80; --t-bug-soft:#3a1a18; --t-dc:#f0c35a; --t-dc-soft:#352a12; --t-td:#c3a6f5; --t-td-soft:#2a2040;
+  --t-ui:#8db8f2; --t-ui-soft:#18273b; --t-bug:#ff8a80; --t-bug-soft:#3a1a18; --t-dc:#f0c35a; --t-dc-soft:#352a12; --t-td:#eba15a; --t-td-soft:#2a2040;
   --code-bg:#171114; --kw:#f8a5c2; --str:#f0b070; --num:#8db8f2; --cmt:#73827b; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#151013; --surface:#1d161a; --sunken:#100c0e; --ink:#efe6ea; --muted:#ab99a2; --line:#352a30;
-  --accent:#f48fb1; --accent-ink:#2a0a17; --accent-soft:#3d1a29;
+  --bg:#2a170d; --surface:#3b2114; --sunken:#23130a; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --accent:#eba15a; --accent-ink:#2a170d; --accent-soft:#4c2b15;
   --pass:#5fd08e; --pass-soft:#163322; --fail:#ff8a80; --fail-soft:#3a1a18; --warn:#f0c35a; --warn-soft:#352a12;
-  --t-ui:#8db8f2; --t-ui-soft:#18273b; --t-bug:#ff8a80; --t-bug-soft:#3a1a18; --t-dc:#f0c35a; --t-dc-soft:#352a12; --t-td:#c3a6f5; --t-td-soft:#2a2040;
+  --t-ui:#8db8f2; --t-ui-soft:#18273b; --t-bug:#ff8a80; --t-bug-soft:#3a1a18; --t-dc:#f0c35a; --t-dc-soft:#352a12; --t-td:#eba15a; --t-td-soft:#2a2040;
   --code-bg:#171114; --kw:#f8a5c2; --str:#f0b070; --num:#8db8f2; --cmt:#73827b; color-scheme:dark;
 }
 html,body{height:100%}

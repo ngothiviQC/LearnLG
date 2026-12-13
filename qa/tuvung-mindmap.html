@@ -7,21 +7,21 @@
 <style>
 /* Layout: một sơ đồ mindmap toả ra từ gốc từ ở giữa; bấm một từ để mở thẻ chi tiết bên dưới. Bài tập điền câu nằm sau sơ đồ. */
 :root{
-  --paper:#f6f7fa; --sheet:#ffffff; --ink:#18212f; --muted:#5b6475; --line:#dfe2ea;
-  --print:#0f7a6a; --print-soft:#dcf1ec; --graphite:#2b3340;
-  --ok:#17804f; --ok-soft:#e1f3ea; --bad:#b4531a; --bad-soft:#fbeadf; --ai:#6a3fb0; --ai-soft:#eee7fb;
+  --paper:#f7ecdc; --sheet:#ffffff; --ink:#3b2114; --muted:#7a5a44; --line:#e6d1b3;
+  --print:#b5441d; --print-soft:#fbe3d2; --graphite:#3b2114;
+  --ok:#17804f; --ok-soft:#e1f3ea; --bad:#b4531a; --bad-soft:#fbeadf; --ai:#b5441d; --ai-soft:#fbe3d2;
   --f-display:"Space Grotesk",system-ui,sans-serif;
   --f-body:"Be Vietnam Pro",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
-  --print:#5fd0bd; --print-soft:#12302b; --graphite:#d9dee7;
-  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#c3a6f5; --ai-soft:#2a2140; color-scheme:dark}}
+  --paper:#2a170d; --sheet:#3b2114; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --print:#eba15a; --print-soft:#4c2b15; --graphite:#fff1d5;
+  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#eba15a; --ai-soft:#4c2b15; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#12161d; --sheet:#1a1f28; --ink:#e7eaf0; --muted:#9aa3b3; --line:#2c3340;
-  --print:#5fd0bd; --print-soft:#12302b; --graphite:#d9dee7;
-  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#c3a6f5; --ai-soft:#2a2140; color-scheme:dark}
+  --paper:#2a170d; --sheet:#3b2114; --ink:#fff1d5; --muted:#d0b293; --line:#5a3a24;
+  --print:#eba15a; --print-soft:#4c2b15; --graphite:#fff1d5;
+  --ok:#4cc58a; --ok-soft:#163327; --bad:#ec9a62; --bad-soft:#3a2517; --ai:#eba15a; --ai-soft:#4c2b15; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body)}
 .wrap{max-width:980px;margin:0 auto;padding-block:26px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
