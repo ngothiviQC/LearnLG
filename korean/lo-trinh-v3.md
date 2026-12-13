@@ -51,7 +51,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 - **Nhóm câu gợi ý:** chào hỏi, cảm ơn và xin lỗi, gọi món, hỏi giá, hỏi đường, tự giới thiệu, nhờ giúp đỡ.
 - **Dùng cho:** học thuộc cả cụm trước khi hiểu ngữ pháp, giúp nói được sớm.
 
-**Đã có:** khoảng 10 câu ở Bài 9–10 (chào hỏi cơ bản).
+**Đã có:** khoảng 10 câu ở Bài 1–2 (chào hỏi cơ bản).
 **Còn thiếu:** danh sách 100 câu và audio.
 
 ## Chặng 4. Cấu trúc câu S + O + V
@@ -63,7 +63,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 - Luyện đặt câu với từ vựng đã học ở chặng 2.
 - Mở rộng nhẹ: thêm trạng từ chỉ thời gian và nơi chốn vào câu.
 
-**Đã có:** nháp rải rác (Bài 11–20, 21–27).
+**Đã có:** nháp rải rác (Bài 3–12, 13–19).
 **Còn thiếu:** một bài riêng giải thích S+O+V cho người mới và bộ bài tập sắp xếp lại câu.
 
 ## Chặng 5. Đuôi câu thông dụng
@@ -83,7 +83,7 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 | 7 | ~지 마세요 | đừng |
 | 8 | ~(으)ㄹ까요? | rủ rê, hỏi ý |
 
-**Đã có:** nháp cho cả 8 hậu tố (Bài 11, 24–26, 35–37, 43, 48, 49).
+**Đã có:** nháp cho cả 8 hậu tố (Bài 3, 16–18, 27–29, 35, 40, 41).
 **Còn thiếu:** bài tập luyện theo vốn từ đã học, audio.
 
 ## Chặng 6. Chia động từ
@@ -95,7 +95,7 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 - **Bất quy tắc:** ㅡ, 르, ㄷ, ㅂ (và ㅅ, ㅎ ở mức nhận biết).
 - **Luyện chia:** bảng chia theo ngày, trò chơi chia động từ.
 
-**Đã có:** quy tắc chia và bất quy tắc ở Bài 23–28, 38, 48.
+**Đã có:** quy tắc chia và bất quy tắc ở Bài 15–20, 30, 40.
 **Còn thiếu:** danh sách 100 động từ và bài tập luyện chia.
 
 ## Chặng 7. Tiểu từ
@@ -104,10 +104,10 @@ Hình ghi "8 hậu tố" nhưng không nêu cụ thể. Danh sách 8 hậu tố 
 
 | Nhóm | Tiểu từ | Đã có nháp |
 |---|---|---|
-| Chủ ngữ | ~이/가 | Bài 12, 14, 15 |
+| Chủ ngữ | ~이/가 | Bài 4, 6, 7 |
 | Chủ đề | ~은/는 | Chưa có bài riêng |
-| Tân ngữ | ~을/를 | Bài 25 |
-| Vị ngữ (nơi chốn, thời gian, phương tiện, đối tượng) | ~에, ~에서, ~(으)로, ~에게/한테, ~와/과 | Bài 19, 21, 22, 27, 32, 33 |
+| Tân ngữ | ~을/를 | Bài 17 |
+| Vị ngữ (nơi chốn, thời gian, phương tiện, đối tượng) | ~에, ~에서, ~(으)로, ~에게/한테, ~와/과 | Bài 11, 13, 14, 19, 24, 25 |
 
 **Phân biệt 이/가 và 은/는:** cần một bài riêng với ví dụ đối chiếu.
 **Còn thiếu:** bài ~은/는 và bài đối chiếu 이/가 với 은/는.
@@ -147,7 +147,7 @@ Bốn bước trong hình, theo thứ tự:
 
 ## Phần sách không nằm trong 8 chặng
 
-Cuốn *100 Days Grammar* còn nhiều mẫu ngữ pháp mà hình roadmap không có (như ~(으)면, ~때문에, ~(으)ㄹ 수 있어요, câu bị động). Các mẫu này nên là **giai đoạn mở rộng sau khi học xong 8 chặng**, không đưa vào lộ trình cho người mới. Bản nháp của chúng nằm trong `bai-hoc-41-60.md`.
+Cuốn *100 Days Grammar* còn nhiều mẫu ngữ pháp mà hình roadmap không có (như ~(으)면, ~때문에, ~(으)ㄹ 수 있어요, câu bị động). Các mẫu này nên là **giai đoạn mở rộng sau khi học xong 8 chặng**, không đưa vào lộ trình cho người mới. Bản nháp của chúng nằm trong `bai-hoc-33-52.md`.
 
 ## Các quyết định đã chốt
 

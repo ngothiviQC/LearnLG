@@ -1,14 +1,14 @@
-# Tiếng Hàn nhập môn: Bài 21–40
+# Tiếng Hàn nhập môn: Bài 13–32
 
 Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng với Day 11–33 của "100 Days Korean Grammar Challenge". Ví dụ và bài tập do mình soạn lại. Mỗi bài có 5 phần: Mục tiêu, Từ mới, Quy tắc, Ví dụ và hội thoại, Luyện tập và đáp án.
 
-**Điều kiện:** bạn đã đọc chắc Hangul, hiểu khái niệm patchim, và học xong Bài 11–20.
+**Điều kiện:** bạn đã đọc chắc Hangul, hiểu khái niệm patchim, và học xong Bài 3–12.
 
 **Ký hiệu:** `V` là động từ, `A` là tính từ, `N` là danh từ, `thân từ` là từ gốc bỏ đuôi 다.
 
 ---
 
-## Bài 21. Day 11: Đi và đến (~에 가요 / 와요)
+## Bài 13. Day 11: Đi và đến (~에 가요 / 와요)
 
 **Mục tiêu:** nói đi đâu, ai đến đâu.
 
@@ -31,7 +31,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 22. Day 12: ~에 chỉ nơi chốn và thời gian
+## Bài 14. Day 12: ~에 chỉ nơi chốn và thời gian
 
 **Mục tiêu:** dùng 에 cho vị trí ("ở") và thời điểm ("vào").
 
@@ -54,7 +54,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 23. Day 13: Động từ 하다 ở thì hiện tại
+## Bài 15. Day 13: Động từ 하다 ở thì hiện tại
 
 **Mục tiêu:** biến danh từ thành động từ bằng 하다.
 
@@ -76,7 +76,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 24. Day 14: Động từ nhóm ~아요
+## Bài 16. Day 14: Động từ nhóm ~아요
 
 **Mục tiêu:** chia động từ có nguyên âm ㅏ hoặc ㅗ ở âm tiết cuối của thân từ.
 
@@ -101,7 +101,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 25. Day 15: Trợ từ tân ngữ ~을 / ~를
+## Bài 17. Day 15: Trợ từ tân ngữ ~을 / ~를
 
 **Mục tiêu:** đánh dấu tân ngữ, tức người hoặc vật bị tác động.
 
@@ -124,7 +124,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 26. Day 16: Động từ nhóm ~어요
+## Bài 18. Day 16: Động từ nhóm ~어요
 
 **Mục tiêu:** chia động từ không có ㅏ/ㅗ ở âm tiết cuối.
 
@@ -150,7 +150,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 27. Day 17: ~에서 (nơi diễn ra hành động)
+## Bài 19. Day 17: ~에서 (nơi diễn ra hành động)
 
 **Mục tiêu:** phân biệt 에 và 에서.
 
@@ -174,7 +174,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 28. Day 18: Động từ bất quy tắc
+## Bài 20. Day 18: Động từ bất quy tắc
 
 **Mục tiêu:** nhận ra bốn nhóm bất quy tắc phổ biến nhất.
 
@@ -200,7 +200,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 29. Day 19: Số thuần Hàn
+## Bài 21. Day 19: Số thuần Hàn
 
 **Mục tiêu:** đếm 1–99 và biết khi nào dùng hệ số này.
 
@@ -221,7 +221,7 @@ Phần tiếp theo của `bai-hoc-tieng-han-nhap-mon.md`. Các bài này ứng v
 
 ---
 
-## Bài 30. Day 20–21: Lượng từ
+## Bài 22. Day 20–21: Lượng từ
 
 **Mục tiêu:** đếm đồ vật, người, động vật, giờ.
 
@@ -253,7 +253,7 @@ Muốn hỏi số lượng, dùng **몇** + lượng từ (몇 개, 몇 병, 몇
 
 ---
 
-## Bài 31. Day 22: Số Hán-Hàn (nâng cao)
+## Bài 23. Day 22: Số Hán-Hàn (nâng cao)
 
 **Mục tiêu:** đọc ngày tháng, tiền, số lớn.
 
@@ -275,7 +275,7 @@ Muốn hỏi số lượng, dùng **몇** + lượng từ (몇 개, 몇 병, 몇
 
 ---
 
-## Bài 32. Day 23: Cho ai (~에게 / 한테 / 께)
+## Bài 24. Day 23: Cho ai (~에게 / 한테 / 께)
 
 **Mục tiêu:** chỉ người nhận hành động.
 
@@ -298,7 +298,7 @@ Muốn hỏi số lượng, dùng **몇** + lượng từ (몇 개, 몇 병, 몇
 
 ---
 
-## Bài 33. Day 24: Bằng, qua (~(으)로)
+## Bài 25. Day 24: Bằng, qua (~(으)로)
 
 **Mục tiêu:** chỉ phương tiện, dụng cụ, phương thức.
 
@@ -317,7 +317,7 @@ Muốn hỏi số lượng, dùng **몇** + lượng từ (몇 개, 몇 병, 몇
 
 ---
 
-## Bài 34. Day 25: Nói giờ (~시 ~분)
+## Bài 26. Day 25: Nói giờ (~시 ~분)
 
 **Mục tiêu:** hỏi và trả lời giờ.
 
@@ -335,7 +335,7 @@ Buổi sáng là **오전**, buổi chiều là **오후**.
 
 ---
 
-## Bài 35. Day 26: Muốn (~고 싶어요)
+## Bài 27. Day 26: Muốn (~고 싶어요)
 
 **Mục tiêu:** nói điều mình muốn làm.
 
@@ -355,7 +355,7 @@ Với ngôi thứ ba, dùng **~고 싶어 해요**.
 
 ---
 
-## Bài 36. Day 27: Xin hãy (~(으)세요)
+## Bài 28. Day 27: Xin hãy (~(으)세요)
 
 **Mục tiêu:** đề nghị, chỉ dẫn lịch sự.
 
@@ -373,7 +373,7 @@ Bất quy tắc: 듣다 → 들으세요, 돕다 → 도우세요.
 
 ---
 
-## Bài 37. Day 28: Để (~(으)려고)
+## Bài 29. Day 28: Để (~(으)려고)
 
 **Mục tiêu:** nêu mục đích của hành động.
 
@@ -391,7 +391,7 @@ Bất quy tắc: 듣다 → 들으세요, 돕다 → 도우세요.
 
 ---
 
-## Bài 38. Day 29–31: Tính từ
+## Bài 30. Day 29–31: Tính từ
 
 **Mục tiêu:** dùng tính từ bổ nghĩa danh từ và làm vị ngữ.
 
@@ -420,7 +420,7 @@ Bất quy tắc: 듣다 → 들으세요, 돕다 → 도우세요.
 
 ---
 
-## Bài 39. Day 32: Phủ định (안 / 못)
+## Bài 31. Day 32: Phủ định (안 / 못)
 
 **Mục tiêu:** nói "không làm" và "không thể".
 
@@ -442,7 +442,7 @@ Bất quy tắc: 듣다 → 들으세요, 돕다 → 도우세요.
 
 ---
 
-## Bài 40. Day 33: Và, rồi (~고)
+## Bài 32. Day 33: Và, rồi (~고)
 
 **Mục tiêu:** nối hai vế câu.
 

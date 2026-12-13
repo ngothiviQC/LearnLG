@@ -13,11 +13,11 @@ Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc n�
 | Giai đoạn | Bài | Nội dung |
 |---|---|---|
 | 0. Bảng chữ cái | — | Đã chuyển sang `chang-1-hangul.md` (10 buổi) |
-| 1. Sống sót | 9–10 | Chào hỏi, cảm ơn, số đếm cơ bản |
-| 2. Câu đầu tiên | 11–20 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng |
-| 3. Hành động hằng ngày | 21–30 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm |
-| 4. Mở rộng | 31–40 | Day 21–30: lượng từ, giờ, muốn, nhờ vả, mục đích, tính từ |
-| 5–10 | 41–100 | Day 31–100: xem bảng lộ trình ở cuối |
+| 1. Sống sót | 1–2 | Chào hỏi, cảm ơn, số đếm cơ bản |
+| 2. Câu đầu tiên | 3–12 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng |
+| 3. Hành động hằng ngày | 13–22 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm |
+| 4. Mở rộng | 23–32 | Day 21–30: lượng từ, giờ, muốn, nhờ vả, mục đích, tính từ |
+| 5–10 | 33–52 | Day 31–100: xem bảng lộ trình ở cuối |
 
 Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mới → Cấu trúc → Ví dụ và hội thoại → Luyện tập**.
 
@@ -25,7 +25,7 @@ Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mớ
 
 # GIAI ĐOẠN 1: SỐNG SÓT
 
-## Bài 9. Chào hỏi và lịch sự cơ bản
+## Bài 1. Chào hỏi và lịch sự cơ bản
 
 | Tiếng Hàn | Phiên âm | Nghĩa |
 |---|---|---|
@@ -43,7 +43,7 @@ Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mớ
 
 **Mẹo văn hóa:** người Hàn thường cúi đầu nhẹ khi chào. Với bạn bè thân, chỉ cần nói 안녕.
 
-## Bài 10. Số đếm Hán-Hàn (1–10) và đọc số điện thoại
+## Bài 2. Số đếm Hán-Hàn (1–10) và đọc số điện thoại
 
 Tiếng Hàn có hai hệ số. Hệ **Hán-Hàn** dùng cho ngày tháng, tiền, số điện thoại, địa chỉ (xem Day 22 trong sách).
 
@@ -56,13 +56,13 @@ Tiếng Hàn có hai hệ số. Hệ **Hán-Hàn** dùng cho ngày tháng, tiề
 
 **Luyện tập:** đọc số điện thoại 010-1234-5678 theo kiểu Hàn: 공일공 일이삼사 오육칠팔.
 
-Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc bạn đã quen với patchim.
+Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 21–22, lúc bạn đã quen với patchim.
 
 ---
 
 # GIAI ĐOẠN 2: CÂU ĐẦU TIÊN (Day 1–10 của sách)
 
-## Bài 11. Day 1: Là… (~이에요 / ~예요)
+## Bài 3. Day 1: Là… (~이에요 / ~예요)
 
 **Mục tiêu:** tự giới thiệu và nói nghề nghiệp, quốc tịch.
 
@@ -87,7 +87,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 **Luyện tập:** chọn ~이에요 hoặc ~예요: (1) 가수__ (2) 회사원__ (3) 선생님__ (4) 의사__.
 **Đáp án:** (1) 예요 (2) 이에요 (3) 이에요 (4) 예요.
 
-## Bài 12. Day 2: ~이/가 뭐예요? (… là gì?)
+## Bài 4. Day 2: ~이/가 뭐예요? (… là gì?)
 
 **Cấu trúc:** danh từ + **이** (có patchim) / **가** (không patchim) + **뭐예요?**
 
@@ -101,7 +101,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 **Luyện tập:** điền 이 hoặc 가: (1) 주소__ 뭐예요? (2) 취미__ 뭐예요? (3) 직업__ 뭐예요?
 **Đáp án:** (1) 가 (2) 가 (3) 이.
 
-## Bài 13. Day 3 và Day 4: Quốc tịch và nơi xuất thân
+## Bài 5. Day 3 và Day 4: Quốc tịch và nơi xuất thân
 
 **Quốc tịch:** tên nước + **사람** (có dấu cách) hoặc **인** (viết liền).
 - 베트남 사람 = 베트남인 (người Việt Nam)
@@ -116,7 +116,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 - A: 어느 나라 사람이에요? (Bạn là người nước nào?)
 - B: 저는 베트남 사람이에요. 하노이에서 왔어요.
 
-## Bài 14. Day 5: Không phải… (~이/가 아니에요)
+## Bài 6. Day 5: Không phải… (~이/가 아니에요)
 
 - 저는 학생**이** 아니에요. → Tôi không phải học sinh.
 - 저는 의사**가** 아니에요. → Tôi không phải bác sĩ.
@@ -125,7 +125,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 
 **Lỗi hay gặp:** học viên thường dùng 이에요/예요 để phủ định. Đó là sai. Câu phủ định luôn dùng **아니에요**.
 
-## Bài 15. Day 6: Có / Không có (~이/가 있어요 / 없어요)
+## Bài 7. Day 6: Có / Không có (~이/가 있어요 / 없어요)
 
 - 시간이 있어요. → Tôi có thời gian.
 - 돈이 없어요. → Tôi không có tiền.
@@ -133,7 +133,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 
 **Lưu ý:** 있어요 vừa là "có" (sở hữu) vừa là "ở / tồn tại" (vị trí). Ngữ cảnh sẽ cho biết nghĩa.
 
-## Bài 16. Day 7: Cho tôi… (~주세요)
+## Bài 8. Day 7: Cho tôi… (~주세요)
 
 **Cấu trúc:** danh từ + **주세요** (dấu cách giữa hai từ).
 
@@ -146,7 +146,7 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 - B: 아이스 커피 주세요.
 - A: 네, 알겠습니다.
 
-## Bài 17. Day 8: 이게 / 그게 / 저게 뭐예요?
+## Bài 9. Day 8: 이게 / 그게 / 저게 뭐예요?
 
 | Từ | Nghĩa | Khoảng cách |
 |---|---|---|
@@ -156,13 +156,13 @@ Hệ số thuần Hàn (하나, 둘, 셋…) sẽ học ở Bài 29–30, lúc b
 
 - A: 이게 뭐예요? B: 그건 책이에요.
 
-## Bài 18. Day 9: 이것 / 그것 / 저것은 ~이에요/예요
+## Bài 10. Day 9: 이것 / 그것 / 저것은 ~이에요/예요
 
-Dạng đầy đủ của Bài 17, dạng viết tắt khi nói là 이건, 그건, 저건.
+Dạng đầy đủ của Bài 9, dạng viết tắt khi nói là 이건, 그건, 저건.
 - 이것은 사과예요. → Đây là quả táo.
 - 저건 제 가방이에요. → Cái kia là cặp của tôi.
 
-## Bài 19. Day 10: Và / Cùng (~와/과, ~랑/이랑, ~하고)
+## Bài 11. Day 10: Và / Cùng (~와/과, ~랑/이랑, ~하고)
 
 | Có patchim | Không patchim | Dùng ở đâu |
 |---|---|---|
@@ -173,9 +173,9 @@ Dạng đầy đủ của Bài 17, dạng viết tắt khi nói là 이건, 그�
 - 사과와 바나나 주세요. → Cho tôi táo và chuối.
 - 친구랑 같이 가요. → Tôi đi cùng bạn.
 
-## Bài 20. Ôn tập và kiểm tra (Quiz Day 1–10)
+## Bài 12. Ôn tập và kiểm tra (Quiz Day 1–10)
 
-Viết 5 câu về bản thân bằng các cấu trúc Bài 11–19:
+Viết 5 câu về bản thân bằng các cấu trúc Bài 3–11:
 1. Tên, 2. Nghề nghiệp, 3. Quốc tịch, 4. Một thứ mình có, 5. Một thứ mình muốn gọi ở quán.
 
 ---
@@ -184,48 +184,48 @@ Viết 5 câu về bản thân bằng các cấu trúc Bài 11–19:
 
 | Bài | Day | Chủ đề (tiếng Việt) |
 |---|---|---|
-| 21 | 11 | ~에 가요/와요: đi/đến |
-| 22 | 12 | ~에: tại, vào (nơi chốn, thời gian) |
-| 23 | 13 | Động từ 하다 ở hiện tại |
-| 24 | 14 | Động từ ~아요 |
-| 25 | 15 | ~을/를: trợ từ tân ngữ |
-| 26 | 16 | Động từ ~어요 |
-| 27 | 17 | ~에서: tại (nơi diễn ra hành động) |
-| 28 | 18 | Động từ bất quy tắc |
-| 29 | 19 | Số thuần Hàn |
-| 30 | 20–21 | Lượng từ |
-| 31 | 22 | Số Hán-Hàn |
-| 32 | 23 | ~에게/한테/께: cho ai |
-| 33 | 24 | ~(으)로: bằng, qua |
-| 34 | 25 | Nói giờ giấc |
-| 35 | 26 | ~고 싶어요: muốn |
-| 36 | 27 | ~(으)세요: xin hãy |
-| 37 | 28 | ~(으)려고: để (mục đích) |
-| 38 | 29–31 | Tính từ |
-| 39 | 32 | 안/못: không / không thể |
-| 40 | 33 | ~고: và, rồi |
-| 41 | 34 | ~게: trạng từ hóa |
-| 42 | 35 | ~는 동안: trong khi |
-| 43 | 36 | ~지 마세요: đừng |
-| 44 | 37 | ~보다: so sánh hơn |
-| 45 | 38–40 | ~만, ~밖에, ~처럼 |
-| 46 | 41–42 | ~ㄹ 거예요 (tương lai), ~아/어/해져요 (trở nên) |
-| 47 | 43–45 | ~(으)면 (nếu), ~(으)러 가요, ~(이)나 (hoặc) |
-| 48 | 46–47 | Thì quá khứ ~았/었어요 |
-| 49 | 48–50 | ~에서 ~까지, ~(으)ㄹ까요?, ~지만 |
-| 50 | 51–55 | ~기로 했어요, ~고 있어요, ~(는) 중, 후에/전에 |
-| 51 | 56–60 | ~겠어요, ~마다, ~아/어 봐요, ~(으)ㄴ 적이 있어요 |
-| 52 | 61–65 | Nghĩa vụ và khả năng: ~아/어야 돼요, ~면 안 돼요, ~(으)ㄹ래요, ~(으)ㄹ 줄 알아요 |
-| 53 | 66–70 | Lý do và đồng thời: ~때문에, ~지요?, ~(으)면서, ~자마자, ~때 |
-| 54 | 71–75 | ~(으)ㄴ 지, ~고 나서, ~게 되었어요, ~(이)네요, ~수 있어요 |
-| 55 | 76–80 | ~기 위해서, ~는 데 걸려요, ~(으)려면, ~라고 해요, ~아/어 보여요 |
-| 56 | 81–85 | ~는 편이에요, ~는데도, ~(으)ㄹ지도 몰라요, ~수밖에 없어요, ~(으)ㄹ 뻔했어요 |
-| 57 | 86–90 | ~(으)ㄹ 뿐이에요, ~는 척해요, ~는 대신에, 아무나, 아무도 |
-| 58 | 91–95 | ~는 길에, ~덕분에, ~탓에, ~조차, ~(으)려던 참이에요 |
-| 59 | 96–98 | ~(으)ㄹ 뿐만 아니라, ~지 그래요?, ~에 의하면 |
-| 60 | 99–100 | Câu bị động |
+| 13 | 11 | ~에 가요/와요: đi/đến |
+| 14 | 12 | ~에: tại, vào (nơi chốn, thời gian) |
+| 15 | 13 | Động từ 하다 ở hiện tại |
+| 16 | 14 | Động từ ~아요 |
+| 17 | 15 | ~을/를: trợ từ tân ngữ |
+| 18 | 16 | Động từ ~어요 |
+| 19 | 17 | ~에서: tại (nơi diễn ra hành động) |
+| 20 | 18 | Động từ bất quy tắc |
+| 21 | 19 | Số thuần Hàn |
+| 22 | 20–21 | Lượng từ |
+| 23 | 22 | Số Hán-Hàn |
+| 24 | 23 | ~에게/한테/께: cho ai |
+| 25 | 24 | ~(으)로: bằng, qua |
+| 26 | 25 | Nói giờ giấc |
+| 27 | 26 | ~고 싶어요: muốn |
+| 28 | 27 | ~(으)세요: xin hãy |
+| 29 | 28 | ~(으)려고: để (mục đích) |
+| 30 | 29–31 | Tính từ |
+| 31 | 32 | 안/못: không / không thể |
+| 32 | 33 | ~고: và, rồi |
+| 33 | 34 | ~게: trạng từ hóa |
+| 34 | 35 | ~는 동안: trong khi |
+| 35 | 36 | ~지 마세요: đừng |
+| 36 | 37 | ~보다: so sánh hơn |
+| 37 | 38–40 | ~만, ~밖에, ~처럼 |
+| 38 | 41–42 | ~ㄹ 거예요 (tương lai), ~아/어/해져요 (trở nên) |
+| 39 | 43–45 | ~(으)면 (nếu), ~(으)러 가요, ~(이)나 (hoặc) |
+| 40 | 46–47 | Thì quá khứ ~았/었어요 |
+| 41 | 48–50 | ~에서 ~까지, ~(으)ㄹ까요?, ~지만 |
+| 42 | 51–55 | ~기로 했어요, ~고 있어요, ~(는) 중, 후에/전에 |
+| 43 | 56–60 | ~겠어요, ~마다, ~아/어 봐요, ~(으)ㄴ 적이 있어요 |
+| 44 | 61–65 | Nghĩa vụ và khả năng: ~아/어야 돼요, ~면 안 돼요, ~(으)ㄹ래요, ~(으)ㄹ 줄 알아요 |
+| 45 | 66–70 | Lý do và đồng thời: ~때문에, ~지요?, ~(으)면서, ~자마자, ~때 |
+| 46 | 71–75 | ~(으)ㄴ 지, ~고 나서, ~게 되었어요, ~(이)네요, ~수 있어요 |
+| 47 | 76–80 | ~기 위해서, ~는 데 걸려요, ~(으)려면, ~라고 해요, ~아/어 보여요 |
+| 48 | 81–85 | ~는 편이에요, ~는데도, ~(으)ㄹ지도 몰라요, ~수밖에 없어요, ~(으)ㄹ 뻔했어요 |
+| 49 | 86–90 | ~(으)ㄹ 뿐이에요, ~는 척해요, ~는 대신에, 아무나, 아무도 |
+| 50 | 91–95 | ~는 길에, ~덕분에, ~탓에, ~조차, ~(으)려던 참이에요 |
+| 51 | 96–98 | ~(으)ㄹ 뿐만 아니라, ~지 그래요?, ~에 의하면 |
+| 52 | 99–100 | Câu bị động |
 
-Mỗi bài từ 21 trở đi dùng chung khuôn: **Mục tiêu → Từ mới (8–10 từ) → Quy tắc chia → 5 câu ví dụ → Hội thoại ngắn → 10 bài tập (điền chỗ trống, chọn đáp án, dịch Việt–Hàn) → Đáp án.** Sách gốc cũng có quiz sau mỗi 10 ngày và 10 đề viết luận, nên giáo trình giữ nhịp "10 bài học + 1 bài kiểm tra + 1 bài viết".
+Mỗi bài từ 13 trở đi dùng chung khuôn: **Mục tiêu → Từ mới (8–10 từ) → Quy tắc chia → 5 câu ví dụ → Hội thoại ngắn → 10 bài tập (điền chỗ trống, chọn đáp án, dịch Việt–Hàn) → Đáp án.** Sách gốc cũng có quiz sau mỗi 10 ngày và 10 đề viết luận, nên giáo trình giữ nhịp "10 bài học + 1 bài kiểm tra + 1 bài viết".
 
 ## Gợi ý cách học
 

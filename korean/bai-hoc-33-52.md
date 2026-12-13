@@ -1,16 +1,16 @@
-# Tiếng Hàn nhập môn: Bài 41–60
+# Tiếng Hàn nhập môn: Bài 33–52
 
-Phần tiếp theo của `bai-hoc-21-40.md`. Các bài này ứng với Day 34–100 của "100 Days Korean Grammar Challenge". Ví dụ và bài tập do mình soạn lại.
+Phần tiếp theo của `bai-hoc-13-32.md`. Các bài này ứng với Day 34–100 của "100 Days Korean Grammar Challenge". Ví dụ và bài tập do mình soạn lại.
 
-**Điều kiện:** bạn đã học xong Bài 21–40, đặc biệt là cách chia ~아요/어요, tính từ và ~고.
+**Điều kiện:** bạn đã học xong Bài 13–32, đặc biệt là cách chia ~아요/어요, tính từ và ~고.
 
-**Cấu trúc:** từ Bài 45 trở đi, mỗi bài gom 3–5 mẫu ngữ pháp nhỏ có liên quan. Với mỗi mẫu có công thức, ví dụ và một bài tập nhanh. Cuối mỗi bài có bài tập tổng hợp và đáp án.
+**Cấu trúc:** từ Bài 37 trở đi, mỗi bài gom 3–5 mẫu ngữ pháp nhỏ có liên quan. Với mỗi mẫu có công thức, ví dụ và một bài tập nhanh. Cuối mỗi bài có bài tập tổng hợp và đáp án.
 
 **Ký hiệu:** `V` là động từ, `A` là tính từ, `N` là danh từ, `thân từ` là từ gốc bỏ đuôi 다.
 
 ---
 
-## Bài 41. Day 34: Biến tính từ thành trạng từ (~게)
+## Bài 33. Day 34: Biến tính từ thành trạng từ (~게)
 
 **Công thức:** thân tính từ + **게** (không phụ thuộc patchim).
 
@@ -33,7 +33,7 @@ Phần tiếp theo của `bai-hoc-21-40.md`. Các bài này ứng với Day 34�
 
 ---
 
-## Bài 42. Day 35: Trong khi, suốt (~는 동안)
+## Bài 34. Day 35: Trong khi, suốt (~는 동안)
 
 **Công thức**
 - Danh từ + **동안**: 일주일 동안 (suốt một tuần), 방학 동안 (trong kỳ nghỉ).
@@ -51,7 +51,7 @@ Phần tiếp theo của `bai-hoc-21-40.md`. Các bài này ứng với Day 34�
 
 ---
 
-## Bài 43. Day 36: Xin đừng (~지 마세요)
+## Bài 35. Day 36: Xin đừng (~지 마세요)
 
 **Công thức:** thân động từ + **지 마세요**. Không dùng với 이다.
 
@@ -66,7 +66,7 @@ Phần tiếp theo của `bai-hoc-21-40.md`. Các bài này ứng với Day 34�
 
 ---
 
-## Bài 44. Day 37: So sánh hơn (~보다 더 / 덜)
+## Bài 36. Day 37: So sánh hơn (~보다 더 / 덜)
 
 **Công thức:** `A는 B보다 더 + tính từ` (A hơn B). Dùng **덜** để nói "kém hơn".
 Có thể đổi chỗ: `B보다 A가 더 + tính từ`.
@@ -82,7 +82,7 @@ Có thể đổi chỗ: `B보다 A가 더 + tính từ`.
 
 ---
 
-## Bài 45. Day 38–40: ~만, ~밖에, ~처럼
+## Bài 37. Day 38–40: ~만, ~밖에, ~처럼
 
 ### ~만 (chỉ)
 Đứng sau danh từ, dùng với câu khẳng định.
@@ -105,7 +105,7 @@ Luôn đi kèm **động từ phủ định** (안, 없다, 못).
 
 ---
 
-## Bài 46. Day 41–42: Tương lai và sự thay đổi
+## Bài 38. Day 41–42: Tương lai và sự thay đổi
 
 ### ~ㄹ / 을 거예요 (sẽ, dự định)
 - Thân từ không patchim + **ㄹ 거예요**: 가다 → 갈 거예요.
@@ -123,7 +123,7 @@ Luôn đi kèm **động từ phủ định** (안, 없다, 못).
 
 ---
 
-## Bài 47. Day 43–45: Nếu, mục đích, hoặc
+## Bài 39. Day 43–45: Nếu, mục đích, hoặc
 
 ### ~(으)면 (nếu, khi)
 Có patchim + **으면**, không patchim + **면**.
@@ -145,7 +145,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 48. Day 46–47: Thì quá khứ
+## Bài 40. Day 46–47: Thì quá khứ
 
 **Công thức:** lấy dạng ~아요/어요 và đổi **요** thành **ㅆ어요**.
 
@@ -175,7 +175,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 49. Day 48–50: Từ... đến..., rủ rê, nhưng
+## Bài 41. Day 48–50: Từ... đến..., rủ rê, nhưng
 
 ### ~에서 ~까지 / ~부터 ~까지
 - 집에서 학교까지 걸어요. → Tôi đi bộ từ nhà đến trường.
@@ -196,7 +196,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 50. Day 51–55: Quyết định, đang, trước và sau
+## Bài 42. Day 51–55: Quyết định, đang, trước và sau
 
 ### ~기로 했어요 (đã quyết định)
 - 내일 만나기로 했어요. → Chúng tôi đã quyết định gặp nhau ngày mai.
@@ -221,7 +221,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 51. Day 56–60: Dự đoán, mỗi, thử, kinh nghiệm
+## Bài 43. Day 56–60: Dự đoán, mỗi, thử, kinh nghiệm
 
 ### ~겠어요 (1): ý định, (2): phỏng đoán
 - (1) 제가 하겠어요. → Để tôi làm.
@@ -244,7 +244,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 52. Day 61–65: Phải làm, không được, hỏi ý, biết cách
+## Bài 44. Day 61–65: Phải làm, không được, hỏi ý, biết cách
 
 | Mẫu | Công thức | Ví dụ |
 |---|---|---|
@@ -264,7 +264,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 53. Day 66–70: Vì, đúng không, đồng thời, vừa mới, khi
+## Bài 45. Day 66–70: Vì, đúng không, đồng thời, vừa mới, khi
 
 - **~때문에 / ~기 때문에 (vì):** 비 때문에 못 가요. (Vì mưa nên tôi không đi được.) · 바쁘기 때문에 못 가요. (Vì bận nên không đi được.)
 - **~지요? (…đúng không?):** 한국 사람이지요? (Bạn là người Hàn đúng không?)
@@ -277,7 +277,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 54. Day 71–75: Đã bao lâu, sau đó, trở nên, cảm thán, có thể
+## Bài 46. Day 71–75: Đã bao lâu, sau đó, trở nên, cảm thán, có thể
 
 - **~(으)ㄴ 지 (đã... được bao lâu):** 한국어를 배운 지 일 년 됐어요. (Tôi học tiếng Hàn được một năm.)
 - **~고 나서 (sau khi... thì):** 밥을 먹고 나서 설거지해요. (Ăn xong tôi rửa bát.)
@@ -290,7 +290,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 55. Day 76–80: Vì mục đích, tốn bao lâu, nếu muốn, trích dẫn
+## Bài 47. Day 76–80: Vì mục đích, tốn bao lâu, nếu muốn, trích dẫn
 
 - **~기 위해서 / N을 위해서 (để, vì):** 건강을 위해서 운동해요. (Tôi tập thể dục vì sức khỏe.)
 - **~는 데 걸려요 (mất bao lâu để...):** 회사에 가는 데 한 시간 걸려요. (Đi đến công ty mất một tiếng.)
@@ -303,7 +303,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 56. Day 81–85: Mức độ, tương phản, khả năng
+## Bài 48. Day 81–85: Mức độ, tương phản, khả năng
 
 - **~(으)ㄴ/는 편이에요 (thuộc loại... khá):** 저는 키가 큰 편이에요. (Tôi thuộc loại khá cao.)
 - **~(으)ㄴ/는데도 (mặc dù):** 비가 오는데도 나가요. (Dù trời mưa tôi vẫn ra ngoài.)
@@ -316,7 +316,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 57. Day 86–90: Chỉ, giả vờ, thay vì, bất kỳ, không ai
+## Bài 49. Day 86–90: Chỉ, giả vờ, thay vì, bất kỳ, không ai
 
 - **~(으)ㄹ 뿐이에요 (chỉ là):** 저는 도와주었을 뿐이에요. (Tôi chỉ giúp thôi.)
 - **~(으)ㄴ/는 척해요 (giả vờ):** 자는 척해요. (Tôi giả vờ ngủ.)
@@ -329,7 +329,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 58. Day 91–95: Trên đường, nhờ vào, do, ngay cả, vừa định
+## Bài 50. Day 91–95: Trên đường, nhờ vào, do, ngay cả, vừa định
 
 - **~는 길에 (trên đường):** 집에 가는 길에 빵을 샀어요. (Trên đường về nhà tôi đã mua bánh mì.)
 - **~(으)ㄴ/는 덕분에 (nhờ, mang nghĩa tốt):** 선생님 덕분에 합격했어요. (Nhờ thầy tôi đã đỗ.)
@@ -341,7 +341,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 59. Day 96–98: Không chỉ, nên, theo như
+## Bài 51. Day 96–98: Không chỉ, nên, theo như
 
 - **~(으)ㄹ 뿐만 아니라 (không chỉ... mà còn):** 맛있을 뿐만 아니라 싸요. (Không chỉ ngon mà còn rẻ.)
 - **~지 그래요? (sao không... đi?):** 병원에 가 보지 그래요? (Sao bạn không đi bệnh viện?)
@@ -349,7 +349,7 @@ Có patchim + **으면**, không patchim + **면**.
 
 ---
 
-## Bài 60. Day 99–100: Câu bị động
+## Bài 52. Day 99–100: Câu bị động
 
 ### Bị động bằng 이 / 히 / 리 / 기
 | Chủ động | Bị động |
@@ -387,4 +387,4 @@ Có patchim + **으면**, không patchim + **면**.
 4. 여기서 담배를 피우면 안 돼요.
 5. 음악을 들으면서 공부해요.
 
-**Bài viết cuối khóa:** viết một đoạn 8–10 câu về kế hoạch của bạn trong năm tới. Dùng ít nhất 5 mẫu ngữ pháp đã học trong Bài 41–60.
+**Bài viết cuối khóa:** viết một đoạn 8–10 câu về kế hoạch của bạn trong năm tới. Dùng ít nhất 5 mẫu ngữ pháp đã học trong Bài 33–52.
