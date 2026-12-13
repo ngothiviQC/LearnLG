@@ -129,6 +129,14 @@ table.t tr:last-child td{border-bottom:0}
 .sub{font-size:13px;color:var(--mute);margin:-4px 0 10px}
 
 .aud .guide{font-size:13px;color:var(--mute);margin:2px 0 6px}.aud .trk{border-top:1px dashed var(--line);padding:6px 0}.aud .trk .hd{font-size:13px;font-weight:700;margin-bottom:2px}.aud .trk audio{width:100%;height:34px}
+.ac{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:8px 0;overflow:hidden}
+.ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:15px;font-weight:700;color:var(--ink)}
+.ac>summary::-webkit-details-marker{display:none}
+.ac>summary::after{content:'';flex:0 0 9px;height:9px;border-right:2.5px solid var(--brand);border-bottom:2.5px solid var(--brand);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.ac[open]>summary{border-bottom:1px solid var(--line);background:var(--brand-soft);color:var(--brand)}
+.ac[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.ac>:not(summary){margin-left:14px;margin-right:14px}.ac>.guide{margin-top:10px}.ac>:last-child{margin-bottom:14px}
+.dlgbox.fit{border-radius:18px;margin-bottom:14px;width:calc(100% - 28px)}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .dlgov{position:fixed;inset:0;background:rgba(40,20,10,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}.dlgov[hidden]{display:none}
 .dlgbox{background:var(--bg);width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -317,18 +325,18 @@ function dlgBlock(n,k){
 function audioHTML(n){
   const x=ngd()[n];if(!x)return '';
   let h='<h2>Bài nghe</h2><div class="aud ng">';
-  h+='<h3>Nghe 1 · Nghe và chọn hình</h3><div class="guide">Bấm loa để nghe một câu, rồi chạm vào hình đúng. Nghe lại bao nhiêu lần cũng được.</div>';
+  h+='<details class="ac"><summary>Nghe 1 · Nghe và chọn hình</summary><div class="guide">Bấm loa để nghe một câu, rồi chạm vào hình đúng. Nghe lại bao nhiêu lần cũng được.</div>';
   x.a.forEach((it,i)=>{
     h+='<div class="pq" data-a="'+it[2]+'"><div class="pqh"><span class="qn">'+(i+1)+'</span>'+spk(it[0])+'<span class="sx" hidden>'+esc(it[0])+'</span></div><div class="po">'+
       it[1].map((o,j)=>{const t=o.split(' ');return '<button class="pb" type="button" data-j="'+j+'"><span class="em">'+esc(t[0])+'</span><span class="lb" hidden>'+esc(t.slice(1).join(' '))+'</span></button>'}).join('')+'</div></div>';
   });
-  h+='<h3>Nghe 2 · Đúng hay sai?</h3><div class="guide">Nghe hội thoại (có thể nghe nhiều lần). Chọn ○ nếu câu đúng, × nếu sai.</div>'+
+  h+='</details><details class="ac"><summary>Nghe 2 · Đúng hay sai?</summary><div class="guide">Nghe hội thoại (có thể nghe nhiều lần). Chọn ○ nếu câu đúng, × nếu sai.</div>'+
     '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/'+lvPre(n)+'b.mp3"></audio>';
   x.b.s.forEach((s,i)=>{
     h+='<div class="tfq" data-a="'+(s[2]?1:0)+'"><div class="tfs"><span class="qn">'+(i+1)+'</span><div>'+esc(s[0])+'<div class="vi">'+esc(s[1])+'</div></div></div><div class="tfb"><button class="ob" type="button" data-v="1">○</button><button class="ob" type="button" data-v="0">×</button></div></div>';
   });
   h+=dlgBlock(n,'b');
-  h+='<h3>Nghe 3 · Nghe và trả lời câu hỏi</h3><div class="guide">Nghe hội thoại dài hơn, rồi chọn đáp án đúng.</div>'+
+  h+='</details><details class="ac"><summary>Nghe 3 · Nghe và trả lời câu hỏi</summary><div class="guide">Nghe hội thoại dài hơn, rồi chọn đáp án đúng.</div>'+
     '<audio controls preload="none" src="'+AUDIO_BASE+'nghe/'+lvPre(n)+'c.mp3"></audio>';
   x.c.q.forEach((q,i)=>{
     const ord=shufIdx(q[1].length,n*10+i);
@@ -336,8 +344,9 @@ function audioHTML(n){
       ord.map(j=>'<button class="ob wide" type="button" data-v="'+j+'">'+esc(q[1][j])+'</button>').join('')+'</div></div>';
   });
   h+=dlgBlock(n,'c');
-  h+='<h3>Phát âm</h3><div class="rulebox"><b>Quy tắc.</b> '+esc(x.d.r)+'</div><div class="guide">Bấm loa, nghe rồi đọc theo.</div>'+
+  h+='</details><details class="ac"><summary>Phát âm</summary><div class="rulebox"><b>Quy tắc.</b> '+esc(x.d.r)+'</div><div class="guide">Bấm loa, nghe rồi đọc theo.</div>'+
     x.d.w.concat(x.d.s).map(lnHTML).join('');
+  h+='</details>';
   return h+'<div class="na" id="audna" hidden>Chưa tải được audio. Cần có mạng để tải từ repo LearnLG_audio (thư mục nghe/).</div></div>';
 }
 function openDlg(n,k){
@@ -348,12 +357,14 @@ function openDlg(n,k){
   $('#dlgBody').innerHTML=x.l.map((l,i)=>{const p=lineSplit(l),who=(p[0].match(/[A-Za-z]/)||['?'])[0].toUpperCase();
     return '<div class="dl '+(who==='B'?'r':'')+'"><span class="av">'+esc(who)+'</span><div class="bub"><div class="ko">'+spk(p[1])+'<span>'+esc(p[1])+'</span></div>'+(tr[i]?'<div class="vi2">'+esc(tr[i])+'</div>':'')+'</div></div>'}).join('')+(tr.length?'':'<div class="na">Bài này chưa có bản dịch.</div>');
   ov.querySelectorAll('[data-sh]').forEach(b=>b.classList.add('on'));ov.classList.remove('hko','hvi');
-  ov.hidden=false;document.body.style.overflow='hidden';
+  ov.hidden=false;document.body.style.overflow='hidden';fitDlg();
 }
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ac')&&!d.open){d.querySelectorAll('audio').forEach(a=>a.pause());if(typeof ttsAudio!=='undefined'&&ttsAudio){ttsAudio.pause();ttsAudio=null}}},true);
+function fitDlg(){const b=document.querySelector('.dlgbox'),body=$('#dlgBody');b.classList.remove('fit');if(body.scrollHeight<=body.clientHeight+1)b.classList.add('fit')}
 function closeDlg(){const ov=$('#dlgov');if(ov.hidden)return;const a=ov.querySelector('audio');if(a)a.pause();if(ttsAudio){ttsAudio.pause();ttsAudio=null}ov.hidden=true;document.body.style.overflow=''}
 document.addEventListener('click',e=>{
   if(e.target.closest('#dlgx')||e.target.id==='dlgov'){closeDlg();return}
-  const sh=e.target.closest('[data-sh]');if(sh){const ov=$('#dlgov');sh.classList.toggle('on');ov.classList.toggle('h'+sh.dataset.sh,!sh.classList.contains('on'))}
+  const sh=e.target.closest('[data-sh]');if(sh){const ov=$('#dlgov');sh.classList.toggle('on');ov.classList.toggle('h'+sh.dataset.sh,!sh.classList.contains('on'));fitDlg()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 const clean=w=>w.replace(/[.,?!~…:;'"()]/g,'');
