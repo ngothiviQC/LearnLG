@@ -28,7 +28,7 @@ Hình roadmap liệt kê 8 chặng. Trong thực tế, chặng 2, 3 và 8 chạy
 | Luyện viết | Viết tay đúng thứ tự nét |
 
 **Cột mốc:** đọc đúng 15/20 từ ngẫu nhiên, không nhìn phiên âm.
-**Đã có:** nháp Bài 1–8 trong `bai-hoc-tieng-han-nhap-mon.md`.
+**Đã có:** 10 buổi học đầy đủ trong `chang-1-hangul.md`.
 **Còn thiếu:** audio, bài tập viết theo nét, mục quy tắc biến âm đầy đủ hơn (hiện mới có nối âm).
 
 ## Chặng 2. Xây dựng từ vựng (chạy dọc)
@@ -136,7 +136,7 @@ Bốn bước trong hình, theo thứ tự:
 
 | Chặng | Đã có bản nháp | Còn thiếu để làm bài |
 |---|---|---|
-| 1. Hangul | Bài 1–8 | Audio, bài tập viết, quy tắc biến âm đầy đủ |
+| 1. Hangul | 10 buổi (`chang-1-hangul.md`) | Audio, bài tập viết, quy tắc biến âm đầy đủ |
 | 2. Từ vựng | Không | Bộ 500–1.000 từ, hình, audio |
 | 3. Cụm từ | ~10 câu | Bộ 100 câu, audio |
 | 4. Cấu trúc câu | Rải rác | Bài S+O+V, bài tập sắp xếp câu |

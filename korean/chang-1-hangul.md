@@ -1,6 +1,6 @@
 # Chặng 1: Bảng chữ cái Hangul
 
-Gồm 10 buổi học, mỗi buổi 25–30 phút. Thay thế các bản nháp Bài 1–8 trước đây.
+Gồm 10 buổi học, mỗi buổi 25–30 phút.
 
 **Sau chặng này bạn sẽ:** đọc được mọi chữ Hàn, viết được từ đơn giản, hiểu các quy tắc biến âm thường gặp.
 

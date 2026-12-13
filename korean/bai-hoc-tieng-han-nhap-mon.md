@@ -6,13 +6,13 @@ Giáo trình tự học bằng tiếng Việt, dành cho người bắt đầu t
 
 ## Cách đọc phiên âm trong tài liệu
 
-Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc này gần đúng, không chính xác tuyệt đối. Sau Bài 8, hãy bỏ dần phiên âm và đọc thẳng Hangul.
+Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc này gần đúng, không chính xác tuyệt đối. Sau khi học xong chặng 1 (`chang-1-hangul.md`), hãy bỏ dần phiên âm và đọc thẳng Hangul.
 
 ## Tổng quan lộ trình
 
 | Giai đoạn | Bài | Nội dung |
 |---|---|---|
-| 0. Bảng chữ cái | 1–8 | Hangul, phát âm, patchim, nối âm |
+| 0. Bảng chữ cái | — | Đã chuyển sang `chang-1-hangul.md` (10 buổi) |
 | 1. Sống sót | 9–10 | Chào hỏi, cảm ơn, số đếm cơ bản |
 | 2. Câu đầu tiên | 11–20 | Day 1–10: là/không phải, có/không có, xin cho tôi, này/kia, và/cùng |
 | 3. Hành động hằng ngày | 21–30 | Day 11–20: đi/đến, ở, động từ hiện tại, tân ngữ, bất quy tắc, số đếm |
@@ -20,146 +20,6 @@ Phiên âm bằng chữ Việt chỉ để làm quen ban đầu. Cách đọc n�
 | 5–10 | 41–100 | Day 31–100: xem bảng lộ trình ở cuối |
 
 Mỗi bài học dài 20–30 phút, gồm 5 phần: **Mục tiêu → Từ mới → Cấu trúc → Ví dụ và hội thoại → Luyện tập**.
-
----
-
-# GIAI ĐOẠN 0: BẢNG CHỮ CÁI HANGUL
-
-## Bài 1. Hangul là gì? Sáu nguyên âm đầu tiên
-
-**Mục tiêu:** hiểu cách ghép chữ Hàn, đọc và viết 6 nguyên âm cơ bản.
-
-**Ý chính**
-- Hangul là chữ ghi âm, giống chữ quốc ngữ của Việt Nam. Mỗi ký tự là một âm, không phải một từ như chữ Hán.
-- Các ký tự ghép lại thành **khối âm tiết** (một khối vuông ứng với một âm tiết). Ví dụ: ㅁ + ㅏ = **마**.
-- Nguyên âm đứng bên phải (ㅏ, ㅓ, ㅣ) hoặc bên dưới (ㅗ, ㅜ, ㅡ) phụ âm.
-- Phụ âm **ㅇ** đứng đầu khối thì **không đọc** (chỉ giữ chỗ). Vì vậy 아 chỉ đọc là "a".
-
-| Chữ | Đọc | Mẹo nhớ |
-|---|---|---|
-| ㅏ | a | gần như "a" tiếng Việt |
-| ㅓ | ơ (miệng mở rộng hơn "ơ") | |
-| ㅗ | ô | |
-| ㅜ | u | |
-| ㅡ | ư | |
-| ㅣ | i | |
-
-**Luyện đọc:** 아 어 오 우 으 이 · 아이 (đứa trẻ) · 오이 (dưa leo) · 우아 (thanh lịch) · 이 (số 2 / răng)
-
-**Bài tập:** đọc to từng chữ ba lần, rồi che phiên âm và đọc lại: 이, 우, 아, 으, 오, 어.
-
-## Bài 2. Chín phụ âm cơ bản
-
-**Mục tiêu:** đọc được các âm tiết đơn giản "phụ âm + nguyên âm".
-
-| Chữ | Đọc | Chữ | Đọc | Chữ | Đọc |
-|---|---|---|---|---|---|
-| ㄱ | g/k | ㄴ | n | ㄷ | đ/t |
-| ㄹ | r/l | ㅁ | m | ㅂ | b/p |
-| ㅅ | x/s | ㅇ | (câm) | ㅈ | ch (nhẹ) |
-
-**Từ mới (đọc ghép chữ):**
-
-| Từ | Nghĩa | Gần đúng |
-|---|---|---|
-| 나 | tôi (thân mật) | na |
-| 가구 | đồ nội thất | ka-gu |
-| 나무 | cây | na-mu |
-| 모자 | mũ | mô-cha |
-| 바나나 | chuối | ba-na-na |
-| 고기 | thịt | kô-gi |
-| 우유 | sữa | u-yu |
-| 라디오 | radio | ra-đi-ô |
-
-**Bài tập:** ghép 3 phụ âm bất kỳ với 6 nguyên âm của Bài 1 để đọc 18 âm tiết (ví dụ 가 거 고 구 그 기).
-
-## Bài 3. Nguyên âm có "y" và nguyên âm ㅐ ㅔ
-
-| Chữ | Đọc | Chữ | Đọc |
-|---|---|---|---|
-| ㅑ | ya | ㅕ | yơ |
-| ㅛ | yô | ㅠ | yu |
-| ㅐ | e (mở) | ㅔ | ê |
-
-Trong khẩu ngữ, ㅐ và ㅔ đọc gần như nhau. Bạn không cần phân biệt khi nghe, nhưng cần nhớ mặt chữ khi viết.
-
-**Từ mới:** 여자 (phụ nữ) · 요리 (nấu ăn) · 우유 (sữa) · 개 (con chó) · 네 (vâng) · 아기 (em bé) · 여기 (ở đây) · 고양이 (con mèo) · 예 (vâng, trang trọng)
-
-**Bài tập:** đọc to và dịch: 여기, 네, 개, 요리.
-
-## Bài 4. Các phụ âm bật hơi: ㅋ ㅌ ㅍ ㅊ ㅎ
-
-| Chữ | Đọc | Quan hệ |
-|---|---|---|
-| ㅋ | kh | = ㄱ + bật hơi |
-| ㅌ | th | = ㄷ + bật hơi |
-| ㅍ | ph | = ㅂ + bật hơi |
-| ㅊ | ch (bật hơi) | = ㅈ + bật hơi |
-| ㅎ | h | |
-
-**Cách kiểm tra bật hơi:** đặt một tờ giấy mỏng trước miệng. Khi đọc 카 hoặc 파, tờ giấy phải bay.
-
-**Từ mới:** 커피 (cà phê) · 코 (mũi) · 토마토 (cà chua) · 파티 (tiệc) · 포도 (nho) · 치마 (váy) · 하나 (một) · 호수 (hồ) · 휴지 (giấy vệ sinh) · 카메라 (máy ảnh)
-
-## Bài 5. Phụ âm căng: ㄲ ㄸ ㅃ ㅆ ㅉ
-
-Đây là các phụ âm "đọc căng", phát âm mạnh, dứt khoát và không có hơi.
-
-| Chữ | Gần đúng |
-|---|---|
-| ㄲ | k căng (như "c" trong "cắt") |
-| ㄸ | t căng |
-| ㅃ | p căng |
-| ㅆ | x căng (s mạnh) |
-| ㅉ | ch căng |
-
-**Từ mới:** 아빠 (bố) · 오빠 (anh trai, em gái gọi) · 토끼 (con thỏ) · 아저씨 (chú) · 짜다 (mặn) · 따뜻하다 (ấm)
-
-**Cặp đối lập cần luyện:** 불 (lửa) / 풀 (cỏ) / 뿔 (sừng), 달 (mặt trăng) / 탈 (mặt nạ) / 딸 (con gái).
-
-## Bài 6. Nguyên âm ghép: ㅘ ㅝ ㅟ ㅢ ㅚ ㅙ ㅞ
-
-| Chữ | Đọc | Ví dụ |
-|---|---|---|
-| ㅘ | oa | 과일 (trái cây) |
-| ㅝ | uơ | 원 (won, tiền Hàn) |
-| ㅟ | uy | 귀 (tai) |
-| ㅢ | ưi | 의사 (bác sĩ) |
-| ㅚ | uê | 회사 (công ty) |
-| ㅙ | oe | 왜 (tại sao) |
-| ㅞ | uê | 웨이터 (bồi bàn) |
-
-**Từ mới:** 사과 (táo) · 의자 (ghế) · 회사 (công ty) · 가위 (cái kéo) · 와인 (rượu vang)
-
-## Bài 7. Patchim (받침): phụ âm cuối
-
-Phụ âm đứng **dưới cùng** của khối gọi là **patchim**. Mặc dù có nhiều chữ, patchim chỉ có **7 cách đọc**:
-
-| Âm cuối | Chữ patchim | Ví dụ | Đọc |
-|---|---|---|---|
-| ㄱ (k) | ㄱ ㅋ ㄲ | 책 (sách), 부엌 | chek |
-| ㄴ (n) | ㄴ | 산 (núi) | xan |
-| ㄷ (t) | ㄷ ㅅ ㅈ ㅊ ㅌ ㅎ ㅆ | 옷 (áo) | ôt |
-| ㄹ (l) | ㄹ | 물 (nước) | mul |
-| ㅁ (m) | ㅁ | 밤 (đêm) | bam |
-| ㅂ (p) | ㅂ ㅍ | 밥 (cơm) | bap |
-| ㅇ (ng) | ㅇ | 강 (sông) | kang |
-
-**Từ mới:** 한국 (Hàn Quốc) · 사람 (người) · 김치 (kim chi) · 학교 (trường học) · 학생 (học sinh) · 물 (nước) · 밥 (cơm) · 책 (sách) · 집 (nhà)
-
-**Quy tắc quan trọng:** khi có patchim, ta nói rằng chữ **"có 받침"**. Ba bài ngữ pháp đầu tiên của sách (이에요/예요, 이/가, 은/는) đều chia theo việc từ đứng trước có patchim hay không. Hãy nhớ khái niệm này.
-
-## Bài 8. Nối âm và ôn tập
-
-**Nối âm (연음):** khi patchim đứng trước nguyên âm bắt đầu bằng ㅇ, patchim "trôi" sang âm tiết sau.
-- 한국어 → **han-gu-gơ** (không phải han-guk-ơ)
-- 음악 → **ư-mak**
-- 집이 → **chi-bi**
-- 밥을 → **ba-bưl**
-
-**Ôn tập, đọc biển hiệu thực tế:** 커피 · 편의점 (cửa hàng tiện lợi) · 약국 (hiệu thuốc) · 은행 (ngân hàng) · 화장실 (nhà vệ sinh) · 출구 (lối ra) · 입구 (lối vào)
-
-**Kiểm tra cuối giai đoạn 0:** đọc đúng 15/20 từ ở Bài 2–7 không nhìn phiên âm, mới sang giai đoạn tiếp theo.
 
 ---
 
