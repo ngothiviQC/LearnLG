@@ -220,7 +220,7 @@ function renderPath(){
     const prog=s.has?'<div class="bar"><b style="width:'+Math.round(doneCount()/SESS.length*100)+'%"></b></div><div class="chip" style="margin-top:6px;background:none;padding:0">'+doneCount()+'/'+SESS.length+' buổi đã học</div>':'';
     return '<li class="step" style="--c:'+s.c+'"><div class="node">'+s.n+'</div>'+
      '<button class="card" data-stage="'+s.n+'"><span class="arrow">›</span><h3>'+esc(s.name)+'</h3><p class="sub">'+esc(s.sub)+'</p>'+
-     '<div class="chips"><span class="chip stream">'+esc(s.stream)+'</span><span class="chip">'+esc(s.weeks)+'</span>'+st+'</div>'+prog+'</button></li>';
+     '<div class="chips"><span class="chip stream">'+esc(s.stream)+'</span>'+st+'</div>'+prog+'</button></li>';
   }).join('');
 }
 /* ===== sheet chi tiết ===== */
@@ -237,7 +237,7 @@ function closeSheet(){
 }
 function stageHTML(s){
   let h='<div class="box goal"><b>Mục tiêu.</b> '+esc(s.goal)+'</div>';
-  h+='<div class="chips" style="margin-bottom:6px"><span class="chip stream" style="--c:'+s.c+'">'+esc(s.stream)+'</span><span class="chip">'+esc(s.weeks)+'</span></div>';
+  h+='<div class="chips" style="margin-bottom:6px"><span class="chip stream" style="--c:'+s.c+'">'+esc(s.stream)+'</span></div>';
   if(s.items){h+='<h2>Nội dung</h2>'+table(['Phần','Thiết kế'],s.items,[]);}
   if(s.bullets){h+='<h2>Nội dung</h2><div class="box"><ul class="l">'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>';}
   if(s.table){h+='<h2>Chi tiết</h2>'+table(s.table.head,s.table.rows,[1]);}
@@ -248,7 +248,7 @@ function stageHTML(s){
   h+='<h2>Tình trạng tài liệu</h2><div class="status"><div class="box have"><b>Đã có</b>'+esc(s.have)+'</div><div class="box miss"><b>Còn thiếu</b>'+esc(s.miss)+'</div></div>';
   if(s.has){
     h+='<h2>10 buổi học ('+doneCount()+'/'+SESS.length+' đã xong)</h2>';
-    h+=SESS.map(x=>'<button class="sess'+(done[x.n]?' done':'')+'" data-sess="'+x.n+'"><span class="n">'+(done[x.n]?'✓':x.n)+'</span><span class="tx"><b>'+esc(x.title)+'</b><span>Tuần '+x.w+' · '+esc(x.goal)+'</span></span><span class="arrow" style="color:var(--mute)">›</span></button>').join('');
+    h+=SESS.map(x=>'<button class="sess'+(done[x.n]?' done':'')+'" data-sess="'+x.n+'"><span class="n">'+(done[x.n]?'✓':x.n)+'</span><span class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.goal)+'</span></span><span class="arrow" style="color:var(--mute)">›</span></button>').join('');
     h+='<div class="warn">Phiên âm bằng chữ Việt chỉ là ước lượng, chưa có người bản ngữ kiểm tra. Chưa có audio nên phần phát âm cần nghe thêm nguồn bản xứ.</div>';
   }else{
     h+='<div class="warn">Chặng này chưa có bài học. Đây mới là thiết kế lộ trình, bài sẽ được làm sau khi tìm đủ nguồn.</div>';
