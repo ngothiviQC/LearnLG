@@ -131,6 +131,28 @@ Các mẫu ghi **(D)** là *dùng được*, ghi **(N)** là *nhận biết*.
 - Nếu bạn rảnh hơn, tăng thêm từ vựng chứ đừng học thêm ngữ pháp mới.
 - Giai đoạn A và B không được rút ngắn. Đọc chắc Hangul và dùng chắc 이에요/예요, 이/가, 을/를 sẽ quyết định tốc độ học về sau.
 
+## Nội dung còn thiếu cần tìm nguồn sau
+
+Trạng thái: **Nháp** là đã có trong `bai-hoc-*.md` nhưng chưa có người bản ngữ soát. **Thiếu** là chưa có gì, cần tìm nguồn trước khi làm bài.
+
+| Giai đoạn | Giải thích ngữ pháp | Từ vựng theo chủ đề | Hội thoại | Audio | Bài tập |
+|---|---|---|---|---|---|
+| A. Hangul | Nháp | Nháp (khoảng 60 từ) | Không cần | **Thiếu** | Thiếu (đọc và chép) |
+| B. Sống sót | Nháp | Thiếu (cần khoảng 110 từ) | Thiếu | **Thiếu** | Nháp (5–10 câu mỗi bài) |
+| C. Hành động hằng ngày | Nháp | Thiếu (cần khoảng 250 từ) | Thiếu | **Thiếu** | Nháp |
+| D. Muốn, nhờ, mô tả | Nháp | Thiếu (cần khoảng 250 từ) | Thiếu | **Thiếu** | Nháp |
+| E. Nối câu và thì | Nháp (ngắn) | Thiếu (cần khoảng 350 từ) | Thiếu | **Thiếu** | Thiếu (mỗi bài chỉ có 1–2 câu) |
+| F. Sắc thái | Nháp (rất ngắn, Day 81–100 chỉ có 1 ví dụ) | Thiếu (cần khoảng 400 từ) | Thiếu | **Thiếu** | Thiếu |
+
+**Nguồn cần tìm, theo thứ tự ưu tiên**
+1. Audio bản xứ cho Hangul, từ vựng và câu mẫu. Cần xác định quyền sử dụng trước khi đưa vào ứng dụng.
+2. Danh sách từ vựng theo chủ đề, ví dụ nội dung của giáo trình Sogang 1A khi đọc được file.
+3. Hội thoại ngắn (4–8 câu) cho từng chủ đề của giai đoạn B–D.
+4. Người biết tiếng Hàn soát lại toàn bộ phần nháp.
+5. Bộ bài tập đủ 10 câu mỗi bài, kèm đáp án.
+
+**Điều kiện để bắt đầu làm bài:** có audio (hoặc quyết định dùng giọng đọc trình duyệt) và có danh sách từ vựng của ít nhất giai đoạn A–B.
+
 ## Bước tiếp theo
 
 1. Đưa file `Sogang 1a studentbook.pdf` vào repo `LearnLG` để mình đọc được, rồi đối chiếu và chỉnh lộ trình theo Sogang.
