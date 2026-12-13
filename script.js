@@ -303,7 +303,7 @@ window.addEventListener('hashchange', () => withData(() => { const r = parseHash
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-ui],[data-dir],[data-mode],[data-nodau],#langBtn'); if (!b) return;
     if (b.id === 'langBtn') { pref.ui = JA() ? 'vi' : 'ja'; }
-    else if (b.dataset.ui) { helloOn = false; pref.ui = b.dataset.ui; pref.nodau = pref.ui === 'ja'; pref.dir = pref.ui === 'ja' ? 'jv' : 'vj'; window.scrollTo(0, 0); track('select_origin', { ui: pref.ui }); }
+    else if (b.dataset.ui) { helloOn = false; pref.ui = b.dataset.ui; pref.nodau = pref.ui === 'ja'; pref.dir = pref.ui === 'ja' ? 'jv' : 'vj'; syncHash(route); window.scrollTo(0, 0); track('select_origin', { ui: pref.ui }); }
     else if (b.dataset.dir) { pref.dir = b.dataset.dir; ws = null; }
     else if (b.dataset.mode) { pref.mode = b.dataset.mode; ws = null; }
     else if (b.dataset.nodau != null) { pref.nodau = !pref.nodau; }
@@ -324,8 +324,10 @@ document.addEventListener('click', e => {
 
 const keyOf = no => (pref.dir === 'jv' ? 'r' : 'l') + no;
 let helloOn = false;   // đang mở lại màn chào từ nút Trang chủ
-$('homeBtn').onclick = () => { stopAudio(); helloOn = true; render(); window.scrollTo(0, 0); };
-$('goResume').onclick = () => withData(() => { helloOn = false; render(); window.scrollTo(0, 0); });
+// Giữ link khớp màn hình: màn chào = link gốc (không #), vào học thì link = trang đang mở. replaceState không làm tải lại / không kích hoạt hashchange.
+const syncHash = h => { try { if (location.hash.slice(1) !== h) history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { } };
+$('homeBtn').onclick = () => { stopAudio(); helloOn = true; syncHash(''); render(); window.scrollTo(0, 0); };
+$('goResume').onclick = () => withData(() => { helloOn = false; syncHash(route); render(); window.scrollTo(0, 0); });
 /* ===== Thanh điều hướng: tiêu đề đúng vị trí, nút Quay lại (nhớ các trang đã xem), tab nhớ trang gần nhất của từng mục ===== */
 const SOLO = document.documentElement.classList.contains('mk-solo');   // trang làm bài thi thử mở ở tab riêng
 let navStack = [];                                  // các trang đã xem trong phiên này (cuối = trang hiện tại)
