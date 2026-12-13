@@ -298,7 +298,7 @@ function parseHash() {
 function go(r) { if (r === 'kanji' || r === 'so-dem') { try { rm.stab5 = r === 'kanji' ? 'kanji' : 'sodem'; rmSave(); } catch (e) { } r = 'lo-trinh'; }   // Kanji N5 nằm trong Lộ trình N5 (giống parseHash)
     if (location.hash.slice(1) !== r) { try { location.hash = r; } catch (e) { } } route = r; render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.target === '_blank') return; e.preventDefault(); stopAudio(); go(a.getAttribute('href').slice(1)); });
-window.addEventListener('hashchange', () => withData(() => { const r = parseHash(); if (r !== route) { route = r; render(); } }));
+window.addEventListener('hashchange', () => withData(() => { const r = parseHash(); syncHash(r); if (r !== route) { route = r; render(); } }));
 // Các nút đổi giao diện, chiều dịch, cách làm (dùng chung cho mọi màn hình)
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-ui],[data-dir],[data-mode],[data-nodau],#langBtn'); if (!b) return;
@@ -1011,7 +1011,7 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
 if (!location.hash || location.hash === '#' || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
-else withData(() => { route = parseHash(); render(); }, needsRm(location.hash.slice(1)));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
+else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm(location.hash.slice(1)));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
 // Lối vào riêng: kéo hình cô gái Việt (màn hình chọn xuất thân) sang trái hoặc sang phải hơn 140px để mở QA Mastery Roadmap ngay trong trang.
 // Không có gợi ý trên màn hình. Trên claude.ai chỉ chủ trang (isOwner) mở được; trên GitHub Pages (không có claude.ai) ai kéo cũng mở được,
