@@ -61,6 +61,11 @@ details.vi[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 .sh-cur{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .sh-cur .spk{font-weight:700;color:var(--accent);margin-right:6px}
 .sh-text{font-size:20px;line-height:1.6;margin:4px 0 10px}
+.sh-text .st{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--accent,#d9480f)}
+.sh-text .lk{display:inline-block;border-bottom:2px solid #1c7ed6;border-radius:0 0 12px 12px;padding:0 3px 5px;margin:0 1px}
+.sh-text .wk{opacity:.55;font-size:.88em;text-decoration:underline dotted;text-underline-offset:4px}
+.pro-leg{font-size:13px;color:var(--muted);margin:2px 0 8px}.pro-leg .st{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#d9480f}.pro-leg .lk{border-bottom:2px solid #1c7ed6;border-radius:0 0 8px 8px;padding:0 3px 3px}.pro-leg .wk{opacity:.6;text-decoration:underline dotted}
+.pro-note{font-size:14px;background:#fff8e6;border-radius:8px;padding:8px 10px;margin:0 0 10px}
 .sh-text.hide{filter:blur(7px);user-select:none;cursor:pointer}
 .sh-vi{color:var(--muted);font-size:15px;margin:0 0 10px}
 .sh-live{min-height:1.6em;color:var(--muted);font-style:italic;margin:8px 0}
@@ -88,6 +93,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:va
 <script src="dictation-data.js"></script>
 <script src="dictation-vi.js"></script>
 <script src="dictation-seg.js"></script>
+<script src="dictation-pro.js"></script>
 <script src="dictation-vi-sent.js"></script>
 <script>/* Audio nằm ở repo riêng LearnLG_audio (cùng nơi với audio các trang khác) */const AUDIO_BASE='https://ngothiviqc.github.io/LearnLG_audio/';const audioUrl=p=>/^https?:/.test(p)?p:AUDIO_BASE+p;</script>
 <script>
@@ -294,6 +300,18 @@ function viLine(S,i,V,id){
   return `<p class="sh-vi"><span class="note">Nghĩa cả đoạn:</span> ${esc(para)}</p>`;
 }
 function renderShadow(p){keepScroll(()=>renderShadow0(p))}
+function proHtml(id,k,text){
+  const e=((window.DICTATION_PRO||{})[id]||{})[k];if(!e)return null;
+  if(e.m.replace(/[*{}<>]/g,'')!==text)return null;
+  let o='',st=false,wk=false;
+  for(const ch of e.m){
+    if(ch==='*'){o+=st?'</span>':'<span class="st">';st=!st}
+    else if(ch==='<'){o+='<span class="wk">';wk=true}else if(ch==='>'){o+='</span>';wk=false}
+    else if(ch==='{')o+='<span class="lk">';else if(ch==='}')o+='</span>';
+    else o+=ch==='&'?'&amp;':ch==='"'?'&quot;':ch;
+  }
+  return {html:o,note:e.n||''};
+}
 function renderShadow0(p){
   if(sh.id!==p.id){sh.id=p.id;sh.i=0}
   const S=sentences(p);if(sh.i>=S.length)sh.i=0;
@@ -301,12 +319,14 @@ function renderShadow0(p){
   const best=(store[p.id]&&store[p.id].sh)||{};
   const done=S.filter((_,k)=>best[k]>=80).length;
   const cur=S[sh.i];
+  const pro=proHtml(p.id,sh.i,cur.text);if(sh.pro==null)sh.pro=true;
   $('body').innerHTML=`<p class="note">Nghe câu mẫu (${(window.DICTATION_SEG||{})[p.id]===S.length?'audio gốc từng câu':'giọng máy'}) rồi nói lại <b>ngay sau</b> giọng đọc, bắt chước nhịp điệu và ngữ điệu. Máy nhận dạng giọng bạn (Chrome / Edge / Safari) và tô từ đúng, thiếu, thừa. Cần cho phép micro. Đã đạt ≥80%: <b>${done}/${S.length}</b> câu.</p>
     <div class="sh-top"><span class="row"><button id="shPrev">‹ Câu trước</button><b>Câu ${sh.i+1}/${S.length}</b><button id="shNext">Câu sau ›</button></span></div>
     <div class="sh-cur">
-      <div class="sh-text" id="shText">${cur.spk?`<span class="spk">${esc(cur.spk)}:</span>`:''}${esc(cur.text)}</div>
+      <div class="sh-text" id="shText">${cur.spk?`<span class="spk">${esc(cur.spk)}:</span>`:''}${pro&&sh.pro?pro.html:esc(cur.text)}</div>
+      ${pro&&sh.pro?`<div class="pro-leg"><span class="st">nhấn mạnh</span> · <span class="lk">đọc nối</span> · <span class="wk">đọc nhẹ</span></div>${pro.note?`<div class="pro-note">💡 ${esc(pro.note)}</div>`:''}`:''}
       ${sh.vi&&V?viLine(S,sh.i,V,p.id):''}
-      <div class="row"><button class="primary" id="shPlay">▶ Nghe mẫu</button><button id="shSlow" class="${sh.slow?'on':''}">🐢 Chậm</button><button id="shMic">🎤 Nói theo</button><button id="shMine" class="hidden">▶ Nghe lại giọng tôi</button><button id="shVi" class="${sh.vi?'on':''}">🈯 Nghĩa</button></div>
+      <div class="row"><button class="primary" id="shPlay">▶ Nghe mẫu</button><button id="shSlow" class="${sh.slow?'on':''}">🐢 Chậm</button><button id="shMic">🎤 Nói theo</button><button id="shMine" class="hidden">▶ Nghe lại giọng tôi</button>${pro?`<button id="shPro" class="${sh.pro?'on':''}">✨ Nhấn nhá</button>`:''}<button id="shVi" class="${sh.vi?'on':''}">🈯 Nghĩa</button></div>
       <div class="sh-live" id="shLive"></div><div class="diff" id="shRes"></div><div class="score" id="shSc"></div>
     </div>
     <div class="sh-list">${S.map((q,k)=>`<button class="sh-row ${k===sh.i?'cur':''}" data-k="${k}"><span class="n">${k+1}</span><span class="t">${q.spk?`<b>${esc(q.spk)}:</b> `:''}${esc(q.text)}</span><span class="b ${best[k]>=80?'done':''}">${best[k]!=null?best[k]+'%':''}</span></button>`).join('')}</div>`;
@@ -315,6 +335,7 @@ function renderShadow0(p){
   const go=(k,auto)=>{shStop();sh.i=(k+S.length)%S.length;renderShadow(p);if(auto)$('shPlay').click()};
   $('shPrev').onclick=()=>go(sh.i-1);$('shNext').onclick=()=>go(sh.i+1);
   $('body').querySelectorAll('.sh-row').forEach(b=>b.onclick=()=>go(+b.dataset.k,true));
+  if($('shPro'))$('shPro').onclick=()=>{sh.pro=!sh.pro;renderShadow(p)};
       $('shVi').onclick=()=>{sh.vi=!sh.vi;renderShadow(p)};
   $('shSlow').onclick=()=>{sh.slow=!sh.slow;$('shSlow').classList.toggle('on',sh.slow)};
   const play=()=>{shStop();$('shLive').textContent='🔊 Đang đọc mẫu…';playModel(p,S,sh.i,rate*(sh.slow?0.7:1),()=>{$('shLive').textContent='';})};
