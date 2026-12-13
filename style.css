@@ -493,3 +493,6 @@ button.tab[aria-current="page"] { color: var(--ai); border-color: var(--ai); }
 .sh-n { color: var(--mute, #888); font-size: 12px; min-width: 22px; }
 .sh-t { flex: 1; font-size: 16px; line-height: 1.9; }
 .sh-b { font-size: 12px; font-weight: 600; } .sh-b.ok { color: var(--ok); } .sh-b.mid { color: var(--mid); } .sh-b.ng { color: var(--ng); }
+
+/* Reload ở #qa/…: không nháy màn chào trong lúc lớp QA đang tải */
+.qa-boot body > *:not(.qa-layer):not([role="status"]) { visibility: hidden !important; }

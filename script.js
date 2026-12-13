@@ -1026,6 +1026,8 @@ $('goBack').onclick = () => { $('step2').hidden = true; $('step1').hidden = fals
 // Mở đường link gốc (không có #…) thì luôn hiện màn chào trước, kể cả khi đã chọn xuất thân từ lần trước;
 // màn chào có nút "Tiếp tục học" để vào thẳng khóa học. Link có # (vd #lo-trinh, #bai-3) vẫn mở đúng trang đó.
 // Màn chào không cần dữ liệu bài học nên hiện ngay; dữ liệu chỉ tải khi rời màn chào (withData).
+// Reload ở #qa/…: giấu màn chào cho tới khi lớp QA tải xong (không nháy trang chủ); quá 8 giây thì tự hiện lại
+if (/^#qa(\/|$)/.test(location.hash)) { document.documentElement.classList.add('qa-boot'); setTimeout(() => document.documentElement.classList.remove('qa-boot'), 8000); }
 if (!location.hash || location.hash === '#' || /^#qa(\/|$)/.test(location.hash) || !pref.ui) { helloOn = !!pref.ui; route = 'luyen-cau'; render(); }
 else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm(hashBase()));   // link vào thẳng Lộ trình: tải cả hai nhóm cùng lúc
 
@@ -1044,9 +1046,9 @@ else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm
     // Hiệu ứng màn chào (cánh hoa, tà áo) bị lớp QA che mất nhưng vẫn vẽ liên tục làm QA ì: dừng khi mở QA, chạy lại khi đóng.
     const pauseFx = () => fxShow(null);
     const resumeFx = () => fxShow(!$('hello').hidden);
-    const reveal = () => { if (wait) { wait.remove(); wait = null; } layer.style.visibility = ''; document.documentElement.style.overflow = 'hidden'; };
+    const reveal = () => { document.documentElement.classList.remove('qa-boot'); if (wait) { wait.remove(); wait = null; } layer.style.visibility = ''; document.documentElement.style.overflow = 'hidden'; };
     const closeQA = () => {
-        want = false; if (wait) { wait.remove(); wait = null; }
+        want = false; document.documentElement.classList.remove('qa-boot'); if (wait) { wait.remove(); wait = null; }
         if (layer) { layer.hidden = true; layer.style.visibility = ''; document.documentElement.style.overflow = ''; }
         resumeFx(); qaHash('');
     };
@@ -1099,7 +1101,7 @@ else withData(() => { route = parseHash(); syncHash(route); render(); }, needsRm
     // Kéo xong thì không tính là bấm chọn "Tôi là người Việt".
     card.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     // Reload khi đang ở QA (#qa/…): mở lại đúng mục QA đó
-    if (/^#qa(\/|$)/.test(location.hash)) ownerP.then(() => { if (owner) openQA(location.hash.slice(4)); else history.replaceState(null, '', location.pathname + location.search); });
+    if (/^#qa(\/|$)/.test(location.hash)) ownerP.then(() => { if (owner) openQA(location.hash.slice(4)); else { document.documentElement.classList.remove('qa-boot'); history.replaceState(null, '', location.pathname + location.search); } });
 })();
 
 /* ----- Giao diện Sáng / Tối: nút ở góc phải đầu trang; mặc định Sáng, bấm để đổi Sáng ⇄ Tối. Lưu localStorage hvn.theme ----- */
