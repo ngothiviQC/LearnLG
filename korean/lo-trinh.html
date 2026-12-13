@@ -15,27 +15,33 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-u
 .app{max-width:520px;margin:0 auto;padding:0 0 90px;background:#fff;min-height:100vh}
 .hero{background:#f7b2c6;color:#fff;text-align:center;padding:34px 16px 30px}
 .hero h1{margin:0;font-size:23px;line-height:1.25;font-weight:700}
+.hint{display:flex;align-items:center;gap:10px;margin:18px 14px 0;padding:11px 14px;border-radius:14px;background:#fff6d6;border:2px dashed #f0c43c;font-size:14px;font-weight:700;color:#5b4a0a}
+.hint i{flex:0 0 26px;height:26px;border-radius:50%;background:#f0c43c;display:grid;place-items:center;font-style:normal;font-size:18px;padding-bottom:2px;color:#1f2430}
 /* sơ đồ zigzag */
-.map{position:relative;padding:34px 0 80px}
-.row{position:relative;height:122px}
+.map{position:relative;padding:26px 0 70px}
+.row{position:relative;height:158px}
 .seg{position:absolute;left:calc(50% - 7px);width:14px;top:0;bottom:-2px;border-radius:7px;background:var(--p)}
 .hline{position:absolute;top:23px;height:2px;background:var(--p)}
 .row.r .hline{left:50%;right:0}
 .row.l .hline{left:0;right:50%}
 .stage{position:absolute;top:0;height:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.stage:active{transform:scale(.97)}
+.stage:active .txt{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}.stage:active .num{transform:scale(.94)}
 .row.r .stage{left:calc(50% + 22px);right:10px}
 .row.l .stage{left:14px;right:calc(50% + 16px)}
-.num{position:absolute;top:0;width:46px;height:46px;border-radius:50%;background:var(--p);color:#2b2b3a;font-weight:700;font-size:21px;display:grid;place-items:center}
+.num{position:absolute;top:0;width:48px;height:48px;border-radius:50%;background:var(--p);color:#1f2430;font-weight:800;font-size:22px;display:grid;place-items:center;border:3px solid var(--d);box-shadow:0 3px 0 var(--d);z-index:2}
+.row:first-child .num:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--d);opacity:0;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.row:first-child .num:after{animation:none}}
 .row.r .num{left:0}
 .row.l .num{right:7px;left:auto}
-.txt{position:absolute;top:56px;left:0;right:0}
-.row.l .txt{left:0;right:0}
-.txt h3{margin:0 0 5px;font-size:15px;line-height:1.25;font-weight:700;color:#14141c}
+.txt{position:absolute;top:58px;left:0;right:0;background:#fff;border:2px solid var(--d);border-radius:16px;padding:10px 11px 11px;box-shadow:0 4px 0 var(--d);transition:transform .08s,box-shadow .08s}
+.txt h3{margin:0 0 6px;font-size:15px;line-height:1.25;font-weight:700;color:#14141c}
 .txt ul{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.35;color:#6b6b78}
 .txt li{display:flex;gap:5px;margin:2px 0;align-items:flex-start}
 .txt li:before{content:"";flex:0 0 9px;height:9px;margin-top:3px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#e0414b 20% 42%,#fff 44% 60%,#e0414b 62%)}
-.tag{display:inline-block;margin-top:5px;font-size:11px;padding:1px 8px;border-radius:99px;background:#dff2e6;color:#2e7d4f;font-weight:600}
+.go{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding:6px 6px 6px 11px;border-radius:99px;background:var(--d);color:#1f2430;font-size:12px;font-weight:800}
+.go i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;font-style:normal;font-size:15px;line-height:1;padding-bottom:2px}
+.tag{display:inline-block;margin-top:7px;font-size:11px;padding:1px 8px;border-radius:99px;background:#dff2e6;color:#2e7d4f;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{font-size:12px;padding:2px 9px;border-radius:99px;background:#f0ece4;color:#4b5563;white-space:nowrap}
 .chip.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
@@ -77,6 +83,7 @@ table.t tr:last-child td{border-bottom:0}
 <body>
 <div class="app">
   <div class="hero"><h1>Roadmap Học tiếng Hàn cho người mới</h1></div>
+  <div class="hint"><i>›</i><span>Chạm vào từng chặng để mở bài học</span></div>
   <div class="map" id="path"></div>
 </div>
 
@@ -212,6 +219,7 @@ function table(head,rows,krCols){
 
 /* ===== danh sách chặng ===== */
 const PASTEL=['#bfe0fb','#fdeaa0','#cdeec0','#c9a8f0','#fcd2b8','#f8a9c6','#bfe0fb','#fdeaa0'];
+const DARK=['#5aa9e6','#f0c43c','#6cc95a','#9566dd','#f2a06c','#ee6396','#5aa9e6','#f0c43c'];
 const BUL=[
  ['Bảng chữ cái','Ghép âm','Quy tắc biến âm','Luyện phát âm','Luyện đọc','Luyện viết'],
  ['500-1000 từ vựng cơ bản','Học kèm hình ảnh minh hoạ'],
@@ -226,9 +234,9 @@ function renderPath(){
   $('#path').innerHTML=STAGES.map((s,i)=>{
     const side=i%2===0?'r':'l';
     const tag=s.has?'<span class="tag">'+doneCount()+'/'+SESS.length+' buổi đã học</span>':'';
-    return '<div class="row '+side+'" style="--p:'+PASTEL[i]+'"><span class="seg"></span><span class="hline"></span>'+
+    return '<div class="row '+side+'" style="--p:'+PASTEL[i]+';--d:'+DARK[i]+'"><span class="seg"></span><span class="hline"></span>'+
       '<button class="stage" data-stage="'+s.n+'"><span class="num">'+s.n+'</span><span class="txt"><h3>'+esc(TITLE[i])+'</h3><ul>'+
-      BUL[i].map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+tag+'</span></button></div>';
+      BUL[i].map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+tag+'<span class="go">Chạm để mở<i>›</i></span></span></button></div>';
   }).join('');
 }
 /* ===== sheet chi tiết ===== */
