@@ -59,6 +59,9 @@ table.t th{background:#f0ece4;font-size:12px}
 table.t tr:last-child td{border-bottom:0}
 .spk{margin-left:8px;vertical-align:middle;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--brand);display:inline-grid;place-items:center;padding:0;cursor:pointer}
 .spk:active{transform:scale(.92)}
+.vbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:13px}
+.vbar label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.vbar select{font:inherit;font-size:13px;max-width:190px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fffaf2;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3b2114;color:#fff1d5;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .kr{font-size:19px;font-weight:600;white-space:nowrap}
@@ -226,13 +229,27 @@ const doneCount=()=>SESS.filter(s=>done[s.n]).length;
 const isKr=s=>/[㄰-㆏가-힯]/.test(s)&&s.length<=14;
 
 const VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',INI='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const koVoices=()=>('speechSynthesis' in window?speechSynthesis.getVoices():[]).filter(x=>/^ko/i.test(x.lang));
+function voiceBar(){
+  const vs=koVoices(),sv=lsGet('lt-han-voice'),r=lsGet('lt-han-rate')||'.8';
+  const opts=vs.length?vs.map(v=>'<option value="'+esc(v.voiceURI)+'"'+(v.voiceURI===sv?' selected':'')+'>'+esc(v.name)+'</option>').join(''):'<option value="">Chưa có giọng tiếng Hàn trên thiết bị</option>';
+  return '<div class="vbar"><label>Giọng đọc <select id="vSel">'+opts+'</select></label><label>Tốc độ <select id="vRate">'+
+   [['.6','Chậm'],['.8','Vừa'],['1','Bình thường']].map(a=>'<option value="'+a[0]+'"'+(a[0]===r?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label></div>';
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='vSel'){lsSet('lt-han-voice',e.target.value);say('안녕하세요')}
+  if(e.target.id==='vRate'){lsSet('lt-han-rate',e.target.value);say('안녕하세요')}
+});
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{const b=document.querySelector('.vbar');if(b)b.outerHTML=voiceBar()};
 function say(t){
   t=t.replace(/\s*[\/(].*$/,'').trim();
   if(t.length===1){const v=VOW.indexOf(t),c=INI.indexOf(t);
     if(v>=0)t=String.fromCharCode(0xAC00+(11*21+v)*28);else if(c>=0)t=String.fromCharCode(0xAC00+(c*21)*28);}
   if(!('speechSynthesis' in window)){toast('Trình duyệt chưa hỗ trợ đọc');return}
-  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;
-  const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;
+  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=parseFloat(lsGet('lt-han-rate')||'.8');
+  const vs=speechSynthesis.getVoices(),sv=lsGet('lt-han-voice');
+  const v=vs.find(x=>x.voiceURI===sv)||vs.find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;
   else if(speechSynthesis.getVoices().length)toast('Thiết bị chưa có giọng tiếng Hàn');
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
@@ -272,7 +289,7 @@ const sheet=$('#sheet');let stack=[];
 function openSheet(title,html,color,push=true){
   if(push)stack.push({title,html,color});
   sheet.style.setProperty('--c',color);
-  $('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#sheetBody').style.setProperty('--c',color);
+  $('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=(html.indexOf('class="spk"')>=0?voiceBar():'')+html;$('#sheetBody').style.setProperty('--c',color);
   sheet.classList.add('open');sheet.scrollTop=0;
 }
 function closeSheet(){
