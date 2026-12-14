@@ -309,6 +309,8 @@ function hangulHTML(){
   let h='<div class="box goal"><b>Mục tiêu.</b> Đọc được mọi chữ Hàn trước khi vào Bài 1 của giáo trình (theo phần "Tiếng Hàn và chữ Hangeul" ở đầu sách, trang 19–30).</div>';
   h+='<h2>'+SESS.length+' buổi học ('+hgDone()+'/'+SESS.length+' đã xong)</h2>';
   h+=SESS.map(x=>'<button class="sess'+(done[x.n]?' done':'')+'" data-sess="'+x.n+'"><span class="n">'+(done[x.n]?'✓':x.n)+'</span><span class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.goal)+'</span></span><span class="arrow">›</span></button>').join('');
+  h+='<h2>Trò chơi luyện chữ</h2>';
+  h+=[['🌧','Mưa chữ Hangul','Chữ rơi, gõ phiên âm trước khi chạm đất','hangul-rain.html'],['🎮','Hangul Arcade','Tia chớp, Săn chữ, Ghép âm tiết','hangul-arcade.html']].map(g=>'<a class="sess" style="text-decoration:none" target="_blank" rel="noopener" href="../korean-games/'+g[3]+'"><span class="n">'+g[0]+'</span><span class="tx"><b>'+g[1]+'</b><span>'+g[2]+'</span></span><span class="arrow">›</span></a>').join('');
   h+='<div class="warn">Phiên âm bằng chữ Việt chỉ là ước lượng. Nút loa dùng giọng đọc của thiết bị.</div>';
   return h;
 }
