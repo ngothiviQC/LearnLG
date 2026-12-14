@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mưa chữ Hangul – game luyện phản xạ</title>
+<style>
+:root{--ink:#eef2ff;--mut:#98a2c8;--pri:#6ea0ff;--ok:#43d68a;--bad:#ff5d6c;--gold:#ffd166}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#27306b,#0e1330 70%);color:var(--ink);font-family:system-ui,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:10px}
+.app{width:100%;max-width:520px}
+h1{font-size:22px;text-align:center;margin:4px 0 10px}
+.box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;margin-bottom:10px}
+.t{font-size:13px;color:var(--mut);margin:10px 0 6px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid rgba(255,255,255,.2);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-family:inherit}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#0b1030;font-weight:600}
+.btn{width:100%;margin-top:14px;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:linear-gradient(90deg,#6ea0ff,#9b7bff);color:#0b1030;cursor:pointer}
+.link{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:6px;font-family:inherit}
+.how{font-size:14px;color:var(--mut);line-height:1.5}
+.how b{color:var(--ink)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:6px;font-weight:600}
+.hud .c{color:var(--gold)}
+#field{position:relative;height:min(58vh,440px);border-radius:16px;overflow:hidden;background:linear-gradient(#141a45,#1b2260);border:1px solid rgba(255,255,255,.15)}
+#ground{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--bad);box-shadow:0 0 18px var(--bad)}
+.b{position:absolute;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-family:"Malgun Gothic","Noto Sans KR",sans-serif;background:radial-gradient(circle at 30% 30%,#fff,#bcd0ff);color:#16204f;box-shadow:0 4px 14px rgba(0,0,0,.4);will-change:transform;user-select:none}
+.b.new{background:radial-gradient(circle at 30% 30%,#fff7d6,var(--gold))}
+.b.pop{transition:transform .25s,opacity .25s;opacity:0}
+.b.miss{background:var(--bad);color:#fff}
+.b small{position:absolute;bottom:-18px;font-size:13px;font-family:system-ui;color:#fff;white-space:nowrap;font-weight:700}
+.fly{position:absolute;font-weight:800;color:var(--ok);pointer-events:none;animation:fly .8s forwards}
+@keyframes fly{to{transform:translateY(-40px);opacity:0}}
+#buf{height:54px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:28px;letter-spacing:2px;font-weight:700}
+#buf.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#pad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+#pad button{min-width:46px;padding:10px 8px;font-size:16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:var(--ink);cursor:pointer;font-family:inherit}
+#pad button:active{background:var(--pri);color:#0b1030}
+.ov{position:absolute;inset:0;background:rgba(8,10,30,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;cursor:pointer}
+.ov .l{display:flex;gap:26px;margin:10px 0}
+.ov .l div{font-size:76px;font-family:"Malgun Gothic",sans-serif;line-height:1}
+.ov .l span{display:block;font-size:22px;font-family:system-ui;color:var(--gold);margin-top:6px;font-weight:700}
+.ov .l em{display:block;font-size:12px;color:var(--mut);font-style:normal;font-family:system-ui;font-weight:400}
+.ov p{color:var(--mut);margin:6px 0}
+.hide{display:none}
+.big{font-size:54px;font-weight:800;color:var(--gold)}
+.weak{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.weak span{background:rgba(255,93,108,.2);border-radius:10px;padding:6px 10px;font-size:22px;font-family:"Malgun Gothic",sans-serif}
+.weak small{font-family:system-ui;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:5px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+td:first-child{font-size:22px;font-family:"Malgun Gothic",sans-serif}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🌧 Mưa chữ Hangul</h1>
+
+<div id="menu" class="box">
+  <div class="how">Chữ Hangul <b>rơi từ trên xuống</b>. Gõ <b>phiên âm</b> (vd <b>g, a, ya, eo, ng</b>…) trước khi chữ chạm đất. Bạn có <b>5 mạng</b>. Càng chơi, chữ rơi càng nhanh và <b>chữ mới được mở khoá dần</b>. Chữ bạn hay sai sẽ rơi nhiều hơn.</div>
+  <label class="t">Nhóm chữ</label><div class="chips" id="setChips"></div>
+  <label class="t">Tuỳ chọn</label>
+  <div class="chips" id="optChips"></div>
+  <button class="btn" id="play">▶ CHƠI</button>
+  <div style="text-align:center"><button class="link" id="ref">📖 Bảng chữ</button> <button class="link" id="reset">↺ Xoá tiến độ</button> <a class="link" href="hangul-arcade.html" style="text-decoration:none">🎮 Trò chơi khác</a></div>
+  <div class="how" id="stats" style="text-align:center"></div>
+</div>
+
+<div id="game" class="hide">
+  <div class="hud"><span id="lives"></span><span id="score"></span><span id="lvl"></span><span class="c" id="combo"></span></div>
+  <div id="field"><div id="ground"></div><div id="ov" class="ov hide"></div></div>
+  <div id="buf"></div>
+  <div id="pad"></div>
+  <div style="text-align:center"><button class="link" id="quit">← Thoát</button></div>
+</div>
+
+<div id="res" class="box hide" style="text-align:center">
+  <div class="how">Điểm của bạn</div><div class="big" id="rs"></div>
+  <div class="how" id="rinfo"></div>
+  <div class="how" style="margin-top:8px">Chữ cần ôn:</div><div class="weak" id="rweak"></div>
+  <button class="btn" id="again">↻ Chơi lại</button>
+  <button class="link" id="toMenu">← Về menu</button>
+</div>
+
+<div id="refbox" class="box hide"><div style="text-align:right"><button class="link" id="closeRef">✕ Đóng</button></div><div id="refBody"></div></div>
+</div>
+
+<script>
+// ---------- Dữ liệu ----------
+const V=[["ㅏ","a","a"],["ㅑ","ya","ya"],["ㅓ","eo","ơ"],["ㅕ","yeo","yơ"],["ㅗ","o","ô"],["ㅛ","yo","yô"],["ㅜ","u","u"],["ㅠ","yu","yu"],["ㅡ","eu","ư"],["ㅣ","i","i"]];
+const C=[["ㄱ","g","gi/k"],["ㄴ","n","n"],["ㄷ","d","đ/t"],["ㄹ","r","r/l"],["ㅁ","m","m"],["ㅂ","b","b/p"],["ㅅ","s","x"],["ㅇ","ng","câm/ng"],["ㅈ","j","ch nhẹ"],["ㅊ","ch","ch bật hơi"],["ㅋ","k","kh"],["ㅌ","t","th"],["ㅍ","p","ph"],["ㅎ","h","h"]];
+const DC=[["ㄲ","kk","k căng"],["ㄸ","tt","t căng"],["ㅃ","pp","p căng"],["ㅆ","ss","x căng"],["ㅉ","jj","ch căng"]];
+const CV=[["ㅐ","ae","e"],["ㅔ","e","ê"],["ㅒ","yae","ye"],["ㅖ","ye","yê"],["ㅘ","wa","oa"],["ㅙ","wae","oe"],["ㅚ","oe","uê"],["ㅝ","wo","uơ"],["ㅞ","we","uê"],["ㅟ","wi","uy"],["ㅢ","ui","ưi"]];
+const INIT=["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const INITR=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+const VOWL=["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const VOWR=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+const SYL=[];
+for(const i of ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"])
+ for(const v of ["ㅏ","ㅑ","ㅓ","ㅕ","ㅗ","ㅛ","ㅜ","ㅠ","ㅡ","ㅣ"]){
+  const a=INIT.indexOf(i),b=VOWL.indexOf(v);
+  SYL.push([String.fromCharCode(0xAC00+(a*21+b)*28),INITR[a]+VOWR[b],""]);
+ }
+// Thứ tự mở khoá: xen kẽ phụ âm – nguyên âm để sớm ghép được âm tiết
+const mix=(a,b)=>{const o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o};
+const SETS={
+ vow:{name:"Nguyên âm",items:V},
+ cons:{name:"Phụ âm",items:C},
+ dbl:{name:"Phụ âm đôi + nguyên âm ghép",items:mix(DC,CV)},
+ basic:{name:"Phụ âm + nguyên âm cơ bản",items:mix(C,V)},
+ syl:{name:"Âm tiết (가 나 다…)",items:SYL},
+ all:{name:"Tất cả",items:[...mix(C,V),...mix(DC,CV)]}
+};
+// ---------- Tiện ích ----------
+const $=id=>document.getElementById(id);
+const view=id=>["menu","game","res","refbox"].forEach(x=>$(x).classList.toggle("hide",x!==id));
+let prog={},best={};
+try{prog=JSON.parse(localStorage.getItem("hgProg")||"{}");best=JSON.parse(localStorage.getItem("hgBest")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("hgProg",JSON.stringify(prog));localStorage.setItem("hgBest",JSON.stringify(best))}catch(e){}};
+const rec=(c,ok)=>{const p=prog[c]||(prog[c]={ok:0,bad:0});ok?p.ok++:p.bad++};
+const learned=c=>{const p=prog[c];return p&&p.ok>=4&&p.ok>=p.bad*2};
+let sound=true;
+function say(ch){
+  if(!sound||!window.speechSynthesis)return;
+  let t=ch;const vi=VOWL.indexOf(ch),ci=INIT.indexOf(ch);
+  if(vi>=0)t=String.fromCharCode(0xAC00+(INIT.indexOf("ㅇ")*21+vi)*28);
+  else if(ci>=0)t=String.fromCharCode(0xAC00+(ci*21+VOWL.indexOf("ㅡ"))*28);
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ko"));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+// ---------- Menu ----------
+let curSet="basic",showPad=matchMedia("(pointer:coarse)").matches;
+function drawMenu(){
+  const sc=$("setChips");sc.innerHTML="";
+  for(const k in SETS){const b=document.createElement("button");b.className="chip"+(k===curSet?" on":"");b.textContent=SETS[k].name;b.onclick=()=>{curSet=k;drawMenu()};sc.appendChild(b)}
+  const oc=$("optChips");oc.innerHTML="";
+  [["🔊 Giọng đọc",()=>sound,()=>sound=!sound],["⌨ Nút đáp án (điện thoại)",()=>showPad,()=>showPad=!showPad]].forEach(([n,g,s])=>{
+    const b=document.createElement("button");b.className="chip"+(g()?" on":"");b.textContent=n;b.onclick=()=>{s();drawMenu()};oc.appendChild(b)});
+  const it=SETS[curSet].items;
+  $("stats").textContent=`Đã thuộc ${it.filter(x=>learned(x[0])).length}/${it.length} chữ · Kỷ lục: ${best[curSet]||0}`;
+}
+$("play").onclick=$("again").onclick=()=>startGame();
+$("toMenu").onclick=$("quit").onclick=()=>{running=false;drawMenu();view("menu")};
+$("reset").onclick=()=>{if(confirm("Xoá toàn bộ tiến độ?")){prog={};best={};save();drawMenu()}};
+$("ref").onclick=()=>{
+  const sec=(t,a)=>`<h3>${t}</h3><table>${a.map(([c,r,h])=>`<tr><td>${c}</td><td>${r}</td><td>${h}</td></tr>`).join("")}</table>`;
+  $("refBody").innerHTML=sec("Nguyên âm",V)+sec("Phụ âm",C)+sec("Phụ âm đôi",DC)+sec("Nguyên âm ghép",CV);view("refbox")};
+$("closeRef").onclick=()=>view("menu");
+
+// ---------- Game ----------
+const field=$("field");
+let items,unlocked,bubbles,lives,score,combo,level,correct,spawnT,buf,bufTimer,running,paused,last,missed,fresh,maxCombo;
+function startGame(){
+  items=SETS[curSet].items;
+  unlocked=Math.min(3,items.length);fresh=new Set(items.slice(0,unlocked).map(x=>x[0]));
+  [...field.querySelectorAll(".b,.fly")].forEach(e=>e.remove());
+  bubbles=[];lives=5;score=0;combo=0;maxCombo=0;level=1;correct=0;spawnT=0;buf="";missed=new Map();
+  running=true;paused=false;view("game");
+  $("ov").classList.add("hide");
+  drawPad();hud();showBuf();
+  intro(items.slice(0,unlocked),"Chữ đầu tiên bạn sẽ gặp");
+  last=performance.now();requestAnimationFrame(loop);
+}
+function drawPad(){
+  const p=$("pad");p.innerHTML="";
+  if(!showPad)return;
+  // tất cả đáp án có thể, xếp theo thứ tự bảng chữ
+  [...new Set(items.map(x=>x[1]))].forEach(a=>{
+    const b=document.createElement("button");b.textContent=a;
+    b.onpointerdown=e=>{e.preventDefault();buf=a;showBuf();fire(true)};p.appendChild(b)});
+}
+function hud(){
+  $("lives").textContent="❤".repeat(lives)+"🖤".repeat(Math.max(0,5-lives));
+  $("score").textContent="⭐ "+score;
+  $("lvl").textContent="Lv "+level;
+  $("combo").textContent=combo>1?"🔥 x"+combo:"";
+}
+function showBuf(){$("buf").textContent=buf||"…"}
+function intro(list,title){
+  paused=true;const o=$("ov");o.classList.remove("hide");
+  o.innerHTML=`<p>${title}</p><div class="l">${list.map(x=>`<div>${x[0]}<span>${x[1]||"∅"}</span><em>${x[2]||""}</em></div>`).join("")}</div><p>Nhìn kỹ & nhớ nhé!<br><b style="color:#fff">Bấm / nhấn phím bất kỳ để tiếp tục</b></p>`;
+  say(list[0][0]);
+  let t0=performance.now();
+  const go=()=>{if(performance.now()-t0<500)return;o.classList.add("hide");paused=false;last=performance.now();
+    o.removeEventListener("pointerdown",go);removeEventListener("keydown",go)};
+  o.addEventListener("pointerdown",go);addEventListener("keydown",go);
+}
+function pickLetter(){
+  const pool=items.slice(0,unlocked).filter(x=>!bubbles.some(b=>b.it===x));
+  if(!pool.length)return null;
+  const w=pool.map(x=>{const p=prog[x[0]]||{ok:0,bad:0};
+    let k=2+p.bad*1.5-p.ok*.25;if(fresh.has(x[0]))k+=4;k+=(missed.get(x[0])||0)*3;return Math.max(.7,k)});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}
+  return pool[0];
+}
+function spawn(){
+  const it=pickLetter();if(!it)return;
+  const el=document.createElement("div");el.className="b"+(fresh.has(it[0])?" new":"");el.textContent=it[0];
+  const W=field.clientWidth-64;const x=8+Math.random()*(W-16);
+  const b={it,el,x,y:-70,ans:it[1]};el.style.transform=`translate(${x}px,${b.y}px)`;
+  field.appendChild(el);bubbles.push(b);
+}
+function loop(now){
+  if(!running)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused){
+    const speed=34+level*9;                 // px/giây
+    const interval=Math.max(.7,2.3-level*.13);
+    spawnT-=dt;
+    if(spawnT<=0&&bubbles.length<(4+Math.min(4,level>>1))){spawn();spawnT=interval*(.8+Math.random()*.5)}
+    const H=field.clientHeight-8-64;
+    for(const b of bubbles.slice()){
+      b.y+=speed*dt;b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
+      if(b.y>=H)miss(b);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+function remove(b){bubbles.splice(bubbles.indexOf(b),1)}
+function miss(b){
+  remove(b);rec(b.it[0],false);missed.set(b.it[0],(missed.get(b.it[0])||0)+1);
+  combo=0;lives--;
+  b.el.classList.add("miss");b.el.innerHTML=b.it[0]+`<small>${b.ans}</small>`;
+  say(b.it[0]);
+  setTimeout(()=>b.el.remove(),1100);
+  hud();
+  if(lives<=0)end();
+}
+function hit(b){
+  remove(b);rec(b.it[0],true);fresh.delete(b.it[0]);
+  if(missed.has(b.it[0])){const n=missed.get(b.it[0])-1;n>0?missed.set(b.it[0],n):missed.delete(b.it[0])}
+  combo++;maxCombo=Math.max(maxCombo,combo);correct++;
+  const gain=10*Math.min(combo,5);score+=gain;
+  b.el.classList.add("pop");b.el.style.transform=`translate(${b.x}px,${b.y}px) scale(1.5)`;
+  const f=document.createElement("div");f.className="fly";f.textContent="+"+gain;
+  f.style.left=(b.x+16)+"px";f.style.top=b.y+"px";field.appendChild(f);
+  setTimeout(()=>{b.el.remove();f.remove()},800);
+  say(b.it[0]);
+  if(correct%8===0){
+    level++;
+    if(unlocked<items.length){
+      const n=items.slice(unlocked,unlocked+2);unlocked+=n.length;n.forEach(x=>fresh.add(x[0]));
+      intro(n,"🔓 Mở khoá chữ mới – Level "+level);
+    }
+  }
+  hud();
+}
+function fire(force){
+  clearTimeout(bufTimer);
+  const cand=bubbles.filter(b=>b.ans===buf);
+  if(cand.length){
+    const longer=!force&&bubbles.some(b=>b.ans.length>buf.length&&b.ans.startsWith(buf));
+    if(!longer){hit(cand.reduce((a,b)=>b.y>a.y?b:a));buf="";showBuf();return}
+    bufTimer=setTimeout(()=>fire(true),650);return;
+  }
+  if(buf&&!bubbles.some(b=>b.ans.startsWith(buf))){   // không khớp chữ nào
+    combo=0;hud();const e=$("buf");e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");
+    buf="";showBuf();
+  }
+}
+addEventListener("keydown",e=>{
+  if(!running||paused||$("game").classList.contains("hide"))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[a-zA-Z]$/.test(e.key)){buf+=e.key.toLowerCase();showBuf();fire(false);e.preventDefault()}
+  else if(e.key==="Backspace"){buf=buf.slice(0,-1);showBuf();clearTimeout(bufTimer)}
+  else if(e.key==="Enter"||e.key===" "){fire(true);e.preventDefault()}
+});
+function end(){
+  running=false;
+  [...field.querySelectorAll(".b")].forEach(e=>e.remove());
+  const isBest=score>(best[curSet]||0);if(isBest)best[curSet]=score;save();
+  $("rs").textContent=score;
+  $("rinfo").textContent=`${isBest?"🏆 Kỷ lục mới! ":""}Level ${level} · ${correct} chữ đúng · Combo cao nhất x${maxCombo}`;
+  const weak=[...missed.keys()].map(c=>items.find(x=>x[0]===c));
+  $("rweak").innerHTML=weak.length?weak.map(w=>`<span>${w[0]} <small>${w[1]}</small></span>`).join(""):"<small>Không có – tuyệt vời! 🎉</small>";
+  view("res");
+}
+drawMenu();
+</script>
+</body>
+</html>
