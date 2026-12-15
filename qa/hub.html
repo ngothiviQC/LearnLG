@@ -222,13 +222,12 @@ a{color:var(--accent)}
 .tpl{margin:0;padding:12px 14px;border-radius:8px;background:var(--sunken);white-space:pre-wrap;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 @media (max-width:860px){
   .navsep{display:none}
-  .main.framed{height:calc(100dvh - 54px - 48px)}
-  .col{display:block}
-  .topbar{position:sticky;top:calc(54px + env(safe-area-inset-top,0px));z-index:4;padding:7px 14px}
+  .col{flex:1}
+  .topbar{padding:7px 14px}
   .tb-exit span{display:none}
   .tb-back{max-width:62%}
   .tb-back + .crumbs{display:none}
-  .side{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .side{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
   .nav.sub{display:none}
   .nav.sub.gk{display:grid;margin-left:0;width:auto;border-left:0;border-radius:8px;background:var(--sunken)}
@@ -240,12 +239,11 @@ a{color:var(--accent)}
   .ses summary{grid-template-columns:22px 24px minmax(0,1fr)}
   .ses .tags{grid-column:3;justify-content:flex-start}
   .sbody{padding:2px 14px 14px 14px}
-  html,body{height:auto}
-  .app{display:block}
-  .side{flex-direction:row;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;gap:4px}
+  .app{display:flex;flex-direction:column}  /* chỉ vùng .main cuộn; menu và thanh vị trí luôn nằm trên, không dùng sticky (Safari/iPad làm mất trong iframe) */
+  .side{flex:none;flex-direction:row;overflow-x:auto;padding:max(8px,env(safe-area-inset-top,0px)) 10px 8px;border-right:0;border-bottom:1px solid var(--line);gap:4px}
   .brand,.side .foot,.nav small,.nav .chev{display:none}
   .nav{grid-template-columns:18px auto;width:auto;flex:0 0 auto;padding:7px 10px}
-  .main{overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .main{-webkit-overflow-scrolling:touch;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .days{grid-template-columns:repeat(3,minmax(0,1fr))}
   .form{grid-template-columns:1fr 1fr}
