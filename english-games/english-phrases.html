@@ -66,6 +66,7 @@ const D=[
 // Thành ngữ
 ["Break a leg!","Chúc may mắn!","thanhngu"],["Piece of cake.","Dễ như ăn bánh.","thanhngu"],["It's raining cats and dogs.","Trời mưa như trút nước.","thanhngu"],["Hit the books.","Chăm chỉ học bài.","thanhngu"],["Once in a blue moon.","Hiếm khi (rất lâu mới một lần).","thanhngu"],["Better late than never.","Muộn còn hơn không.","thanhngu"],["Don't beat around the bush.","Đừng vòng vo.","thanhngu"],["Spill the beans.","Lỡ miệng tiết lộ bí mật.","thanhngu"],["Cost an arm and a leg.","Đắt cắt cổ.","thanhngu"],["Under the weather.","Hơi mệt/ốm.","thanhngu"],["Call it a day.","Kết thúc công việc hôm nay.","thanhngu"],["The ball is in your court.","Đến lượt bạn quyết định.","thanhngu"]
 ];
+const MODES={q:quiz,r:quiz,m:match,b:build,t:translate};
 const G={chao:"Chào hỏi",lichsu:"Lịch sự",ngay:"Hằng ngày",dulich:"Du lịch",congso:"Công sở",camxuc:"Cảm xúc",thanhngu:"Thành ngữ"};
 const $=s=>document.querySelector(s),app=$('#app');
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -83,17 +84,18 @@ function menu(){
   [['q','🎯','Chọn nghĩa','Cho cụm tiếng Anh, chọn nghĩa đúng. 3 mạng, chuỗi đúng liên tiếp.'],
    ['r','🔁','Nghĩa → Cụm','Cho nghĩa tiếng Việt, chọn cụm tiếng Anh đúng (có nghe phát âm).'],
    ['m','🧩','Ghép cặp','Nối cụm tiếng Anh với nghĩa, chạy đua thời gian.'],
-   ['b','🔤','Xếp câu','Sắp xếp các từ thành cụm đúng.']].map(g=>'<button class="card" data-g="'+g[0]+'"><span class="i">'+g[1]+'</span><span><b>'+g[2]+'</b><span>'+g[3]+'</span></span></button>').join('')+'</div></div>'+
-  '<div class="box" style="font-size:13px;color:var(--mut)">Kỷ lục: Chọn nghĩa '+(best.q||0)+' · Nghĩa→Cụm '+(best.r||0)+' · Ghép cặp '+(best.m||0)+' · Xếp câu '+(best.b||0)+'</div>';
+   ['b','🔤','Xếp câu','Sắp xếp các từ thành cụm đúng.'],
+   ['t','✍️','Dịch Việt → Anh','Mình đặt câu tiếng Việt, bạn gõ lại bằng tiếng Anh.']].map(g=>'<button class="card" data-g="'+g[0]+'"><span class="i">'+g[1]+'</span><span><b>'+g[2]+'</b><span>'+g[3]+'</span></span></button>').join('')+'</div></div>'+
+  '<div class="box" style="font-size:13px;color:var(--mut)">Kỷ lục: Chọn nghĩa '+(best.q||0)+' · Nghĩa→Cụm '+(best.r||0)+' · Ghép cặp '+(best.m||0)+' · Xếp câu '+(best.b||0)+' · Dịch '+(best.t||0)+'</div>';
   $('#ch').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cats.has(k)?cats.delete(k):cats.add(k);if(!cats.size)cats.add(k);menu()};
-  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(pool().length<4)return;({q:quiz,r:quiz,m:match,b:build})[b.dataset.g](b.dataset.g)});
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(pool().length<4)return;MODES[b.dataset.g](b.dataset.g)});
 }
 function hud(a,b){return '<div class="hud"><span>'+a+'</span><span>'+b+'</span></div>'}
 function end(mode,score,extra){
   const nb=saveBest(mode,score);
   app.innerHTML='<div class="box res"><div class="big">'+(nb?'🏆':'🎉')+'</div><h1>Kết thúc!</h1><div class="sc">'+score+'</div><p style="color:var(--mut)">'+(nb?'Kỷ lục mới! ':'Kỷ lục: '+best[mode]+'. ')+(extra||'')+'</p>'+
   '<button class="btn" id="a">Chơi lại</button><button class="link" id="h">← Về menu</button></div>';
-  $('#a').onclick=()=>({q:quiz,r:quiz,m:match,b:build})[mode](mode);$('#h').onclick=menu;
+  $('#a').onclick=()=>MODES[mode](mode);$('#h').onclick=menu;
 }
 /* Chọn nghĩa / Nghĩa→Cụm */
 function quiz(mode){
@@ -151,6 +153,61 @@ function build(mode){
       if(ok){score+=15;$('#fb').innerHTML='✅ <b>Đúng rồi!</b>'}else{lives--;$('#fb').innerHTML='❌ Đáp án: <b>'+esc(c[0])+'</b>'}
       say(c[0]);i++;setTimeout(next,1500);
     };
+  }
+  next();
+}
+/* Dịch Việt → Anh: [vi, [các đáp án chấp nhận được]] */
+const S=[
+["Bạn khỏe không? Lâu rồi không gặp!",["How are you? Long time no see!","How are you doing? Long time no see!"]],
+["Tôi rất vui được gặp bạn.",["I'm very happy to meet you.","I'm really glad to meet you.","Nice to meet you."]],
+["Xin lỗi, nhà vệ sinh ở đâu vậy?",["Excuse me, where is the restroom?","Excuse me, where is the bathroom?","Sorry, where is the restroom?"]],
+["Cho tôi xin hóa đơn.",["Can I have the bill, please?","Could I have the bill, please?","The bill, please.","Can I get the bill, please?"]],
+["Bạn có thể nói lại được không?",["Could you say that again?","Can you say that again?","Could you repeat that?","Can you repeat that?"]],
+["Tôi sẽ phản hồi cho bạn sau.",["I'll get back to you.","I will get back to you.","I'll get back to you later."]],
+["Tôi đang bị trễ giờ.",["I'm running late.","I am running late.","I'm late."]],
+["Bạn có thể giúp tôi một việc không?",["Could you do me a favor?","Can you do me a favor?","Could you help me with something?"]],
+["Tôi không chắc lắm.",["I'm not sure.","I am not sure.","I'm not really sure."]],
+["Giá cái này bao nhiêu?",["How much does it cost?","How much is it?","How much is this?"]],
+["Tôi muốn đặt một phòng cho hai đêm.",["I'd like to book a room for two nights.","I would like to book a room for two nights.","I want to book a room for two nights."]],
+["Chỗ này có ai ngồi chưa?",["Is this seat taken?","Is anyone sitting here?","Is this seat free?"]],
+["Tôi có thể trả bằng thẻ không?",["Can I pay by card?","Can I pay with a card?","Can I pay by credit card?","Could I pay by card?"]],
+["Mai chúng ta trao đổi nhé.",["Let's touch base tomorrow.","Let's talk tomorrow.","Let's catch up tomorrow."]],
+["Bạn gửi tôi báo cáo được không?",["Can you send me the report?","Could you send me the report?","Can you send me the report, please?"]],
+["Tôi sẽ cập nhật cho bạn.",["I'll keep you posted.","I will keep you posted.","I'll keep you updated."]],
+["Hôm nay đến đây thôi.",["Let's call it a day.","That's all for today.","Let's finish for today."]],
+["Tôi hoàn toàn đồng ý với bạn.",["I couldn't agree more.","I totally agree with you.","I completely agree with you.","I completely agree."]],
+["Tôi đang mong chờ điều đó.",["I'm looking forward to it.","I am looking forward to it."]],
+["Hôm nay tôi thấy không khỏe.",["I'm under the weather today.","I feel under the weather today.","I don't feel well today.","I'm not feeling well today."]],
+["Đừng nói vòng vo nữa.",["Don't beat around the bush.","Stop beating around the bush.","Don't go around in circles."]],
+["Trời đang mưa như trút nước.",["It's raining cats and dogs.","It is raining cats and dogs.","It's pouring."]],
+["Muộn còn hơn không.",["Better late than never."]],
+["Cái đó dễ như ăn bánh.",["It's a piece of cake.","That's a piece of cake.","It is a piece of cake.","It's piece of cake."]],
+["Hãy để tôi suy nghĩ đã.",["Let me think about it.","Let me think.","Let me think it over."]],
+["Tôi sẽ quay lại ngay.",["I'll be right back.","I will be right back.","I'll be back in a minute."]]
+];
+const norm=t=>t.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bi am\b/g,"i'm").replace(/\bi will\b/g,"i'll").replace(/\bdo not\b/g,"don't").replace(/\bis not\b/g,"isn't").replace(/\bit is\b/g,"it's").replace(/\bthat is\b/g,"that's").replace(/\blet us\b/g,"let's").replace(/\bwould like\b/g,"'d like").replace(/\bi 'd\b/g,"i'd").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim().replace(/\bcould not\b/g,"couldn't");
+function translate(mode){
+  const P=sh([...S,...D.map(d=>[d[1],[d[0]]])].filter(x=>x[1].length>1||pool().some(d=>d[0]===x[1][0])||S.includes(x)));
+  const Q=P.slice(0,10);let i=0,lives=3,score=0,hint=0;
+  function next(){
+    if(i>=Q.length||lives<=0)return end(mode,score,'Đã dịch '+Math.min(i,Q.length)+'/'+Q.length+' câu.');
+    const c=Q[i];hint=0;
+    app.innerHTML=hud('❤️'.repeat(lives)+'🖤'.repeat(3-lives),'⭐ '+score)+'<div class="bar"><i style="width:'+i/Q.length*100+'%"></i></div><div class="box"><div class="q"><small>Dịch sang tiếng Anh ('+(i+1)+'/'+Q.length+'):</small>'+esc(c[0])+'</div>'+
+    '<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu tiếng Anh…" style="width:100%;padding:13px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--ink);font-size:17px;font-family:inherit">'+
+    '<div class="fb" id="fb"></div><button class="btn" id="ck">Kiểm tra</button><div style="display:flex;justify-content:space-between"><button class="link" id="hn">💡 Gợi ý (−5 điểm)</button><button class="link" id="sk">Bỏ qua ›</button></div></div>';
+    const inp=$('#in');inp.focus();let locked=false;
+    const done=(ok,msg)=>{locked=true;inp.disabled=true;$('#ck').disabled=true;$('#fb').innerHTML=msg;say(c[1][0]);i++;setTimeout(next,ok?1200:2200)};
+    const check=()=>{
+      if(locked)return;const v=norm(inp.value);if(!v)return;
+      if(c[1].some(a=>norm(a)===v)){score+=Math.max(5,20-hint*5);done(true,'✅ <b>Chính xác!</b>'+(c[1].length>1?'<br>Cách khác: '+esc(c[1].find(a=>norm(a)!==v)||''):''))}
+      else{const ans=c[1].map(norm).map(a=>a.split(' '));const w=v.split(' ');
+        const r=Math.max(...ans.map(a=>a.filter(x=>w.includes(x)).length/Math.max(a.length,w.length)));
+        if(r>=.75){score+=5;done(true,'🟡 <b>Gần đúng!</b> Mẫu: <b>'+esc(c[1][0])+'</b>')}
+        else{lives--;done(false,'❌ Đáp án mẫu: <b>'+esc(c[1][0])+'</b>')}}
+    };
+    $('#ck').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()};
+    $('#hn').onclick=()=>{if(locked)return;hint++;const w=c[1][0].split(' ');const n=Math.min(w.length-1,hint);$('#fb').innerHTML='💡 '+esc(w.slice(0,n).join(' '))+' …';inp.focus()};
+    $('#sk').onclick=()=>{if(locked)return;lives--;done(false,'⏭ Đáp án mẫu: <b>'+esc(c[1][0])+'</b>')};
   }
   next();
 }
