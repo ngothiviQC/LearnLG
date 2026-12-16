@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>English Phrase Arcade – game học cụm tiếng Anh thông dụng</title>
+<style>
+:root{--ink:#eef2ff;--mut:#98a2c8;--pri:#6ea0ff;--ok:#43d68a;--bad:#ff5d6c;--gold:#ffd166}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#27306b,#0e1330 70%);color:var(--ink);font-family:system-ui,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:10px}
+.app{width:100%;max-width:520px}
+h1{font-size:22px;text-align:center;margin:4px 0 10px}
+.box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;margin-bottom:10px}
+.t{font-size:13px;color:var(--mut);margin:10px 0 6px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid rgba(255,255,255,.2);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-family:inherit}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#0b1030;font-weight:600}
+.cards{display:grid;gap:10px;margin-top:6px}
+.card{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;font-family:inherit}
+.card:hover{border-color:var(--pri)}
+.card .i{font-size:34px}.card b{display:block;font-size:16px}.card span{font-size:13px;color:var(--mut)}
+.btn{width:100%;margin-top:12px;padding:13px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:linear-gradient(90deg,#6ea0ff,#9b7bff);color:#0b1030;cursor:pointer;font-family:inherit}
+.link{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:6px;font-family:inherit}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:8px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .25s}
+.q{text-align:center;font-size:24px;font-weight:700;line-height:1.3;padding:18px 8px}
+.q small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-bottom:6px}
+.sp{background:none;border:1px solid rgba(255,255,255,.25);color:var(--ink);border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:17px;vertical-align:middle;margin-left:6px}
+.opts{display:grid;gap:9px}
+.opt{padding:13px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px;cursor:pointer;font-family:inherit;text-align:left}
+.opt.ok{background:rgba(67,214,138,.25);border-color:var(--ok)}
+.opt.bad{background:rgba(255,93,108,.25);border-color:var(--bad)}
+.fb{min-height:44px;text-align:center;font-size:14px;margin-top:10px;color:var(--mut)}
+.fb b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{padding:12px 8px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink);font-size:14px;cursor:pointer;font-family:inherit;min-height:56px}
+.tile.sel{border-color:var(--gold);background:rgba(255,209,102,.18)}
+.tile.done{opacity:.25;pointer-events:none}
+.tile.bad{border-color:var(--bad);background:rgba(255,93,108,.25)}
+.ans{min-height:60px;border-bottom:2px dashed rgba(255,255,255,.25);display:flex;flex-wrap:wrap;gap:7px;padding:8px 0;margin:6px 0 14px}
+.w{padding:9px 13px;border-radius:10px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:var(--ink);font-size:16px;cursor:pointer;font-family:inherit}
+.w.used{opacity:.2;pointer-events:none}
+.big{font-size:44px;text-align:center}
+.res{text-align:center}.res .sc{font-size:40px;font-weight:800;color:var(--gold)}
+@keyframes pop{50%{transform:scale(1.04)}}.pop{animation:pop .25s}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* [en, vi, nhóm] */
+const D=[
+// Chào hỏi
+["How are you doing?","Bạn dạo này thế nào?","chao"],["Nice to meet you.","Rất vui được gặp bạn.","chao"],["Long time no see.","Lâu rồi không gặp.","chao"],["What have you been up to?","Dạo này bạn làm gì?","chao"],["See you later.","Hẹn gặp lại.","chao"],["Take care.","Giữ gìn sức khỏe nhé.","chao"],["How's it going?","Mọi việc sao rồi?","chao"],["Have a nice day.","Chúc một ngày tốt lành.","chao"],["Make yourself at home.","Cứ tự nhiên như ở nhà.","chao"],["It's on me.","Để tôi mời.","chao"],
+// Lịch sự
+["Excuse me.","Xin lỗi (để gọi/đi qua).","lichsu"],["I'm sorry to hear that.","Tôi rất tiếc khi nghe điều đó.","lichsu"],["Thanks a lot.","Cảm ơn nhiều.","lichsu"],["You're welcome.","Không có gì.","lichsu"],["No worries.","Đừng lo, không sao đâu.","lichsu"],["Could you do me a favor?","Bạn giúp tôi một việc được không?","lichsu"],["Would you mind helping me?","Bạn có phiền giúp tôi không?","lichsu"],["I appreciate it.","Tôi rất biết ơn.","lichsu"],["Sorry for the delay.","Xin lỗi vì sự chậm trễ.","lichsu"],["After you.","Mời bạn đi trước.","lichsu"],
+// Giao tiếp hằng ngày
+["I'm just looking, thanks.","Tôi chỉ xem thôi, cảm ơn.","ngay"],["Could you say that again?","Bạn nói lại được không?","ngay"],["I didn't catch that.","Tôi không nghe rõ.","ngay"],["Let me think about it.","Để tôi suy nghĩ đã.","ngay"],["That makes sense.","Nghe có lý đấy.","ngay"],["I'm not sure.","Tôi không chắc.","ngay"],["It depends.","Còn tùy.","ngay"],["I'm running late.","Tôi đang trễ giờ.","ngay"],["I'll be right back.","Tôi quay lại ngay.","ngay"],["Let's keep in touch.","Giữ liên lạc nhé.","ngay"],["What do you mean?","Ý bạn là gì?","ngay"],["Just kidding.","Đùa thôi.","ngay"],["Not bad.","Không tệ.","ngay"],["I'm broke.","Tôi hết tiền rồi.","ngay"],["That's a good point.","Ý kiến hay đấy.","ngay"],
+// Du lịch & hỏi đường
+["Where is the restroom?","Nhà vệ sinh ở đâu?","dulich"],["How much does it cost?","Cái này giá bao nhiêu?","dulich"],["Can I have the bill, please?","Cho tôi xin hóa đơn.","dulich"],["I'd like to book a room.","Tôi muốn đặt phòng.","dulich"],["How do I get to the airport?","Đi đến sân bay thế nào?","dulich"],["Is this seat taken?","Chỗ này có người ngồi chưa?","dulich"],["I'm lost.","Tôi bị lạc đường.","dulich"],["Could you recommend a place?","Bạn giới thiệu một chỗ được không?","dulich"],["Keep the change.","Không cần thối lại.","dulich"],["A table for two, please.","Cho một bàn hai người.","dulich"],["Can I pay by card?","Tôi trả bằng thẻ được không?","dulich"],["To go, please.","Cho mang đi.","dulich"],
+// Công sở
+["Let's schedule a meeting.","Hãy đặt lịch họp.","congso"],["I'll get back to you.","Tôi sẽ phản hồi sau.","congso"],["Let's touch base tomorrow.","Mai mình trao đổi nhé.","congso"],["Can you send me the report?","Bạn gửi tôi báo cáo được không?","congso"],["I'm on it.","Tôi đang xử lý.","congso"],["It's a tight deadline.","Hạn chót rất gấp.","congso"],["Let's call it a day.","Hôm nay đến đây thôi.","congso"],["I'll keep you posted.","Tôi sẽ cập nhật cho bạn.","congso"],["We're on the same page.","Chúng ta đồng quan điểm.","congso"],["Could you give me a hand?","Bạn giúp tôi một tay được không?","congso"],["I'm out of the office.","Tôi không có ở văn phòng.","congso"],["Let's move on to the next item.","Sang mục tiếp theo nhé.","congso"],
+// Cảm xúc & ý kiến
+["I'm so excited!","Tôi háo hức quá!","camxuc"],["I'm fed up with this.","Tôi chán ngấy chuyện này rồi.","camxuc"],["That's awesome!","Tuyệt vời!","camxuc"],["I couldn't agree more.","Tôi hoàn toàn đồng ý.","camxuc"],["I beg to differ.","Tôi xin phép không đồng ý.","camxuc"],["I'm under the weather.","Tôi thấy không khỏe.","camxuc"],["It's not a big deal.","Không có gì to tát.","camxuc"],["I'm looking forward to it.","Tôi mong chờ điều đó.","camxuc"],["You made my day.","Bạn làm tôi vui cả ngày.","camxuc"],["I'm dying to know.","Tôi nóng lòng muốn biết.","camxuc"],
+// Thành ngữ
+["Break a leg!","Chúc may mắn!","thanhngu"],["Piece of cake.","Dễ như ăn bánh.","thanhngu"],["It's raining cats and dogs.","Trời mưa như trút nước.","thanhngu"],["Hit the books.","Chăm chỉ học bài.","thanhngu"],["Once in a blue moon.","Hiếm khi (rất lâu mới một lần).","thanhngu"],["Better late than never.","Muộn còn hơn không.","thanhngu"],["Don't beat around the bush.","Đừng vòng vo.","thanhngu"],["Spill the beans.","Lỡ miệng tiết lộ bí mật.","thanhngu"],["Cost an arm and a leg.","Đắt cắt cổ.","thanhngu"],["Under the weather.","Hơi mệt/ốm.","thanhngu"],["Call it a day.","Kết thúc công việc hôm nay.","thanhngu"],["The ball is in your court.","Đến lượt bạn quyết định.","thanhngu"]
+];
+const G={chao:"Chào hỏi",lichsu:"Lịch sự",ngay:"Hằng ngày",dulich:"Du lịch",congso:"Công sở",camxuc:"Cảm xúc",thanhngu:"Thành ngữ"};
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const best=JSON.parse(localStorage.getItem('enphr')||'{}');
+const saveBest=(k,v)=>{if(v>(best[k]||0)){best[k]=v;localStorage.setItem('enphr',JSON.stringify(best));return true}};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let cats=new Set(Object.keys(G));
+const pool=()=>D.filter(d=>cats.has(d[2]));
+
+function menu(){
+  app.innerHTML='<h1>🗣 English Phrase Arcade</h1><div class="box"><span class="t" style="margin-top:0">Chọn chủ đề ('+pool().length+' cụm)</span><div class="chips" id="ch">'+
+  Object.entries(G).map(([k,v])=>'<button class="chip'+(cats.has(k)?' on':'')+'" data-k="'+k+'">'+v+'</button>').join('')+'</div>'+
+  '<div class="cards">'+
+  [['q','🎯','Chọn nghĩa','Cho cụm tiếng Anh, chọn nghĩa đúng. 3 mạng, chuỗi đúng liên tiếp.'],
+   ['r','🔁','Nghĩa → Cụm','Cho nghĩa tiếng Việt, chọn cụm tiếng Anh đúng (có nghe phát âm).'],
+   ['m','🧩','Ghép cặp','Nối cụm tiếng Anh với nghĩa, chạy đua thời gian.'],
+   ['b','🔤','Xếp câu','Sắp xếp các từ thành cụm đúng.']].map(g=>'<button class="card" data-g="'+g[0]+'"><span class="i">'+g[1]+'</span><span><b>'+g[2]+'</b><span>'+g[3]+'</span></span></button>').join('')+'</div></div>'+
+  '<div class="box" style="font-size:13px;color:var(--mut)">Kỷ lục: Chọn nghĩa '+(best.q||0)+' · Nghĩa→Cụm '+(best.r||0)+' · Ghép cặp '+(best.m||0)+' · Xếp câu '+(best.b||0)+'</div>';
+  $('#ch').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cats.has(k)?cats.delete(k):cats.add(k);if(!cats.size)cats.add(k);menu()};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(pool().length<4)return;({q:quiz,r:quiz,m:match,b:build})[b.dataset.g](b.dataset.g)});
+}
+function hud(a,b){return '<div class="hud"><span>'+a+'</span><span>'+b+'</span></div>'}
+function end(mode,score,extra){
+  const nb=saveBest(mode,score);
+  app.innerHTML='<div class="box res"><div class="big">'+(nb?'🏆':'🎉')+'</div><h1>Kết thúc!</h1><div class="sc">'+score+'</div><p style="color:var(--mut)">'+(nb?'Kỷ lục mới! ':'Kỷ lục: '+best[mode]+'. ')+(extra||'')+'</p>'+
+  '<button class="btn" id="a">Chơi lại</button><button class="link" id="h">← Về menu</button></div>';
+  $('#a').onclick=()=>({q:quiz,r:quiz,m:match,b:build})[mode](mode);$('#h').onclick=menu;
+}
+/* Chọn nghĩa / Nghĩa→Cụm */
+function quiz(mode){
+  const rev=mode==='r',P=sh(pool());let i=0,lives=3,score=0,streak=0,miss=[];
+  function next(){
+    if(i>=P.length||lives<=0)return end(mode,score,miss.length?'Cần ôn: '+miss.slice(0,5).map(esc).join(' · '):'Không sai cụm nào!');
+    const c=P[i],ans=rev?c[0]:c[1],q=rev?c[1]:c[0];
+    const wr=sh(D.filter(d=>d!==c)).slice(0,3).map(d=>rev?d[0]:d[1]),o=sh([ans,...wr]);
+    app.innerHTML=hud('❤️'.repeat(lives)+'🖤'.repeat(3-lives),'⭐ '+score+(streak>1?' · 🔥'+streak:''))+
+    '<div class="bar"><i style="width:'+i/P.length*100+'%"></i></div><div class="box"><div class="q"><small>'+(rev?'Cụm tiếng Anh nào có nghĩa:':'Cụm này nghĩa là gì?')+'</small>'+esc(q)+(rev?'':'<button class="sp" id="sp">🔊</button>')+'</div>'+
+    '<div class="opts">'+o.map(x=>'<button class="opt">'+esc(x)+'</button>').join('')+'</div><div class="fb" id="fb"></div></div>';
+    if(!rev){$('#sp').onclick=()=>say(c[0]);say(c[0])}
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===ans)x.classList.add('ok')});
+      if(b.textContent===ans){streak++;score+=10+Math.min(streak,5)*2;$('#fb').innerHTML='✅ <b>Chính xác!</b>'}
+      else{b.classList.add('bad');lives--;streak=0;miss.push(c[0]);$('#fb').innerHTML='❌ Đáp án: <b>'+esc(ans)+'</b>'}
+      if(rev)say(c[0]);i++;setTimeout(next,1300);
+    });
+  }
+  next();
+}
+/* Ghép cặp */
+function match(mode){
+  let rounds=0,score=0,t=60,timer;
+  function round(){
+    const S=sh(pool()).slice(0,5);
+    const L=sh(S.map((d,k)=>({t:d[0],k}))),R=sh(S.map((d,k)=>({t:d[1],k})));let selL=null,left=S.length;
+    app.innerHTML=hud('⏱ <span id="tm">'+t+'</span>s','⭐ '+score)+'<div class="box"><div class="grid2"><div class="opts" id="L">'+L.map(x=>'<button class="tile" data-k="'+x.k+'">'+esc(x.t)+'</button>').join('')+'</div><div class="opts" id="R">'+R.map(x=>'<button class="tile" data-k="'+x.k+'">'+esc(x.t)+'</button>').join('')+'</div></div></div>';
+    const click=(side,b)=>{
+      if(side==='L'){app.querySelectorAll('#L .tile').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b;say(b.textContent);return}
+      if(!selL)return;
+      if(selL.dataset.k===b.dataset.k){selL.classList.add('done');b.classList.add('done');selL.classList.remove('sel');selL=null;score+=10;left--;
+        if(!left){rounds++;t+=8;setTimeout(round,300)}}
+      else{b.classList.add('bad');score=Math.max(0,score-3);t=Math.max(1,t-2);setTimeout(()=>b.classList.remove('bad'),400)}
+    };
+    $('#L').onclick=e=>e.target.classList.contains('tile')&&click('L',e.target);
+    $('#R').onclick=e=>e.target.classList.contains('tile')&&click('R',e.target);
+  }
+  clearInterval(window._mt);window._mt=setInterval(()=>{t--;const e=$('#tm');if(e)e.textContent=t;if(t<=0){clearInterval(window._mt);end(mode,score,'Hoàn thành '+rounds+' vòng.')}},1000);
+  round();
+}
+/* Xếp câu */
+function build(mode){
+  const P=sh(pool().filter(d=>d[0].split(' ').length>=3)).slice(0,10);let i=0,score=0,lives=3;
+  function next(){
+    if(i>=P.length||lives<=0)return end(mode,score);
+    const c=P[i],words=c[0].split(' '),W=sh(words.map((w,k)=>({w,k})));let cur=[];
+    app.innerHTML=hud('❤️'.repeat(lives)+'🖤'.repeat(3-lives),'⭐ '+score)+'<div class="bar"><i style="width:'+i/P.length*100+'%"></i></div><div class="box"><div class="q"><small>Xếp thành cụm có nghĩa:</small>'+esc(c[1])+'</div><div class="ans" id="ans"></div><div class="chips" id="bank">'+W.map(x=>'<button class="w" data-k="'+x.k+'" data-i="'+W.indexOf(x)+'">'+esc(x.w)+'</button>').join('')+'</div><div class="fb" id="fb"></div><button class="btn" id="ck">Kiểm tra</button><button class="link" id="rs">Làm lại</button></div>';
+    const draw=()=>{$('#ans').innerHTML=cur.map(x=>'<span class="w">'+esc(x.w)+'</span>').join('')};
+    $('#bank').onclick=e=>{const b=e.target.closest('.w');if(!b||b.classList.contains('used'))return;b.classList.add('used');cur.push(W[+b.dataset.i]);draw()};
+    $('#rs').onclick=()=>{cur=[];app.querySelectorAll('#bank .w').forEach(b=>b.classList.remove('used'));draw()};
+    $('#ck').onclick=()=>{
+      const ok=cur.map(x=>x.w).join(' ')===c[0];
+      $('#ck').disabled=true;
+      if(ok){score+=15;$('#fb').innerHTML='✅ <b>Đúng rồi!</b>'}else{lives--;$('#fb').innerHTML='❌ Đáp án: <b>'+esc(c[0])+'</b>'}
+      say(c[0]);i++;setTimeout(next,1500);
+    };
+  }
+  next();
+}
+menu();
+</script>
+</body>
+</html>
